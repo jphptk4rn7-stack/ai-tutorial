@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作品配音 · 整书配音教程 | 声绘AI</title>
+<style>
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 句子类型 */
+.types{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px}
+.types div{background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:14px; color:var(--text2); line-height:1.6}
+.types b{display:block; font-size:14.5px; color:var(--fg)}
+.types .off b{color:var(--muted-fg)}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* 模型 A / B 对比 */
+.models{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+@media(max-width:760px){ .models{grid-template-columns:minmax(0,1fr)} }
+.model{border:1px solid var(--border); border-radius:14px; padding:18px 20px; background:#fff; box-shadow:var(--sh-card)}
+.model .mh{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.model .mh b{font-size:17px}
+.model .mh span{font-size:12.5px; padding:1px 8px; border-radius:6px; background:var(--muted); color:var(--muted-fg)}
+.model.b .mh span{background:var(--accent); color:var(--accent-fg)}
+.model dl{margin:0; display:grid; grid-template-columns:52px 1fr; gap:6px 10px; font-size:14.5px}
+.model dt{color:var(--muted-fg)}
+.model dd{margin:0; color:#363c55}
+.model a{display:inline-block; margin-top:12px; font-size:14px; font-weight:600; color:var(--primary); text-decoration:none}
+
+/* 人设示例 */
+.ren-ex{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media(max-width:820px){.ren-ex{grid-template-columns:minmax(0,1fr)}}
+.ren-card{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px}
+.ren-card .nm{display:inline-block; font-size:12.5px; font-weight:650; color:var(--accent-fg); background:var(--accent); padding:1px 9px; border-radius:6px; margin-bottom:8px}
+.ren-card p{margin:0; font-size:14px; line-height:1.9; color:#3a3f55}
+.ren-card u{text-decoration:none; font-size:11.5px; font-weight:700; color:var(--primary); background:#fff; border:1px solid #dcdcfb; border-radius:4px; padding:0 4px; margin-right:3px}
+
+/* ---------- 示例：截图即播放器 ---------- */
+.demo{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:28px; align-items:stretch}
+.demo-left{position:relative; min-height:480px}
+.demo-scroll{position:absolute; inset:0; overflow:auto; border-radius:14px; border:1px solid var(--border); overscroll-behavior:contain}
+@media(max-width:900px){.demo{grid-template-columns:minmax(0,1fr)} .demo-left{min-height:0} .demo-scroll{position:relative; inset:auto; max-height:520px}}
+.aside-t{font-size:15px; font-weight:700; color:var(--fg); margin:0 0 10px}
+.aside-t.mt{margin-top:22px}
+.demo-scroll .frame{border:0; border-radius:0; box-shadow:none; cursor:default; width:100%}
+.demo-scroll .frame img{width:100%}
+.demo-scroll .frame::after{display:none}
+.hs{position:absolute; z-index:4; border:2px solid transparent; border-radius:8px; background:transparent; cursor:pointer; padding:0;
+  transition:background .2s var(--ease),border-color .2s var(--ease)}
+.hs span{position:absolute; right:8px; top:8px; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:6px;
+  background:var(--primary); color:#fff; opacity:0; transition:opacity .2s}
+.hs:hover{background:rgba(100,103,242,.05); border-color:rgba(100,103,242,.45)}
+.hs:hover span,.hs.on span{opacity:1}
+.hs.on{background:rgba(100,103,242,.07); border-color:var(--primary)}
+.demo-tip{font-size:13px; color:var(--muted-fg); margin:8px 0 0}
+.player{background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--sh-hover)}
+.pl-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.pl-idx{font-size:12px; color:var(--muted-fg); font-variant-numeric:tabular-nums}
+.pl-role{font-size:12px; font-weight:650; color:var(--accent-fg); background:var(--accent); padding:1px 8px; border-radius:5px}
+.pl-time{margin-left:auto; font-size:12px; color:var(--muted-fg); font-variant-numeric:tabular-nums}
+.pl-line{font-size:16.5px; font-weight:650; line-height:1.55; min-height:50px}
+.pl-desc{margin-top:8px; font-size:13px; color:#8a5a00; background:#fdf6e3; border-left:2px solid #f0c96a; border-radius:0 8px 8px 0; padding:6px 12px; line-height:1.7}
+.pl-desc::before{content:"配音描述　"; font-weight:700}
+.pl-bar{height:4px; border-radius:2px; background:var(--muted); margin:14px 0 12px; overflow:hidden}
+.pl-bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#8b8ff6,#6467f2)}
+.pl-ctrl{display:flex; align-items:center; justify-content:center; gap:12px}
+.pl-btn{width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:#fff; cursor:pointer; display:grid; place-items:center; color:var(--fg)}
+.pl-btn:hover{border-color:#c9cbf6; color:var(--primary)}
+.pl-btn svg{width:14px; height:14px; fill:currentColor}
+.pl-main{display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; min-width:140px; padding:0 20px; border:0; border-radius:20px; cursor:pointer;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2); color:#fff; font:inherit; font-size:14px; font-weight:600; box-shadow:0 2px 8px rgba(100,103,242,.3)}
+.pl-main svg{width:14px; height:14px; fill:currentColor}
+.pl-list{list-style:none; margin:14px 0 0; padding:10px 0 0; border-top:1px solid var(--border); max-height:268px; overflow:auto}
+.pl-list li{display:flex; gap:9px; align-items:baseline; padding:5px 8px; border-radius:7px; cursor:pointer; font-size:14px; color:var(--text2)}
+.pl-list li:hover{background:#f6f6fd}
+.pl-list li em{font-style:normal; flex:0 0 18px; font-size:11.5px; color:var(--muted-fg)}
+.pl-list li b{flex:0 0 auto; font-weight:600; color:var(--accent-fg); font-size:12px}
+.pl-list li span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+.pl-list li span i{font-style:normal}
+.pl-list li.playing span{text-overflow:clip}
+.pl-list li.playing span i{display:inline-block; will-change:transform}
+.pl-list li.on{background:var(--accent); color:var(--accent-fg)}
+.pl-list li.playing em{color:var(--primary); font-weight:700}
+.player .note{font-size:13.5px; margin-top:14px; padding:9px 14px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><i>声</i>声绘AI <small>/ 作品配音教程</small></div>
+    <nav class="topnav" id="topnav">
+      <a href="#listen"><span>♪</span>先听效果</a>
+      <a href="#s1"><span>1</span>导入</a>
+      <a href="#s2"><span>2</span>人设</a>
+      <a href="#s3"><span>3</span>音色</a>
+      <a href="#s4"><span>4</span>配音描述</a>
+      <a href="#s5"><span>5</span>生成</a>
+      <a href="#s6"><span>6</span>试听导出</a>
+      <a href="#faq"><span>?</span>常见问题</a>
+    </nav>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+</div>
+
+<main>
+
+<!-- ================= HERO + 路线 ================= -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">声绘AI · 作品配音</span>
+    <h1>整本书的台词，<span>按角色一次配完</span></h1>
+    <p class="sub">导入剧本后，AI 会分出旁白、对白、心声，认出每句是谁说的，再给每句写好语气，按章生成配音。照下面六步走一遍，就能出一章成品。</p>
+    <ol class="route">
+      <li><a href="#s1"><em>1</em><b>导入剧本</b><small>选好书和章节导入，等 AI 识别完剧本元素</small></a></li>
+      <li><a href="#s2"><em>2</em><b>填人设</b><small>把每个角色的性格、说话习惯告诉 AI</small></a></li>
+      <li><a href="#s3"><em>3</em><b>配音色</b><small>选好模型 A 或 B，给每个角色定好声音</small></a></li>
+      <li><a href="#s4"><em>4</em><b>写配音描述</b><small>AI 给每句台词写好语气，不满意可以改</small></a></li>
+      <li><a href="#s5"><em>5</em><b>生成</b><small>选好要生成哪些句子，按章生成配音</small></a></li>
+      <li><a href="#s6"><em>6</em><b>试听导出</b><small>每句挑出满意的版本，下载本章音频包</small></a></li>
+    </ol>
+    <div class="hero-foot">
+      <a class="go" href="#listen">♪ 先听听生成效果</a>
+      <span>第一次用，<b>先只导入一章</b>走通全程，音色和效果都满意了再配剩下的章节。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 示例 ================= -->
+<section id="listen">
+  <div class="wrap"><div class="panel">
+    <h2><em>♪</em>先听听效果</h2>
+    <p class="goal"><span>示例</span>《张老三养成记》一个段落的生成结果。点截图里的任意一句就能听，也可以点右边「连续播放」从头听到尾。截图可以上下滚动，这一段一共 12 句。</p>
+    <div class="demo">
+      <div class="demo-left">
+        <div class="demo-scroll" id="demoScroll">
+          <div class="frame" id="demoFrame">
+            <img src="img/s23.png" alt="生成结果示例段落">
+            <button class="hs" data-b="6,15,894,222" aria-label="播放第1句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,249,894,222" aria-label="播放第2句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,482,894,222" aria-label="播放第3句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,716,894,222" aria-label="播放第4句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,949,894,222" aria-label="播放第5句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,1183,894,222" aria-label="播放第6句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,1416,894,222" aria-label="播放第7句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,1650,894,222" aria-label="播放第8句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,1883,894,222" aria-label="播放第9句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,2117,894,222" aria-label="播放第10句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,2350,894,222" aria-label="播放第11句"><span>▶ 播放</span></button>
+            <button class="hs" data-b="6,2584,894,222" aria-label="播放第12句"><span>▶ 播放</span></button>
+          </div>
+        </div>
+      </div>
+      <aside class="player" id="player">
+        <div class="pl-head">
+          <span class="pl-idx" id="plIdx">1 / 12</span>
+          <span class="pl-role" id="plRole">你</span>
+          <span class="pl-time" id="plTime">0:00</span>
+        </div>
+        <div class="pl-line" id="plLine"></div>
+        <div class="pl-desc" id="plDesc"></div>
+        <div class="pl-bar"><i id="plBar"></i></div>
+        <div class="pl-ctrl">
+          <button class="pl-btn" id="plPrev" aria-label="上一句"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></button>
+          <button class="pl-main" id="plMain"></button>
+          <button class="pl-btn" id="plNext" aria-label="下一句"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM14.5 12 5 19V5z"/></svg></button>
+        </div>
+        <ol class="pl-list" id="plList"></ol>
+        <div class="note">这些是<b>干音</b>（只有人声，没有背景音乐和画面），单独听会有点怪，放进作品里配上 BGM 更接近玩家听到的效果。</div>
+      </aside>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= 1 导入剧本 ================= -->
+<section id="s1">
+  <div class="wrap"><div class="panel">
+    <h2><em>1</em>导入剧本</h2>
+    <p class="goal"><span>做完这步</span>书和章节导入了工作台，每句台词都标好了类型和说话的角色。</p>
+
+    <h3>找到作品配音的入口</h3>
+    <figure class="shot">
+      <div class="frame">
+        <img src="img/s01.png" alt="作品配音入口">
+        <div class="wm" data-b="1524,803,250,64" style="background:#f7f7fb"></div>
+        <div class="mk" data-b="18,270,224,58"><b>1</b></div>
+        <div class="mk" data-b="1003,415,114,54"><b>2</b></div>
+      </div>
+      <ol class="legend">
+        <li><i>1</i><span>在左侧导航栏点 <b>作品配音</b></span></li>
+        <li><i>2</i><span>第一次进来列表是空的，点 <span class="btn">导入剧本</span> 开始导入</span></li>
+      </ol>
+    </figure>
+
+    <h3>选择要配音的书和章节</h3>
+    <p class="desc-p">导入弹窗一共分四步：选择作品、选择章节、解析结构、识别角色。前两步自己选，后两步由 AI 自动完成，弹窗顶部能看到当前走到了哪一步。</p>
+    <div class="pair">
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s02.png" alt="选择作品">
+          <div class="mk" data-b="22,328,637,55"><b>1</b></div>
+          <div class="mk" data-b="548,450,90,40"><b>2</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>在搜索框输入书名或书籍 ID，点 <span class="btn">搜索</span></span></li>
+          <li><i>2</i><span>找到要配音的书，点右边的 <span class="btn">选择章节</span></span></li>
+        </ol>
+      </figure>
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s03.png" alt="选择章节">
+          <div class="mk" data-b="22,460,625,73"><b>1</b></div>
+          <div class="mk" data-b="422,724,150,54"><b>2</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>勾选要配音的章节，想整本都配就勾「选择全部章节」</span></li>
+          <li><i>2</i><span>勾好后点 <span class="btn">导入所选</span>，开始导入</span></li>
+        </ol>
+      </figure>
+    </div>
+
+    <h3>等 AI 识别完剧本元素</h3>
+    <figure class="shot side" style="--w:640px">
+      <div class="frame">
+        <img src="img/s04.png" alt="导入任务进行中">
+        <div class="wm" data-b="1524,803,250,64" style="background:#fff"></div>
+        <div class="mk" data-b="1512,20,165,48"><b>1</b></div>
+        <div class="mk" data-b="782,78,898,168"><b>2</b></div>
+      </div>
+      <div class="aside">
+        <p class="desc-p" style="margin:0 0 12px">点完导入，AI 会识别每句是旁白、对白还是心声，以及是谁说的，需要等一会儿。</p>
+        <ol class="legend">
+          <li><i>1</i><span>点右上角的 <span class="btn">本书任务</span>，打开任务列表看进度</span></li>
+          <li><i>2</i><span>列表里的「作品库导入」就是这次导入的任务，状态变成「已完成」就可以开始下一步</span></li>
+        </ol>
+        <div class="warnbox"><b>同一时间只能跑一个任务。</b>导入、写配音描述、生成配音都算任务，上一个任务没跑完，下一个任务就开始不了。</div>
+      </div>
+    </figure>
+
+    <h3>认识配音工作台</h3>
+    <figure class="shot">
+      <div class="frame">
+        <img src="img/s05.png" alt="配音工作台">
+        <div class="wm" data-b="1495,795,260,85" style="background:#fff"></div>
+        <div class="mk" data-b="260,150,268,370"><b>1</b></div>
+        <div class="mk" data-b="558,208,550,38"><b>2</b></div>
+        <div class="mk" data-b="1488,150,368,370"><b>3</b></div>
+      </div>
+      <ol class="legend">
+        <li><i>1</i><span><b>章节列表</b>：每章做到了哪一步，都写在章节名下面</span></li>
+        <li><i>2</i><span><b>本章统计</b>：这一章的台词、心声、拟声、不配音、待写描述、未署名各有多少句</span></li>
+        <li><i>3</i><span><b>角色与音色</b>：列出这本书所有要配音的角色，后面第 2、3 步都在这里操作</span></li>
+      </ol>
+    </figure>
+    <div class="gap"></div>
+    <figure class="shot side" style="--w:560px">
+      <div class="frame">
+        <img src="img/s06.png" alt="台词类型与显示过滤">
+        <div class="mk" data-b="774,97,104,42"><b>1</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>点 <span class="btn">显示</span> 可以把不配音的句子藏起来，只看要配音的句子</span></li>
+        </ol>
+        <div class="types">
+          <div><b>对白</b>角色说出口的话</div>
+          <div><b>心声</b>角色的内心独白，念的时候语气更轻</div>
+          <div><b>旁白 / 拟声</b>旁白是叙述文字，拟声是象声词</div>
+          <div class="off"><b>不配音</b>括号里的动作、数值说明等，不会生成声音，显示为灰色</div>
+        </div>
+      </div>
+    </figure>
+  </div></div>
+</section>
+
+<!-- ================= 2 人设 ================= -->
+<section id="s2">
+  <div class="wrap"><div class="panel">
+    <h2><em>2</em>填人设</h2>
+    <p class="goal"><span>做完这步</span>AI 知道每个角色是什么性格，后面写的音色和语气会贴着角色来。<b>不填也能继续往下做</b>，只是 AI 只能自己猜角色的性格。</p>
+
+    <h3>人设在哪里填</h3>
+    <figure class="shot side" style="--w:560px">
+      <div class="frame">
+        <img src="img/s05.png" alt="人设的两个入口">
+        <div class="wm" data-b="1495,795,260,85" style="background:#fff"></div>
+        <div class="mk" data-b="1206,16,128,52"><b>1</b></div>
+        <div class="mk" data-b="1503,393,332,54"><b>2</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>点顶栏的 <span class="btn">作品设定</span>，在弹窗里可以一次填好所有角色的人设</span></li>
+          <li><i>2</i><span>只想给某一个角色写，就在右侧这个角色的卡片上点 <span class="btn">+ 写人设</span></span></li>
+        </ol>
+      </div>
+    </figure>
+
+    <h3>在作品设定里填人设</h3>
+    <div class="pair" style="--cols:minmax(0,.82fr) minmax(0,1fr)">
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s07.png" alt="作品设定">
+          <div class="mk" data-b="196,752,1068,640"><b>1</b></div>
+          <div class="mk" data-b="1018,637,288,44"><b>2</b></div>
+          <div class="mk" data-b="16,480,1292,118"><b>3</b></div>
+          <div class="mk" data-b="1226,1604,84,60"><b>4</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>在「角色设定」表里给每个角色填人设，再选好性别和年龄</span></li>
+          <li><i>2</i><span>角色多的话点 <span class="btn">导入人设</span>，可以一次粘贴一批角色</span></li>
+          <li><i>3</i><span>主角性别选「自选」时，主角的男声和女声要各配一套音色</span></li>
+          <li><i>4</i><span>填完点 <span class="btn">保存</span></span></li>
+        </ol>
+      </figure>
+      <div>
+        <figure class="shot">
+          <div class="frame">
+            <img src="img/s08.png" alt="导入人设">
+            <div class="mk" data-b="24,222,892,145"><b>1</b></div>
+            <div class="mk" data-b="807,383,109,46"><b>2</b></div>
+          </div>
+          <ol class="legend">
+            <li><i>1</i><span>按「名字：人设」的格式，一行写一个角色，整段粘贴进来。也可以把 Excel、Word、txt 文件拖到上面的框里</span></li>
+            <li><i>2</i><span>点 <span class="btn">开始解析</span>，人设会自动填进对应的角色里</span></li>
+          </ol>
+        </figure>
+        <div class="subcard">
+          <h4>人设写清楚这四项就够了</h4>
+          <ul class="dots">
+            <li><b>身份</b>：这个角色是谁，和主角是什么关系</li>
+            <li><b>性格</b>：遇到事情时会有什么反应</li>
+            <li><b>说话习惯</b>：有什么口头禅、爱用什么词、说话快还是慢</li>
+            <li><b>对人态度</b>：对家人和对敌人，说话语气有什么不同</li>
+          </ul>
+        </div>
+        <div class="note">角色的<b>性别、年龄</b>也填上，模型 A 会按性别和年龄自动挑音色。</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:36px">人设写法示例</h3>
+    <div class="ren-ex">
+      <div class="ren-card">
+        <span class="nm">张老三</span>
+        <p><u>身份</u>主角的外甥，父母「数字坐牢」后跟着二舅过日子。<u>性格</u>嘴硬、机灵，被逼急了会反将一军。<u>说话</u>说话快，爱顶嘴，心虚时先假咳两声。<u>态度</u>对二舅嘴上嫌弃、其实依赖；在镜头前会装可怜。</p>
+      </div>
+      <div class="ren-card">
+        <span class="nm">AI音箱二狗</span>
+        <p><u>身份</u>家里用了好几年的智能音箱。<u>性格</u>热情但死板，总把关键词理解错，越错越来劲。<u>说话</u>标准客服播报腔，语速匀，爱说「已为您……」，句尾上扬。<u>态度</u>对谁都一样客气，被骂了也照样播报。</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= 3 音色 ================= -->
+<section id="s3">
+  <div class="wrap"><div class="panel">
+    <h2><em>3</em>给角色配音色</h2>
+    <p class="goal"><span>做完这步</span>每个要配音的角色都有了自己的声音。先在工作台顶栏的「模型 A｜B」里选一个模型，两个模型的区别如下。</p>
+
+    <div class="models">
+      <div class="model">
+        <div class="mh"><b>模型 A</b><span>省事、稳定</span></div>
+        <dl>
+          <dt>声音</dt><dd>从预设音色里选，可以一键自动匹配</dd>
+          <dt>优点</dt><dd>同一角色每次都是同一个声音，生成快、消耗小</dd>
+          <dt>缺点</dt><dd>情绪理解偏弱，部分音色 AI 感较强</dd>
+          <dt>适合</dt><dd>章节多、对语气要求不高的作品</dd>
+        </dl>
+        <a href="#s3a">看模型 A 怎么选音色 →</a>
+      </div>
+      <div class="model b">
+        <div class="mh"><b>模型 B</b><span>默认 · 情绪更好</span></div>
+        <dl>
+          <dt>声音</dt><dd>按一段文字写的「音色描述」生成声音，描述可以让 AI 一键写好</dd>
+          <dt>优点</dt><dd>情绪理解强，声音可塑性高</dd>
+          <dt>缺点</dt><dd>每次生成的声音会有偏差，需要用克隆音色固定下来</dd>
+          <dt>适合</dt><dd>想要特定的声音，或者情绪戏多的作品</dd>
+        </dl>
+        <a href="#s3b">看模型 B 怎么写音色描述 →</a>
+      </div>
+    </div>
+
+    <h3 id="s3a" style="margin-top:44px;scroll-margin-top:68px">用模型 A：先自动匹配音色，再手动调整</h3>
+    <figure class="shot side" style="--w:340px">
+      <div class="frame">
+        <img src="img/s18.png" alt="模型 A 选择预设音色">
+        <div class="wm" data-b="98,683,180,23" style="background:#fff;border-radius:0"></div>
+        <div class="wm" data-b="20,707,382,24" style="background:#fff;border-radius:0"></div>
+        <div class="mk" data-b="171,13,101,39"><b>1</b></div>
+        <div class="mk" data-b="276,12,130,40"><b>2</b></div>
+        <div class="mk" data-b="74,242,326,46"><b>3</b></div>
+        <div class="mk" data-b="26,350,244,38"><b>4</b></div>
+        <div class="mk" data-b="26,450,300,34"><b>5</b></div>
+      </div>
+      <div class="aside">
+        <p class="aside-t">先一键给所有角色配好</p>
+        <ol class="legend">
+          <li><i>1</i><span>点 <span class="btn">重新匹配</span>，AI 会按每个角色的性别、年龄和卡片上的「音色需求」，一次给所有角色挑好预设音色</span></li>
+          <li><i>2</i><span>想挑得更准，先点 <span class="btn">重写音色描述</span>，让 AI 按人设重写每个角色要什么样的声音，再点一次 <span class="btn">重新匹配</span></span></li>
+        </ol>
+        <p class="aside-t mt">再把不满意的角色手动换掉</p>
+        <ol class="legend">
+          <li><i>3</i><span>点角色卡上的音色下拉框，打开选音色的面板</span></li>
+          <li><i>4</i><span><b>音色来源</b>：可以在推荐、全部、收藏、自定义四类里找</span></li>
+          <li><i>5</i><span><b>筛选</b>：按男声、女声、童声、中性缩小范围，找到合适的音色点一下就换上了</span></li>
+        </ol>
+        <ul class="dots">
+          <li>点音色旁的星号可以收藏，下次直接在「收藏」里找</li>
+          <li>角色的音色<b>全书通用</b>，换一次所有章节都生效</li>
+        </ul>
+      </div>
+    </figure>
+
+    <h3 id="s3b" style="margin-top:48px;scroll-margin-top:68px">用模型 B：让 AI 自动写音色描述，再手动修改</h3>
+    <p class="desc-p">模型 B 按每个角色的「音色描述」生成声音，所以每个要配音的角色都要有一段描述。最快的做法是让 AI 一次给所有角色写好，再改不满意的。</p>
+    <figure class="shot side" style="--w:340px">
+      <div class="frame">
+        <img src="img/s09.png" alt="角色卡">
+        <div class="mk" data-b="236,15,120,44"><b>1</b></div>
+        <div class="mk" data-b="22,312,328,46"><b>2</b></div>
+        <div class="mk" data-b="20,420,174,30"><b>3</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>点角色栏右上角的 <span class="btn">写音色描述</span>，AI 会按人设和台词，一次给所有角色写好音色描述。填了人设的角色会写得更准</span></li>
+          <li><i>2</i><span>角色卡上的 <span class="btn">+ AI 写音色描述</span> 是同一个功能，点哪个都行</span></li>
+          <li><i>3</i><span>不需要配音的角色，勾上「这个角色不配音」，它的台词就不会生成</span></li>
+        </ol>
+        <div class="note">写过一次以后，右上角的按钮会变成 <b>重写音色描述</b>。改了人设想让 AI 重写，就点它。</div>
+      </div>
+    </figure>
+    <div class="gap"></div>
+    <figure class="shot side" style="--w:560px">
+      <div class="frame">
+        <img src="img/s10.png" alt="写音色描述任务进行中">
+        <div class="mk" data-b="755,10,168,46"><b>1</b></div>
+        <div class="mk" data-b="36,155,866,64"><b>2</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>AI 在后台写，点顶栏的 <span class="btn">本书任务</span> 可以看进度</span></li>
+          <li><i>2</i><span>列表里的「写音色需求」就是这个任务，跑完后每个角色卡上都会出现写好的音色描述</span></li>
+        </ol>
+      </div>
+    </figure>
+    <div class="gap"></div>
+    <figure class="shot side" style="--w:560px">
+      <div class="frame">
+        <img src="img/s11.png" alt="音色描述弹窗">
+        <div class="mk" data-b="24,114,742,152"><b>1</b></div>
+        <div class="mk" data-b="22,286,744,280"><b>2</b></div>
+        <div class="mk" data-b="690,612,80,50"><b>3</b></div>
+      </div>
+      <div class="aside">
+        <p class="desc-p" style="margin:0 0 12px">点角色卡上写好的那段音色描述，会打开这个弹窗，可以自己改：</p>
+        <ol class="legend">
+          <li><i>1</i><span><b>音色描述</b>：这段文字会直接用来生成声音，最多 90 字。对声音有明确想法，就直接在这里改写</span></li>
+          <li><i>2</i><span><b>质感、演法、区分、避开</b>：这几项只给 AI 当参考，不会直接用来生成声音</span></li>
+          <li><i>3</i><span>改完点 <span class="btn">保存</span></span></li>
+        </ol>
+      </div>
+    </figure>
+
+    <h3 style="margin-top:48px">模型 B 的声音怎么固定住</h3>
+    <p class="desc-p">模型 B 每次按描述生成，声音会有偏差。挑出满意的一句做成<b>克隆音色</b>，后面就一直是这个声音。</p>
+    <div class="flow">
+      <div><small>第一步</small>先只生成一章，同一个角色多生成几次</div>
+      <div><small>第二步</small>挑出声音最满意的一句，单句下载下来</div>
+      <div><small>第三步</small>去音色库，用这句音频建一个自定义音色</div>
+      <div><small>第四步</small>回到作品，把角色的音色改成这个自定义音色</div>
+    </div>
+    <div class="gap"></div>
+    <div class="pair" style="--cols:minmax(0,369fr) minmax(0,1217fr)">
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s19.png" alt="模型 B 音色">
+          <div class="mk" data-b="10,138,346,112"><b>1</b></div>
+          <div class="mk" data-b="121,383,122,40"><b>2</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>点角色卡上的音色下拉框会打开这个面板，模型 B 默认选的是「按音色描述生成」</span></li>
+          <li><i>2</i><span>还没有克隆音色时，点 <span class="btn">去音色库创建</span></span></li>
+        </ol>
+      </figure>
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s20.png" alt="音色库自定义">
+          <div class="wm" data-b="1086,786,131,56" style="background:#fff"></div>
+          <div class="mk" data-b="893,276,278,50"><b>1</b></div>
+          <div class="mk" data-b="64,369,1105,56"><b>2</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>进入 <b>音色库</b>（点左侧导航，或者点前一张图里的「去音色库创建」），切到「自定义」</span></li>
+          <li><i>2</i><span>点 <span class="btn">创建自定义音色</span>，开始新建</span></li>
+        </ol>
+      </figure>
+    </div>
+    <div class="gap"></div>
+    <div class="pair" style="--cols:minmax(0,1fr) minmax(0,.5fr)">
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s21.png" alt="创建自定义音色">
+          <div class="mk" data-b="24,146,865,72"><b>1</b></div>
+          <div class="mk" data-b="24,371,865,59"><b>2</b></div>
+          <div class="mk" data-b="24,525,865,234"><b>3</b></div>
+          <div class="mk" data-b="770,776,128,56"><b>4</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>创建方式选「参考音频」<small>另一种方式「参数调试」，是选一个基础音色再调音调和语速</small></span></li>
+          <li><i>2</i><span>给音色起个好认的名字，比如直接用角色名</span></li>
+          <li><i>3</i><span>上传刚才下载的那句音频，支持 MP3 / WAV 格式，不超过 10MB</span></li>
+          <li><i>4</i><span>点 <span class="btn">保存配置</span>，自定义音色就建好了</span></li>
+        </ol>
+      </figure>
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s22.png" alt="作品里选克隆音色">
+          <div class="mk" data-b="12,293,206,49"><b>1</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>回到作品，在角色的音色下拉框里选中这个自定义音色</span></li>
+        </ol>
+        <div class="note">自定义音色<b>所有作品都能用</b>，不满意就再建一个。</div>
+      </figure>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= 4 配音描述 ================= -->
+<section id="s4">
+  <div class="wrap"><div class="panel">
+    <h2><em>4</em>写配音描述</h2>
+    <p class="goal"><span>做完这步</span>每句台词上方都有一行「语气」，写着这句的情绪、语速、停顿。生成时就按它来念。</p>
+
+    <figure class="shot side" style="--w:600px">
+      <div class="frame">
+        <img src="img/s12.png" alt="AI 写配音描述菜单">
+        <div class="wm" data-b="972,805,225,30" style="background:#fff;border-radius:0"></div>
+        <div class="wm" data-b="972,833,225,26" style="background:#eef8f3;border-radius:0"></div>
+        <div class="mk" data-b="810,18,196,50"><b>1</b></div>
+        <div class="mk" data-b="454,178,548,152"><b>2</b></div>
+        <div class="mk" data-b="454,340,548,100"><b>3</b></div>
+        <div class="mk" data-b="454,450,548,146"><b>4</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>点顶栏的 <span class="btn">AI 写配音描述</span>，展开菜单</span></li>
+          <li><i>2</i><span><b>选写哪些章节</b>：可以只写本章、只写还没写过的章节，或者全部章节重写，右边的数字是这次会写几章。第一次用，点「写本章」就行</span></li>
+          <li><i>3</i><span><b>重新识别角色</b>：同一个人有多个称呼时，用它把这些称呼归成同一个角色<br><b>重写角色音色需求</b>：改了人设以后，用它让 AI 重新写一遍音色描述</span></li>
+          <li><i>4</i><span><b>查看发给 AI 的内容</b>：想知道 AI 是照着什么写的，就在这里查看</span></li>
+        </ol>
+      </div>
+    </figure>
+    <div class="gap"></div>
+    <figure class="shot side" style="--w:600px">
+      <div class="frame">
+        <img src="img/s13.png" alt="写好的配音描述">
+        <div class="mk" data-b="88,123,811,44"><b>1</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>写好的描述显示在台词上方的「语气」一行，点一下就能改，台词也能改。比如嫌这句念得太快，可以把「语速快」改成「语速放慢」</span></li>
+        </ol>
+        <div class="note">写配音描述也算一个任务，进度同样在顶栏的 <b>本书任务</b> 里看。</div>
+      </div>
+    </figure>
+  </div></div>
+</section>
+
+<!-- ================= 5 生成 ================= -->
+<section id="s5">
+  <div class="wrap"><div class="panel">
+    <h2><em>5</em>选好范围，生成配音</h2>
+    <p class="goal"><span>做完这步</span>选中的句子都有了音频，可以逐句播放。</p>
+
+    <figure class="shot side" style="--w:560px">
+      <div class="frame">
+        <img src="img/s14.png" alt="选择生成范围">
+        <div class="mk" data-b="386,160,199,56"><b>1</b></div>
+        <div class="mk" data-b="395,228,219,140"><b>2</b></div>
+        <div class="mk" data-b="592,160,212,54"><b>3</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>点开生成范围的下拉框，选这次要生成哪些句子</span></li>
+          <li><i>2</i><span><b>仅未生成</b>：只生成还没有音频的句子<br><b>全部重生成</b>：已经有音频的句子也重新生成一遍</span></li>
+          <li><i>3</i><span>选好后点右边的紫色按钮开始生成。按钮上的字会跟着范围变，比如「生成未生成的 27 句」「重新生成全部 27 句」</span></li>
+        </ol>
+        <div class="note">有角色还没选音色时，会提示是哪几个角色；勾了「这个角色不配音」的台词不会生成。</div>
+      </div>
+    </figure>
+
+    <h3 style="margin-top:44px">生成完在哪里播放</h3>
+    <figure class="shot">
+      <div class="frame">
+        <img src="img/s15.png" alt="生成完成后的工作台">
+        <div class="wm" data-b="1228,756,344,137" style="background:#fff;border-radius:0"></div>
+        <div class="mk" data-b="522,304,134,44"><b>1</b></div>
+        <div class="mk" data-b="287,388,930,36"><b>2</b></div>
+        <div class="mk" data-b="787,640,406,36"><b>3</b></div>
+        <div class="mk" data-b="1243,434,330,120"><b>4</b></div>
+      </div>
+      <ol class="legend">
+        <li><i>1</i><span><span class="btn">播放本章</span>：把整章按顺序从头播一遍</span></li>
+        <li><i>2</i><span><b>段落栏</b>：可以连着播放这一段、重新生成这一段、下载这一段</span></li>
+        <li><i>3</i><span><b>每句下面</b>：可以播放这一句、查看声音历史、下载、单句重新生成</span></li>
+        <li><i>4</i><span>用模型 B 时，角色卡上会显示这个角色用的音色描述</span></li>
+      </ol>
+    </figure>
+    <div class="warnbox">哪句不满意，<b>改这句的描述，再点「单句生成」</b>，不用整章重来。</div>
+  </div></div>
+</section>
+
+<!-- ================= 6 试听导出 ================= -->
+<section id="s6">
+  <div class="wrap"><div class="panel">
+    <h2><em>6</em>试听、挑版本、导出</h2>
+    <p class="goal"><span>做完这步</span>拿到这一章的音频包，包里每句台词是一个单独的音频文件。</p>
+
+    <div class="pair" style="--cols:minmax(0,908fr) minmax(0,937fr)">
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s16.png" alt="声音历史">
+          <div class="mk" data-b="565,342,160,40"><b>1</b></div>
+          <div class="mk" data-b="181,94,527,114"><b>2</b></div>
+          <div class="mk" data-b="627,216,69,38"><b>3</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>点句子下面的 <span class="btn">声音历史</span>，打开这句的版本列表</span></li>
+          <li><i>2</i><span>这句每次生成的版本都在这里，每个版本都记着生成时间、用的模型和当时的描述，点左边的 ▶ 可以试听</span></li>
+          <li><i>3</i><span>听到满意的版本，点 <span class="btn">用这版</span>，这句就换成这个版本</span></li>
+        </ol>
+      </figure>
+      <figure class="shot">
+        <div class="frame">
+          <img src="img/s17.png" alt="更多菜单">
+          <div class="mk" data-b="800,160,106,50"><b>1</b></div>
+          <div class="mk" data-b="668,350,236,42"><b>2</b></div>
+        </div>
+        <ol class="legend">
+          <li><i>1</i><span>每句都挑好满意的版本后，点右上方的 <span class="btn">更多</span></span></li>
+          <li><i>2</i><span>在菜单里点 <b>下载本章音频包</b>，就能下载这一章的音频<small>如果章节文本识别错了，也是在这个菜单里点「重新解析元素」</small></span></li>
+        </ol>
+      </figure>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap"><div class="panel">
+    <h2><em>?</em>常见问题</h2>
+    <div class="faq" style="margin-top:18px">
+      <details>
+        <summary>台词认错了角色，或者把动作当成了台词？</summary>
+        <div class="ans">单句认错了角色，可以在这句上直接改。整章都识别得不对，就点「更多 → 重新解析元素」；如果同一个角色有多个称呼、被认成了几个人，就点「AI 写配音描述 → 重新识别角色」。</div>
+      </details>
+      <details>
+        <summary>生成的声音没感情，像念稿？</summary>
+        <div class="ans">先看这句的配音描述是不是写得太笼统。「语速适中、情绪平静」这种描述可以写得更具体些，比如「<b>压低声音兴奋地传授秘密，音量轻而有力、语速稍快，提示后短停</b>」，改完再点单句生成。</div>
+      </details>
+      <details>
+        <summary>有的句子生成失败，或者没声音？</summary>
+        <div class="ans">一般是两种情况：一是句子里有 AI 识别不了的语气词，二是内容审核没通过。改一下这句的写法，再点单句生成就行，不影响别的句子。</div>
+      </details>
+      <details>
+        <summary>同一个角色，前后几章声音不一样？</summary>
+        <div class="ans">模型 B 每次按描述生成，声音会有偏差。可以按<a href="#s3b" style="color:var(--primary)">第 3 步</a>的方法做一个克隆音色，把声音固定住；也可以改用模型 A 的预设音色。</div>
+      </details>
+      <details>
+        <summary>导出的音频包是什么样？</summary>
+        <div class="ans">音频包按章导出，<b>包里每句台词是一个单独的音频文件</b>。导出前可以先用「播放本章」把整章听一遍。</div>
+      </details>
+    </div>
+  </div></div>
+</section>
+
+<footer>声绘AI · 作品配音教程</footer>
+</main>
+
+<div class="lb" id="lb"><img alt=""></div>
+
+<script>
+// 红框 / 水印 / 热区：data-b 存原图像素，按 naturalWidth 换算成百分比
+document.querySelectorAll('.frame').forEach(f=>{
+  const img=f.querySelector('img');
+  const place=()=>{ const W=img.naturalWidth,H=img.naturalHeight; if(!W) return;
+    f.querySelectorAll('[data-b]').forEach(m=>{ const [x,y,w,h]=m.dataset.b.split(',').map(Number);
+      m.style.left=(x/W*100)+'%'; m.style.top=(y/H*100)+'%'; m.style.width=(w/W*100)+'%'; m.style.height=(h/H*100)+'%'; }); };
+  img.complete?place():img.addEventListener('load',place);
+});
+
+// 红框 ↔ 图例 联动：悬停任一边，另一边一起亮
+document.querySelectorAll('figure.shot').forEach(fig=>{
+  const mks=[...fig.querySelectorAll('.mk')];
+  const lis=[...fig.querySelectorAll('.legend li')];
+  const num=el=>(el.querySelector('b,i')||{}).textContent;
+  const set=(n,on)=>{ mks.forEach(m=>m.classList.toggle('on',on&&num(m)===n)); lis.forEach(l=>l.classList.toggle('hl',on&&num(l)===n)); };
+  mks.forEach(m=>{
+    m.addEventListener('mouseenter',()=>set(num(m),true));
+    m.addEventListener('mouseleave',()=>set(num(m),false));
+    m.addEventListener('click',e=>{ e.stopPropagation(); set(num(m),true); });
+  });
+  lis.forEach(l=>{
+    l.addEventListener('mouseenter',()=>set(num(l),true));
+    l.addEventListener('mouseleave',()=>set(num(l),false));
+  });
+});
+
+// 顶部进度 + 导航高亮
+const prog=document.getElementById('prog');
+const links=[...document.querySelectorAll('#topnav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const onScroll=()=>{
+  const h=document.documentElement.scrollHeight-innerHeight;
+  prog.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%';
+  let on=null; secs.forEach((s,i)=>{ if(s&&s.getBoundingClientRect().top<innerHeight*0.3) on=i; });
+  links.forEach((a,i)=>a.classList.toggle('on',i===on));
+};
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+// 点击放大
+const lb=document.getElementById('lb'), lbImg=lb.querySelector('img');
+document.querySelectorAll('.frame').forEach(f=>{
+  if(f.id==='demoFrame') return;
+  f.addEventListener('click',()=>{ lbImg.src=f.querySelector('img').src; lb.classList.add('on'); });
+});
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+addEventListener('keydown',e=>{ if(e.key==='Escape') lb.classList.remove('on'); });
+
+// 示例：截图即播放器
+const LINES=[
+ ['你','看好了！二舅现在教你最重要的祖传捞钱…啊不，积德大法！','塞过食物后得意传授，音量中强、语速先快后顿、气息饱满，失言处急停换气，再故作正经改口。'],
+ ['你','家人们！关注半仙救救父母双亡的娃！','切入直播式夸张煽情，声音高亮偏强、语速快、气息外放，招呼后短停，求助处刻意拖长。'],
+ ['张老三','咳咳…我爸妈没死！只是数字坐牢！','呛咳中急着反驳，声音先破碎后增强、语速急、气息断续，咳后嘴停，纠正时重咬关键词。'],
+ ['你','重点来了！每次喊‘家人们’功德+10！','压低声音兴奋地传授秘密，音量轻而有力、语速稍快、气息贴近，提示后短停，收益处得意加重。'],
+ ['你','快对着镜头哭！说出你最大的梦想是——','察觉危险后慌忙催促，声音急而强、语速骤快、气息紧促，命令后短停，末尾悬住等对方接话。'],
+ ['张老三','…是给二舅的电子骨灰盒镶金边！','灵机一动地装苦反击，音量中强、语速先迟后快、气息稳住，开头略停，末尾认真重落带狡黠。'],
+ ['AI音箱二狗','检测到关键词‘骨灰盒’！已为您订购殡葬全家桶！','以热情却机械的服务腔播报，音量中强、语速匀快、气息平稳，检测结果后短停，订购结果明亮落下。'],
+ ['AI音箱二狗','全屋灯光变蹦迪彩球，背景音乐《今天是个好日子》已播放——音量MAX！！','延续机械服务腔并逐渐亢奋，音量由中强推至高亮、语速加快、气息平直，播放通知后稍停，末尾猛烈上扬。'],
+ ['你','这月电费你直播赚！明天开始特训！','踢飞音箱后迁怒训话，声音硬而强、语速快、气息带冲劲，追责后短停，特训决定斩钉截铁。'],
+ ['你','记住，在深州——','从恼火转入郑重训诫，声音压低但有力、语速放慢、气息沉稳，提醒后短停，末尾拉开悬念。'],
+ ['你','不当卷王就当小丑，但咱爷俩…','故作深沉铺陈人生道理，音量中等、语速稳健、气息充足，两个选择间微停，转到爷俩时略拖长。'],
+ ['你','要当就当电子小丑里的王！','把荒诞宣言喊出豪迈劲，声音高亮强劲、语速由快转慢、气息饱满，起句蓄力微停，结尾重落。']
+];
+const ICON_PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const au=new Audio(); au.preload='auto';
+let idx=0, chain=false;
+const $=id=>document.getElementById(id);
+const hss=[...document.querySelectorAll('.hs')];
+const box=$('demoScroll'), list=$('plList');
+LINES.forEach((l,i)=>{ const li=document.createElement('li'); li.innerHTML='<em>'+(i+1)+'</em><b>'+l[0]+'</b><span><i>'+l[1]+'</i></span>'; li.title=l[1]; li.onclick=()=>play(i,false); list.appendChild(li); });
+const lis=[...list.children];
+function show(i,scroll){
+  idx=i; const l=LINES[i];
+  $('plIdx').textContent=(i+1)+' / '+LINES.length; $('plRole').textContent=l[0];
+  $('plLine').textContent='「'+l[1]+'」'; $('plDesc').textContent=l[2];
+  hss.forEach((h,k)=>h.classList.toggle('on',k===i));
+  lis.forEach((li,k)=>li.classList.toggle('on',k===i));
+  lis.forEach(x=>x.querySelector('span i').style.transform='');
+  const li=lis[i]; list.scrollTo({top:li.offsetTop-list.offsetTop-list.clientHeight/2+li.clientHeight/2, behavior:'smooth'});
+  if(scroll){ const h=hss[i]; const t=h.offsetTop, b=t+h.offsetHeight;
+    if(t<box.scrollTop||b>box.scrollTop+box.clientHeight) box.scrollTo({top:t-12,behavior:'smooth'}); }
+  $('plBar').style.width='0%'; $('plTime').textContent='0:00';
+}
+function setMain(){
+  const p=!au.paused;
+  const label=p?'暂停':(au.currentTime>0&&!au.ended?'继续播放':'连续播放');
+  $('plMain').innerHTML=(p?ICON_PAUSE:ICON_PLAY)+'<span>'+label+'</span>';
+  lis.forEach((li,k)=>li.classList.toggle('playing',p&&k===idx));
+  if(p) marquee();
+}
+// 正在播的那行放不下时，文字跟着音频进度横向滚完
+let raf=0;
+function marquee(){
+  cancelAnimationFrame(raf);
+  const sp=lis[idx].querySelector('span'), t=sp.firstChild;
+  const step=()=>{
+    const over=t.scrollWidth-sp.clientWidth;
+    const p=au.duration?au.currentTime/au.duration:0;
+    t.style.transform=over>0?'translateX('+(-over*Math.min(1,Math.max(0,(p-.08)/.8)))+'px)':'';
+    if(!au.paused) raf=requestAnimationFrame(step);
+  };
+  step();
+}
+function play(i,ch,fromShot){ chain=ch; show(i,!fromShot); au.src='audio/a'+String(i+1).padStart(2,'0')+'.wav'; au.play().catch(()=>{}); }
+hss.forEach((h,i)=>h.addEventListener('click',e=>{ e.stopPropagation(); if(i===idx&&!au.paused){au.pause();return;} play(i,false,true); }));
+$('plMain').onclick=()=>{ if(!au.paused){au.pause();return;} if(au.src&&au.currentTime>0&&!au.ended){chain=true;au.play();return;} play(idx,true); };
+$('plPrev').onclick=()=>play(Math.max(0,idx-1),chain);
+$('plNext').onclick=()=>play(Math.min(LINES.length-1,idx+1),chain);
+au.addEventListener('play',setMain); au.addEventListener('pause',setMain);
+au.addEventListener('timeupdate',()=>{ if(au.duration){ $('plBar').style.width=(au.currentTime/au.duration*100)+'%'; $('plTime').textContent=fmt(au.currentTime)+' / '+fmt(au.duration);} });
+au.addEventListener('ended',()=>{ if(chain&&idx<LINES.length-1){ setTimeout(()=>play(idx+1,true),350); } else { chain=false; setMain(); } });
+show(0,false); setMain();
+function fmt(s){ if(!isFinite(s)) return '0:00'; const m=Math.floor(s/60), ss=Math.floor(s%60); return m+':'+String(ss).padStart(2,'0'); }
+</script>
+</body>
+</html>
