@@ -287,7 +287,7 @@ footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:
       <a href="#s3"><span>3</span>音色</a>
       <a href="#s4"><span>4</span>配音描述</a>
       <a href="#s5"><span>5</span>生成</a>
-      <a href="#s6"><span>6</span>试听导出</a>
+      <a href="#s6"><span>6</span>试听同步</a>
       <a href="#faq"><span>?</span>常见问题</a>
     </nav>
   </div>
@@ -308,7 +308,7 @@ footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:
       <li><a href="#s3"><em>3</em><b>配音色</b><small>选好模型 A 或 B，给每个角色定好声音</small></a></li>
       <li><a href="#s4"><em>4</em><b>写配音描述</b><small>AI 给每句台词写好语气，不满意可以改</small></a></li>
       <li><a href="#s5"><em>5</em><b>生成</b><small>选好要生成哪些句子，按章生成配音</small></a></li>
-      <li><a href="#s6"><em>6</em><b>试听导出</b><small>每句挑出满意的版本，下载本章音频包</small></a></li>
+      <li><a href="#s6"><em>6</em><b>试听同步</b><small>每句挑出满意的版本，同步回编辑器作品</small></a></li>
     </ol>
     <div class="hero-foot">
       <a class="go" href="#listen">♪ 先听听生成效果</a>
@@ -459,6 +459,19 @@ footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:
           <div><b>旁白 / 拟声</b>旁白是叙述文字，拟声是象声词</div>
           <div class="off"><b>不配音</b>括号里的动作、数值说明等，不会生成声音，显示为灰色</div>
         </div>
+      </div>
+    </figure>
+
+    <h3 style="margin-top:44px">识别不准的句子，可以不配音</h3>
+    <figure class="shot side" style="--w:640px">
+      <div class="frame">
+        <img src="img/s24.png" alt="这句不配音">
+        <div class="mk" data-b="842,20,116,34"><b>1</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>有些句子 AI 识别得不准确，不想给它配音，就勾上这句右上角的「这句不配音」，生成时会跳过这一句</span></li>
+        </ol>
       </div>
     </figure>
   </div></div>
@@ -799,41 +812,64 @@ footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:
       </ol>
     </figure>
     <div class="warnbox">哪句不满意，<b>改这句的描述，再点「单句生成」</b>，不用整章重来。</div>
+
+    <h3 style="margin-top:44px">某个角色整体不满意，单独重新生成</h3>
+    <figure class="shot side" style="--w:340px">
+      <div class="frame">
+        <img src="img/s25.png" alt="单独配这个角色">
+        <div class="mk" data-b="22,260,338,44"><b>1</b></div>
+      </div>
+      <div class="aside">
+        <ol class="legend">
+          <li><i>1</i><span>对某个角色的全部配音都不满意，或者想给他换个音色，就在角色卡上点 <span class="btn">单独配这个角色</span>，只重新生成这个角色的台词，其他角色不受影响</span></li>
+        </ol>
+      </div>
+    </figure>
   </div></div>
 </section>
 
-<!-- ================= 6 试听导出 ================= -->
+<!-- ================= 6 试听同步 ================= -->
 <section id="s6">
   <div class="wrap"><div class="panel">
-    <h2><em>6</em>试听、挑版本、导出</h2>
-    <p class="goal"><span>做完这步</span>拿到这一章的音频包，包里每句台词是一个单独的音频文件。</p>
+    <h2><em>6</em>试听、挑版本、同步回作品</h2>
+    <p class="goal"><span>做完这步</span>配好的音频回到编辑器里的这部作品，作品里就有了配音。</p>
 
-    <div class="pair" style="--cols:minmax(0,908fr) minmax(0,937fr)">
-      <figure class="shot">
-        <div class="frame">
-          <img src="img/s16.png" alt="声音历史">
-          <div class="mk" data-b="565,342,160,40"><b>1</b></div>
-          <div class="mk" data-b="181,94,527,114"><b>2</b></div>
-          <div class="mk" data-b="627,216,69,38"><b>3</b></div>
-        </div>
+    <h3>先给每句挑好满意的版本</h3>
+    <figure class="shot side" style="--w:560px">
+      <div class="frame">
+        <img src="img/s16.png" alt="声音历史">
+        <div class="mk" data-b="565,342,160,40"><b>1</b></div>
+        <div class="mk" data-b="181,94,527,114"><b>2</b></div>
+        <div class="mk" data-b="627,216,69,38"><b>3</b></div>
+      </div>
+      <div class="aside">
         <ol class="legend">
           <li><i>1</i><span>点句子下面的 <span class="btn">声音历史</span>，打开这句的版本列表</span></li>
           <li><i>2</i><span>这句每次生成的版本都在这里，每个版本都记着生成时间、用的模型和当时的描述，点左边的 ▶ 可以试听</span></li>
           <li><i>3</i><span>听到满意的版本，点 <span class="btn">用这版</span>，这句就换成这个版本</span></li>
         </ol>
-      </figure>
-      <figure class="shot">
-        <div class="frame">
-          <img src="img/s17.png" alt="更多菜单">
-          <div class="mk" data-b="800,160,106,50"><b>1</b></div>
-          <div class="mk" data-b="668,350,236,42"><b>2</b></div>
-        </div>
+      </div>
+    </figure>
+
+    <h3 style="margin-top:44px">满意后，同步回编辑器</h3>
+    <figure class="shot side" style="--w:640px">
+      <div class="frame">
+        <img src="img/s26.png" alt="同步到编辑器">
+        <div class="mk" data-b="724,32,88,38"><b>1</b></div>
+        <div class="mk" data-b="528,351,276,38"><b>2</b></div>
+        <div class="mk" data-b="528,312,276,38"><b>3</b></div>
+        <div class="mk" data-b="528,274,276,38" style="border-style:dashed"><b>4</b></div>
+      </div>
+      <div class="aside">
         <ol class="legend">
           <li><i>1</i><span>每句都挑好满意的版本后，点右上方的 <span class="btn">更多</span></span></li>
-          <li><i>2</i><span>在菜单里点 <b>下载本章音频包</b>，就能下载这一章的音频<small>如果章节文本识别错了，也是在这个菜单里点「重新解析元素」</small></span></li>
+          <li><i>2</i><span><b>同步本章到点点传书</b>：只同步当前这一章，右边的数字是这一章已生成的音频条数</span></li>
+          <li><i>3</i><span><b>批量同步书籍配音</b>：一次把整本书已经配好的章节都同步回去，右边的数字是章数</span></li>
+          <li><i>4</i><span><b>下载本章音频包</b>：只想把音频文件下载下来，点这一项，包里每句台词是一个单独的音频文件</span></li>
         </ol>
-      </figure>
-    </div>
+        <div class="note">如果章节文本识别错了，也是在这个菜单里点「重新解析元素」。</div>
+      </div>
+    </figure>
   </div></div>
 </section>
 
@@ -859,8 +895,8 @@ footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:
         <div class="ans">模型 B 每次按描述生成，声音会有偏差。可以按<a href="#s3b" style="color:var(--primary)">第 3 步</a>的方法做一个克隆音色，把声音固定住；也可以改用模型 A 的预设音色。</div>
       </details>
       <details>
-        <summary>导出的音频包是什么样？</summary>
-        <div class="ans">音频包按章导出，<b>包里每句台词是一个单独的音频文件</b>。导出前可以先用「播放本章」把整章听一遍。</div>
+        <summary>同步和下载音频包有什么区别？</summary>
+        <div class="ans"><b>同步</b>是把配好的音频导回编辑器里的这部作品，作品里就有配音了；<b>下载音频包</b>只是把这一章的音频文件下载到本地，<b>包里每句台词是一个单独的音频文件</b>。</div>
       </details>
     </div>
   </div></div>
