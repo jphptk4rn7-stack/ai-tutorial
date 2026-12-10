@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>临时映射 · 教程</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#33302c;background:#fbf7f3}
+a{color:#ff6b35;text-decoration:none}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;padding:10px 24px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #f0e6dc}
+.top .logo{font-weight:700;margin-right:14px}.top a{padding:6px 14px;border-radius:20px;color:#6b625a;font-size:14px}.top a.on{background:#ff6b35;color:#fff}.top a:not(.on):hover{background:#fff1e8}
+.hero{max-width:1080px;margin:0 auto;padding:48px 24px 8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero h1{font-size:40px;line-height:1.25;margin:0 0 12px}.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff6b35,#ff9a3c);-webkit-background-clip:text;color:transparent}
+.hero p.sub{font-size:18px;color:#6b625a;margin:0 0 20px}
+.hero .pic.cvpic{flex-direction:column;align-items:stretch;gap:0}.hero .pic.cvpic>img{max-width:none;width:100%;cursor:zoom-in}.hero .pic.cvpic>img+img{width:82%;margin:-40px 0 0 auto;position:relative;border:4px solid #fff}
+.hero .pic{position:relative;display:flex;gap:10px;justify-content:center;align-items:flex-end}
+.hero .pic figure{margin:0;flex:1;min-width:0;text-align:center}.hero .pic figcaption{margin-top:8px}.hero .pic figure img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:50% 20%}.hero .pic>img{max-width:32%;height:auto!important;}.hero .pic img{border-radius:14px;box-shadow:0 10px 30px rgba(120,70,30,.15);background:#f3ece5}
+.v2note{font-size:14px;color:#6b625a;background:#f5f2ff;border-radius:10px;padding:8px 12px;display:inline-block}
+.badge.v2{background:#efeaff;color:#6c5ce7}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;background:#fff1e8;color:#ff6b35;font-size:13px;font-weight:600;margin-bottom:12px}
+main{max-width:1080px;margin:0 auto;padding:0 24px 40px}
+.quick{display:flex;align-items:stretch;gap:10px;margin:28px 0 8px}
+.q{flex:1;position:relative;background:#fff;border-radius:16px;padding:20px 18px 16px;box-shadow:0 4px 16px rgba(120,70,30,.07);border:1px solid #f3e7dc}
+.q .qe{font-size:30px}.q .qn{position:absolute;top:14px;right:16px;font:800 34px/1 Georgia,serif;color:#ffe2d1}.q .qt{font-weight:700;font-size:17px;margin-top:6px}.q .qd{color:#7a7068;font-size:14px;line-height:1.6;margin-top:4px}
+.arrow{align-self:center;color:#ffb38f;font-size:22px}
+.wall{display:flex;gap:14px;margin:14px 0 0;align-items:flex-start}.wall figure{margin:0;cursor:zoom-in}.wall img{display:block;height:300px;width:auto;border-radius:12px;box-shadow:0 8px 24px rgba(120,70,30,.14)}.wallcard{flex:1;align-self:stretch;background:#fff;border-radius:16px;padding:20px 24px;border:1px solid #f3e7dc;box-shadow:0 4px 16px rgba(120,70,30,.07)}.wallcard .wt{font-weight:700;font-size:18px;margin-bottom:8px}.wallcard p{margin:8px 0;font-size:15px}.wallcard .wn{color:#9a8d82;font-size:14px;margin-top:14px}@media(max-width:820px){.wall{flex-wrap:wrap}.wall img{height:200px}.wallcard{flex-basis:100%}}
+.roles{display:flex;gap:12px;align-items:center;margin:14px 0}.roles figure{margin:0;cursor:zoom-in;flex:0 0 150px}.roles .rimg{position:relative;aspect-ratio:150/220;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #f0e4d8}.roles .rimg img{position:absolute;max-width:none;height:auto;display:block}.roles .rres{flex:1}.roles .rres .rimg{aspect-ratio:1080/630}.roles .rres .rimg img{position:static;width:100%;height:100%;object-fit:cover}.rarrow{font-size:28px;color:#ff8a50}@media(max-width:820px){.roles{flex-wrap:wrap}.roles figure{flex-basis:30%}.roles .rres{flex-basis:100%}}
+.roles.row4 figure{flex:1 1 0}.roles.row4 .rimg{aspect-ratio:1/1}
+.hero .pic .hz{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(120,70,30,.15)}.hero .pic figure .hz img{position:absolute;max-width:none;height:auto;aspect-ratio:auto;object-fit:fill;border-radius:0;box-shadow:none;background:none}
+.hero .pic .hz.lk{aspect-ratio:1319/1812}.hero .pic figure .hz.lk img{width:151.5%;left:-25.8%;top:0}
+.looks{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin:14px 0 6px}.looks figure.first{grid-row:span 2;align-self:center}.looks figure{margin:0;cursor:zoom-in}.lz{position:relative;aspect-ratio:1319/1812;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #f0e4d8}.lz img{position:absolute;max-width:none;height:auto;width:151.5%;left:-25.8%;top:0}.looks figure.first .lz{box-shadow:0 0 0 2px #ff8a50}.lknote{font-size:14px;color:#7a7068;margin:4px 0 22px}@media(max-width:820px){.looks{grid-template-columns:repeat(3,1fr)}}
+.pair{display:flex;gap:10px;align-items:center}.pair figure{margin:0;cursor:zoom-in;flex:0 0 180px}.pz{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #f0e4d8,0 8px 24px rgba(120,70,30,.1)}.pz img{position:absolute;max-width:none;height:auto;display:block}.wall .pz img{height:auto}.wall.fin{align-items:center}.wall .gifbox{margin:0;flex:0 0 260px}.wall .gifbox img{width:260px;height:auto}.wall.fin .wallcard{align-self:center}.wall.fin{position:relative;justify-content:center;gap:48px;margin:30px 0 46px;padding:36px 48px;border-radius:26px;background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0,rgba(255,255,255,0) 38%),radial-gradient(circle at 92% 88%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 35%),linear-gradient(135deg,#ffe6d3 0%,#ffd6e3 55%,#ece0ff 100%);border:1px solid #f7d2c2;box-shadow:0 16px 44px rgba(214,110,80,.18);overflow:hidden}
+.wall.fin::before,.wall.fin::after{content:'✦';position:absolute;color:#fff;opacity:.85;font-size:26px;pointer-events:none}.wall.fin::before{left:30%;top:22px}.wall.fin::after{right:6%;top:30px;font-size:18px}
+.wall.fin .gifbox{position:relative;flex:0 0 auto;padding:10px;background:#fff;border-radius:22px;box-shadow:0 18px 40px rgba(170,70,50,.25);transform:rotate(-2deg)}
+.wall.fin .gifbox img{border-radius:14px;box-shadow:none}
+.wall.fin .gtag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff7a45,#ff4d7d);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(255,90,90,.35);z-index:1}
+.wall.fin .wallcard{flex:0 1 430px;background:none;border:none;box-shadow:none;padding:0}
+.wall.fin .wt{font-size:26px;line-height:1.3;margin-bottom:12px}.wall.fin .wt span{background:linear-gradient(90deg,#e8590c,#d6336c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wall.fin .wallcard p{font-size:16px;color:#5b4636}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.fchips span{background:rgba(255,255,255,.85);border:1px solid #fbcfbf;color:#c2410c;font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px}
+@media(max-width:820px){.wall.fin{padding:26px 20px;gap:24px}.wall.fin .wallcard{flex-basis:100%}}
+.hmini{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:10px 14px;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(120,70,30,.08);width:fit-content}.hmini figure{margin:0;width:78px;cursor:zoom-in;text-align:center}.hmini figcaption{font-size:12px;color:#8a7f75;margin-top:4px}.hmini .rarrow{font-size:20px}.hmini .hmt{display:flex;flex-direction:column;gap:4px;margin-left:8px;font-size:14px;color:#6b625a}.hmini .hmt b{color:#3a2f28;font-size:15px}
+.hero .pic .hz.hman{aspect-ratio:820/1812}.hero .pic figure .hz.hman img{width:243.7%;left:-73.9%;top:0}
+.three{display:grid;grid-template-columns:0.629fr 1.2fr 0.477fr;gap:22px;align-items:start;margin:14px 0}.three .shot{margin:6px 0}.three .th{font-weight:700;font-size:16px}.three .tb{font-size:14px;color:#6b625a;line-height:1.7}@media(max-width:820px){.three{grid-template-columns:1fr}}
+.qh{font-size:14px;color:#a39488;margin:26px 0 0;letter-spacing:2px}
+.step{display:grid;grid-template-columns:56px 1fr;gap:18px;margin:46px 0}
+.step .num{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ff8a50,#ff6b35);color:#fff;font:800 24px/48px Georgia,serif;text-align:center;box-shadow:0 6px 16px rgba(255,107,53,.3);position:sticky;top:70px}
+.step h2{margin:6px 0 10px;font-size:24px}.step p{margin:8px 0}
+.step ul{margin:8px 0;padding-left:22px}.step li{margin:4px 0}
+.part{margin:70px 0 0;padding:18px 24px;border-radius:16px;background:linear-gradient(90deg,#6c5ce7,#8e7bff);color:#fff}
+.part h2{margin:0;font-size:24px}.part p{margin:4px 0 0;opacity:.9}
+.shot{margin:16px 0;cursor:zoom-in}
+.clip{position:absolute;inset:0;overflow:hidden;border-radius:12px}.crop{position:relative;border-radius:12px;box-shadow:0 0 0 1px #eadfd5,0 8px 24px rgba(120,70,30,.1);background:#fff}
+.crop img{position:absolute;max-width:none;display:block}
+.box{position:absolute;border:3px solid #ff3b30;border-radius:8px;box-shadow:0 0 0 4px rgba(255,59,48,.18);pointer-events:none}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#ff3b30;color:#fff;font:700 15px/30px sans-serif;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.25);border:2px solid #fff;white-space:nowrap}
+figcaption{font-size:13px;color:#9a8d82;text-align:center;margin-top:8px}
+.callout{border-radius:12px;padding:12px 16px;margin:14px 0;font-size:15px}
+.tip{background:#fff8e6;border-left:4px solid #ffc53d}.warn{background:#fff0f0;border-left:4px solid #ff4d4f}.good{background:#effaf0;border-left:4px solid #52c41a}
+.btn{display:inline-block;padding:0 8px;margin:0 2px;border-radius:6px;background:#fff;border:1px solid #ffcfb8;color:#e85a24;font-size:14px;line-height:24px;font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}.two.lib{grid-template-columns:230px 1fr;gap:32px;align-items:center}.libtree{background:#fff;border:1px solid #f0e4d8;border-radius:14px;padding:12px 18px;margin-top:10px}.libtree .lt-h{font-weight:700;font-size:14px;color:#c2410c;margin:10px 0 6px}.libtree .lt-h:first-child{margin-top:0}.libtree .lt-r{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:9px;background:#fff7ed;margin:4px 0;font-size:14px}.libtree .lt-r.sub{background:none;padding:3px 12px 3px 30px;color:#555}.libtree .lt-r span{margin-left:auto;font-size:12px;color:#9a8a7a}
+.card{background:#fff;border-radius:14px;padding:14px 18px;border:1px solid #f0e4d8}.card h4{margin:0 0 4px;font-size:16px}.card p{margin:0;color:#6b625a;font-size:14px}
+.coins{background:#fff;border-radius:16px;padding:18px 22px;margin:30px 0;border:1px dashed #ffc9ad}
+.ct{font-weight:700;margin-bottom:8px}.coin{display:inline-flex;gap:8px;align-items:center;margin:4px 18px 4px 0;font-size:15px}.coin b{color:#ff6b35}
+.cnote{font-size:13px;color:#9a8d82;margin-top:6px}
+.faq{margin:60px 0 20px}.faq h2{font-size:24px}
+details{background:#fff;border-radius:12px;margin:10px 0;border:1px solid #f0e4d8}summary{cursor:pointer;padding:12px 18px;font-weight:600}details>div{padding:0 18px 14px;color:#5a524b}
+footer{text-align:center;padding:30px 20px 50px;color:#9a8d82;font-size:15px}footer a{margin-left:16px}
+#lb{position:fixed;inset:0;background:rgba(20,15,10,.82);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}#lb.on{display:flex}#lb img{max-width:94vw;max-height:92vh;border-radius:8px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.quick{flex-direction:column}.arrow{transform:rotate(90deg)}.two,.two.lib{grid-template-columns:1fr}}
+
+.caps{list-style:none;margin:10px 0 0;padding:0}.caps li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border-radius:10px;font-size:15px;line-height:1.7;cursor:default}
+.caps li .cn{flex:0 0 24px;height:24px;margin-top:2px;border-radius:50%;background:#ff3b30;color:#fff;font:700 13px/24px sans-serif;text-align:center}
+.caps li.hl{background:#fff1ee}
+.box.hl{box-shadow:0 0 0 5px rgba(255,59,48,.4)}.mk.hl{box-shadow:0 0 0 5px rgba(255,59,48,.4)}
+.grp{margin:16px 0}.grp .shot{margin:0}
+.hero .pic.one figure{flex:0 1 480px}.hero .pic.one figure img{width:100%;height:auto;aspect-ratio:auto;object-fit:fill;border-radius:14px;cursor:zoom-in}
+.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.flow .fs{background:#fff;border:1px solid #f0e4d8;border-radius:12px;padding:8px 14px;font-size:15px}.flow .fa{color:#ffb38f;font-size:20px}
+.trig{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.trig code{background:#fff;border:1px solid #ffcfb8;color:#e85a24;border-radius:8px;padding:2px 10px;font:600 14px/24px Consolas,monospace}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px}
+</style></head><body>
+<nav class="top"><span class="logo">📖 编辑器教程</span><a class="on">临时映射</a></nav>
+<header class="hero">
+<div><span class="badge">自由文本区 · 新功能</span> <span class="badge v2">编辑器 2.0</span>
+<h1>写完不用转换，<br><em>下拉里就能选</em></h1>
+<p class="sub">新写的段落、角色、变量，以前要先点「转换」才能在下拉面板里选到。现在写完直接选，选到的这些叫「临时」内容。</p>
+<p>右边是真实界面：自由文本区里刚写的【段落】学生会会议室还没转换，在【跳转】的下拉里已经能选了，名字后面带着灰色的 <span class="tag">临时</span> 标签。</p></div>
+<div class="pic one"><figure onclick="zoom('img/jump.png')"><img src="img/jump.png"><figcaption>【跳转】下拉：最后一项就是刚写、还没转换的段落</figcaption></figure></div></header>
+<main>
+<div class="qh">⏱ 30 秒速通版</div>
+<div class="quick"><div class="q"><div class="qe">✍️</div><div class="qn">1</div><div class="qt">在自由文本区新写</div><div class="qd">段落、角色、变量都行，先不用转换</div></div><div class="arrow">→</div><div class="q"><div class="qe">⌨️</div><div class="qn">2</div><div class="qt">呼出下拉面板</div><div class="qd">输入【跳转】【段落】、@ 或 {</div></div><div class="arrow">→</div><div class="q"><div class="qe">🏷️</div><div class="qn">3</div><div class="qt">选带「临时」标签的项</div><div class="qd">点一下就填进去了</div></div><div class="arrow">→</div><div class="q"><div class="qe">⏎</div><div class="qn">4</div><div class="qt">点转换</div><div class="qd">临时内容正式创建，标签消失</div></div></div>
+
+<section class="step" id="s1"><div class="num">1</div><div class="sbody"><h2>先认识：什么叫「临时」</h2>
+<p>编辑器中间这一列是<b>自由文本区</b>，右边是<b>格式化区</b>。你在自由文本区里新写的内容，要点右下角的 <span class="btn">转换</span> 按钮（快捷键 Ctrl+Enter）才会进到格式化区，段落进段落列表，角色进角色管理，变量进变量管理。</p>
+<p>还没点转换的这一段时间里，这些内容就是「临时」的：自由文本区里有，管理列表里还没有。</p>
+<div class="grp"><figure class="shot" onclick="zoom('img/overview.png')"><div class="crop" style="aspect-ratio:1168/1150"><div class="clip"><img src="img/overview.png" loading="lazy" style="width:136.986%;left:-5.993%;top:0%"></div><i class="box" data-n="1" style="left:17.979%;top:8.783%;width:41.695%;height:91.478%"></i><b class="mk" data-n="1" style="left:17.979%;top:8.783%">1</b><i class="box" data-n="2" style="left:20.634%;top:81.739%;width:11.986%;height:2.696%"></i><b class="mk" data-n="2" style="left:33.99%;top:83.087%">2</b><i class="box" data-n="3" style="left:53.596%;top:91.217%;width:3.596%;height:3.652%"></i><b class="mk" data-n="3" style="left:53.596%;top:91.217%">3</b></div></figure><ol class="caps"><li data-n="1"><span class="cn">1</span><span>这是<b>自由文本区</b>，新内容都写在这里。</span></li><li data-n="2"><span class="cn">2</span><span>刚写的 <b>【段落】学生会会议室</b>，还没转换，所以右边的格式化区和左边的目录里都还没有它。</span></li><li data-n="3"><span class="cn">3</span><span>点这个 <span class="btn">转换</span> 按钮（或按 Ctrl+Enter），把自由文本区的内容转换到格式化区。</span></li></ol></div>
+<div class="callout tip"><b>先说结论：</b>临时内容只在自由文本区的下拉里出现。你什么都不用设置，输入对应的符号，面板自己会列出来。</div></div></section>
+
+<section class="step" id="s2"><div class="num">2</div><div class="sbody"><h2>选临时段落</h2>
+<p>在自由文本区新写了一个段落，比如 <code style="background:#fff;border:1px solid #ffcfb8;border-radius:6px;padding:0 6px;color:#e85a24">【段落】学生会会议室</code>，先不转换。下面这些地方的下拉里都能直接选到它：</p>
+<div class="trig"><code>【跳转】</code><code>【段落】</code></div>
+<p>以【段落】为例：新起一行输入 <code style="background:#fff;border:1px solid #ffcfb8;border-radius:6px;padding:0 6px;color:#e85a24">【段落】</code>，面板自己弹出来，列表最后一项就是还没转换的「学生会会议室」。点一下，名字就填进去了。【跳转】后面的下拉也是一样的，页面最上面那张图就是【跳转】的下拉。</p>
+<div class="grp"><figure class="shot" style="max-width:560px" onclick="zoom('img/para.png')"><div class="crop" style="aspect-ratio:481/352"><div class="clip"><img src="img/para.png" loading="lazy" style="width:100%;left:0%;top:0%"></div><i class="box" data-n="1" style="left:17.256%;top:68.466%;width:40.956%;height:10.511%"></i><b class="mk" data-n="1" style="left:61.538%;top:73.722%">1</b><i class="box" data-n="2" style="left:17.256%;top:78.409%;width:40.956%;height:15.909%"></i><b class="mk" data-n="2" style="left:61.538%;top:86.364%">2</b></div></figure><ol class="caps"><li data-n="1"><span class="cn">1</span><span>名字后面带 <span class="tag">临时</span> 标签的，就是还没转换的段落。点一下就能选。</span></li><li data-n="2"><span class="cn">2</span><span>面板最底下这两行是说明：左边是 <span class="tag">临时</span> 标签，右边写着「数据仅供自由文本区使用，点击转换后正式创建」。</span></li></ol></div></div></section>
+
+<section class="step" id="s3"><div class="num">3</div><div class="sbody"><h2>选临时角色</h2>
+<p>写了一个角色管理里还没有的角色，比如「学生会长」，先不转换。之后在自由文本区输入 <code style="background:#fff;border:1px solid #ffcfb8;border-radius:6px;padding:0 6px;color:#e85a24">@</code>，面板里就会列出它，带 <span class="tag">临时</span> 标签。</p>
+<div class="grp"><figure class="shot" style="max-width:560px" onclick="zoom('img/role.png')"><div class="crop" style="aspect-ratio:481/253"><div class="clip"><img src="img/role.png" loading="lazy" style="width:100%;left:0%;top:0%"></div><i class="box" data-n="1" style="left:7.9%;top:56.126%;width:43.451%;height:14.625%"></i><b class="mk" data-n="1" style="left:54.678%;top:63.439%">1</b><i class="box" data-n="2" style="left:7.9%;top:69.96%;width:43.451%;height:22.134%"></i><b class="mk" data-n="2" style="left:54.678%;top:81.028%">2</b></div></figure><ol class="caps"><li data-n="1"><span class="cn">1</span><span>「学生会长」后面带 <span class="tag">临时</span> 标签，角色管理里还没有他，但已经可以选。上面没标签的「学姐」是角色管理里已有的角色。</span></li><li data-n="2"><span class="cn">2</span><span>底部说明写着「点击转换后正式加入角色管理」。</span></li></ol></div></div></section>
+
+<section class="step" id="s4"><div class="num">4</div><div class="sbody"><h2>选临时变量</h2>
+<p>写了一个变量管理里还没有的变量，比如 <code style="background:#fff;border:1px solid #ffcfb8;border-radius:6px;padding:0 6px;color:#e85a24">{会长好感}</code>，先不转换。下面这些写法都会弹出变量面板：</p>
+<div class="trig"><code>{</code><code>~</code><code>~~</code><code>{{</code><code>【计算】</code><code>【条件】</code></div>
+<p>变量在自由文本区里统一显示成带花括号的 <code style="background:#fff;border:1px solid #ffcfb8;border-radius:6px;padding:0 6px;color:#e85a24">{变量}</code>。</p>
+<div class="grp"><figure class="shot" style="max-width:560px" onclick="zoom('img/var.png')"><div class="crop" style="aspect-ratio:481/327"><div class="clip"><img src="img/var.png" loading="lazy" style="width:100%;left:0%;top:0%"></div><i class="box" data-n="1" style="left:7.9%;top:51.07%;width:43.451%;height:20.795%"></i><b class="mk" data-n="1" style="left:54.678%;top:61.468%">1</b><i class="box" data-n="2" style="left:7.9%;top:71.254%;width:43.451%;height:17.125%"></i><b class="mk" data-n="2" style="left:54.678%;top:79.817%">2</b></div></figure><ol class="caps"><li data-n="1"><span class="cn">1</span><span>「勇气」「会长好感」后面带 <span class="tag">临时</span> 标签，是自由文本区里新写的变量，变量管理里还没有。「好奇心」没有标签，是已经建好的变量。</span></li><li data-n="2"><span class="cn">2</span><span>底部说明写着「点击转换后正式加入变量管理」。</span></li></ol></div></div></section>
+
+<section class="step" id="s5"><div class="num">5</div><div class="sbody"><h2>点转换，「临时」就变成正式的</h2>
+<p>内容写好后，点 <span class="btn">转换</span>（或 Ctrl+Enter）。临时的段落进段落列表，临时的角色进角色管理，临时的变量进变量管理，下拉里的 <span class="tag">临时</span> 标签随之消失。</p>
+<div class="grp"><figure class="shot" style="max-width:560px" onclick="zoom('img/after.png')"><div class="crop" style="aspect-ratio:481/302"><div class="clip"><img src="img/after.png" loading="lazy" style="width:100%;left:0%;top:0%"></div><i class="box" data-n="1" style="left:20.166%;top:79.801%;width:38.254%;height:12.252%"></i><b class="mk" data-n="1" style="left:61.746%;top:85.927%">1</b></div></figure><ol class="caps"><li data-n="1"><span class="cn">1</span><span>转换以后，「学生会会议室」后面的 <span class="tag">临时</span> 标签没有了，它和其他段落一样，是正式的段落。</span></li></ol></div></div></section>
+
+<section class="step" id="s6"><div class="num">6</div><div class="sbody"><h2>几个要留意的地方</h2>
+<ul>
+<li><b>格式化区的下拉不显示临时项。</b>只有在自由文本区里写的时候才会列出来。</li>
+<li><b>临时项按它们在自由文本区里出现的先后排列。</b></li>
+<li><b>光标所在的这一行不算候选。</b>你正在写的段落名，不会出现在它自己的下拉里。</li>
+<li><b>当前章节的段落，以自由文本区写的为准。</b>别的章节的段落，取已经转换的内容。</li>
+<li><b>下拉面板弹出来以后，左右方向键照常移动光标，</b>不会被面板锁住。</li>
+<li><b>两边内容不一致时，系统会提示需要转换。</b>看到提示就先转换，再继续改。</li>
+</ul>
+<div class="grp"><figure class="shot" style="max-width:560px" onclick="zoom('img/fmt.png')"><div class="crop" style="aspect-ratio:487/267"><div class="clip"><img src="img/fmt.png" loading="lazy" style="width:100%;left:0%;top:0%"></div><i class="box" data-n="1" style="left:29.979%;top:29.213%;width:38.193%;height:65.543%"></i><b class="mk" data-n="1" style="left:71.458%;top:61.985%">1</b></div></figure><ol class="caps"><li data-n="1"><span class="cn">1</span><span>在格式化区里点跳转行输入时，下拉里只有已经转换好的段落，没有「学生会会议室」。</span></li></ol></div></div></section>
+
+<section class="faq"><h2>🙋 常见问题</h2><details><summary>我写了段落，下拉里没有？</summary><div>先确认它写在自由文本区，而不是格式化区。再看光标是不是正停在这一行：光标所在行不算候选。最后看看段落名有没有写错。</div></details><details><summary>选了之后，在角色管理或变量管理里找不到？</summary><div>临时内容要点「转换」之后才会正式加进去。没转换之前，它只存在于自由文本区。</div></details><details><summary>临时标签一直不消失？</summary><div>标签表示这条内容还没有转换。点「转换」后它就会消失；没点转换之前，它会一直在。</div></details><details><summary>不想用临时的，只选已有的可以吗？</summary><div>可以。已有的段落、角色、变量没有「临时」标签，照常选就行。</div></details></section></main>
+<footer>看完了？去自由文本区写一段试试，比看十遍都管用 ✌️</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img></div>
+<script>
+function zoom(s){const l=document.getElementById('lb');l.querySelector('img').src=s;l.classList.add('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('lb').classList.remove('on')});
+document.querySelectorAll('.grp').forEach(g=>{
+  const on=(n,v)=>g.querySelectorAll('[data-n="'+n+'"]').forEach(e=>e.classList.toggle('hl',v));
+  g.querySelectorAll('[data-n]').forEach(e=>{e.addEventListener('mouseenter',()=>on(e.dataset.n,true));e.addEventListener('mouseleave',()=>on(e.dataset.n,false))});
+  g.querySelectorAll('.box,.mk').forEach(e=>e.style.pointerEvents='auto');
+});
+</script>
+</body></html>
