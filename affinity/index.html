@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好感度界面 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+.pvrow{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:28px;align-items:start;margin-top:6px}
+.pvrow .frame{width:100%}.pvrow .frame img{width:100%}
+@media(max-width:900px){.pvrow{grid-template-columns:minmax(0,1fr)}}
+.assets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:10px 0 4px}
+.assets a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border:1px solid #e4e1f6;border-radius:12px;background:#faf9ff;text-decoration:none;color:#3a3a55;font-size:13px;text-align:center}
+.assets a:hover{border-color:#8b8ff6;background:#f3f2ff}
+.assets .th{height:118px;width:100%;display:flex;align-items:center;justify-content:center;border-radius:8px;background:repeating-conic-gradient(#ececf3 0 25%,#fff 0 50%) 0 0/14px 14px}
+.assets img{max-width:92%;max-height:108px}
+.assets small{color:#8a8aa0;font-size:12px}
+@media(max-width:900px){.assets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+.ptab th,.ptab td{border:1px solid #e4e1f6;padding:7px 10px;text-align:left;vertical-align:top}
+.ptab th{background:#f3f2ff;color:#4b4ec8;font-weight:600;white-space:nowrap}
+.ptab td:nth-child(3),.ptab td:nth-child(4){white-space:nowrap}
+.tabwrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 好感度界面</small></div><nav class="topnav" data-ver="v2"><a href="#v2-s1"><span>1</span>变量</a><a href="#v2-s2"><span>2</span>图片</a><a href="#v2-s3"><span>3</span>面板</a><a href="#v2-s4"><span>4</span>剧情</a><a href="#v2-s5"><span>5</span>预览</a><a href="#v2-s6"><span>6</span>顶栏</a><a href="#v2-s7"><span>7</span>复制</a><a href="#faq"><span>?</span>常见问题</a></nav><nav class="topnav" data-ver="v1"><a href="#v1-s1"><span>1</span>变量</a><a href="#v1-s2"><span>2</span>图片</a><a href="#v1-s3"><span>3</span>面板</a><a href="#v1-s4"><span>4</span>剧情</a><a href="#v1-s5"><span>5</span>预览</a><a href="#v1-s6"><span>6</span>顶栏</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 · 机制玩法</span>
+<h1>给角色加上好感度，<em>读者随时看得到</em></h1>
+<p class="sub">用一个两选项的小剧情，做出两种好感度界面：剧情里弹出的好感面板（头像、数值条、数字、关闭按钮），和画面顶部一直显示的好感栏。编辑器 1.0 和 2.0 都能做，先选你的书用的版本。</p><p class="verintro">不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<div class="verswitch"><button type="button" data-setver="v2" class="on">编辑器 2.0<small>剧情里写【计算】和【打开UI】</small></button><button type="button" data-setver="v1">编辑器 1.0<small>选项上加计算，句子上加打开UI</small></button></div>
+<div data-ver="v2"><p class="verintro">示例书《从临时工到三界CEO》，两个角色：沈萝、项北。剧情写在第 19 章「教程示例：好感度」。</p><ol class="route" style="--n:7"><li><a href="#v2-s1"><em>1</em><b>建好感变量</b><small>在「数值」里建一个变量种类和两个好感变量</small></a></li><li><a href="#v2-s2"><em>2</em><b>上传图片</b><small>把面板背景、数值条、按钮、头像传进个人素材</small></a></li><li><a href="#v2-s3"><em>3</em><b>搭好感面板</b><small>用自定义UI摆头像、数值条、数字和关闭按钮</small></a></li><li><a href="#v2-s4"><em>4</em><b>写剧情</b><small>选项里加减好感，读完弹出面板</small></a></li><li><a href="#v2-s5"><em>5</em><b>预览</b><small>选一个选项，看面板里的数字对不对</small></a></li><li><a href="#v2-s6"><em>6</em><b>顶部好感栏</b><small>用目标属性把好感一直显示在画面顶部</small></a></li><li><a href="#v2-s7"><em>7</em><b>复制到别的章</b><small>面板只属于建它的那一章，别的章要用就复制过去</small></a></li></ol></div><div data-ver="v1"><p class="verintro">示例书《小臭熊想和你一起出精品》，两个角色：老板熊、点点熊。剧情写在第 5 章「教程示例：好感度」。</p><ol class="route" style="--n:6"><li><a href="#v1-s1"><em>1</em><b>建好感变量</b><small>在「数据管理 → 变量」里建一个变量种类和两个好感变量</small></a></li><li><a href="#v1-s2"><em>2</em><b>上传图片</b><small>把面板背景、数值条、按钮、头像传进个人素材</small></a></li><li><a href="#v1-s3"><em>3</em><b>搭好感面板</b><small>用自定义页面摆头像、数值条、数字和关闭按钮</small></a></li><li><a href="#v1-s4"><em>4</em><b>写剧情</b><small>选项上加变量计算，句子上加「打开UI」</small></a></li><li><a href="#v1-s5"><em>5</em><b>预览</b><small>选一个选项，看面板里的数字对不对</small></a></li><li><a href="#v1-s6"><em>6</em><b>顶部好感栏</b><small>用目标属性把好感一直显示在画面顶部</small></a></li></ol></div>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+<section id="v2-s1" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>1</em>建好感变量</h2><p class="goal"><span>做完这步</span>有了「角色好感」这一组，里面是「沈萝好感」「项北好感」，初始值都是 30。</p>
+<p class="desc-p">好感度就是一个数值变量：选项让它加加减减，界面把它显示出来。每个角色建一个。</p>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/v2_e_var.png" alt="" loading="lazy" width="700" height="160"><div class="mk" data-b="115,52,80,34"><b>1</b></div><div class="mk at-r" data-b="116,91,92,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在编辑器工具栏点 <span class="btn">数值</span>。</span></li><li><i>2</i><span>选 <span class="btn">变量</span>，打开「变量管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v2_vargroup.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-tr" data-b="18,690,121,29"><b>1</b></div><div class="mk" data-b="460,337,254,34"><b>2</b></div><div class="mk at-r" data-b="624,420,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>先建一个分组：点左下角 <span class="btn">+新建一级变量种类</span>。</span></li><li><i>2</i><span>种类名填「角色好感」，好感变量都放在这一组里，以后好找。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，左边列表里多出「角色好感」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v2_varlist.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-tr" data-b="12,457,212,36"><b>1</b></div><div class="mk at-br" data-b="1086,80,80,33"><b>2</b></div><div class="mk" data-b="228,228,944,103"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边点「角色好感」，右边只显示这一组的变量。</span></li><li><i>2</i><span>点右上角 <span class="btn">新建变量</span>，弹出下一张图的窗口。</span></li><li><i>3</i><span>两个变量都建好后，这里会列出「沈萝好感」「项北好感」，初始值 30。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:520px"><div class="frame"><img src="img/v2_newvar.png" alt="" loading="lazy" width="720" height="748"><div class="mk" data-b="158,72,542,52"><b>1</b></div><div class="mk" data-b="158,249,542,53"><b>2</b></div><div class="mk" data-b="158,327,371,50"><b>3</b></div><div class="mk" data-b="156,401,424,26"><b>4</b></div><div class="mk" data-b="158,449,542,53"><b>5</b></div><div class="mk at-tr" data-b="577,684,120,40"><b>6</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>变量名填「沈萝好感」。变量名建好以后不能再改，填之前想好。</span></li><li><i>2</i><span>变量初始值填 30，读者刚开始对每个人的好感都是 30。</span></li><li><i>3</i><span>变量种类选刚建的「角色好感」。</span></li><li><i>4</i><span>变化时提示保持「变量显示名+-变化值」，读者选完选项会看到「沈萝好感+10」这样的提示。</span></li><li><i>5</i><span>变量显示名填「沈萝好感」，变化提示里显示的就是这个名字。</span></li><li><i>6</i><span>点 <span class="btn">确认</span>。会再弹一次提示，说变量名创建后不能修改，确认即可。</span></li></ol></div></figure>
+<div class="note good">「项北好感」照同样的方法再建一个。</div>
+<div class="note">变量种类建在左上「APP显示」这一栏下面（默认就是）。窗口里写着：选了带「APP显示」标签的种类，变量才会显示在读者 App 的属性页里。</div>
+</div></div></section>
+<section id="v2-s2" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>2</em>上传面板要用的图片</h2><p class="goal"><span>做完这步</span>6 张图都在「个人素材 → 物品」里，搭面板时直接选。</p>
+<p class="desc-p">面板由一张背景图、两张数值条图、一张按钮图和每个角色的头像拼成。下面是示例用的图，点一下就能下载，可以先拿它们练手：</p>
+<div class="assets"><a href="img/sucai/好感面板背景.png" download="好感面板背景.png" title="点击下载"><span class="th"><img src="img/sucai/好感面板背景.png" alt="好感面板背景"></span>好感面板背景<small>1080×2370</small></a><a href="img/sucai/数值条底图.png" download="数值条底图.png" title="点击下载"><span class="th"><img src="img/sucai/数值条底图.png" alt="数值条底图"></span>数值条底图<small>534×42</small></a><a href="img/sucai/数值条滚动图.png" download="数值条滚动图.png" title="点击下载"><span class="th"><img src="img/sucai/数值条滚动图.png" alt="数值条滚动图"></span>数值条滚动图<small>534×42</small></a><a href="img/sucai/知道了按钮.png" download="知道了按钮.png" title="点击下载"><span class="th"><img src="img/sucai/知道了按钮.png" alt="知道了按钮"></span>知道了按钮<small>420×138</small></a><a href="img/sucai/头像_沈萝.png" download="头像_沈萝.png" title="点击下载"><span class="th"><img src="img/sucai/头像_沈萝.png" alt="头像_沈萝"></span>头像_沈萝<small>180×180</small></a><a href="img/sucai/头像_项北.png" download="头像_项北.png" title="点击下载"><span class="th"><img src="img/sucai/头像_项北.png" alt="头像_项北"></span>头像_项北<small>180×180</small></a></div>
+<div class="note">自己做图时：背景按手机整屏 1080×2370 画，面板以外的地方用半透明的深色盖住剧情画面；数值条的两张图一样大，滚动图是「填满」时的样子；头像用正方形。</div>
+<div class="gap"></div>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/v2_e_mat.png" alt="" loading="lazy" width="1100" height="100"><div class="mk at-bl" data-b="28,52,80,34"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在编辑器工具栏点 <span class="btn">素材</span>，打开「素材管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v2_mat.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="136,111,44,30"><b>1</b></div><div class="mk" data-b="309,206,129,200"><b>2</b></div><div class="mk at-tr" data-b="445,208,797,186"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在「个人素材」里点「物品」分类。</span></li><li><i>2</i><span>点 <span class="btn">上传图片</span>，弹出「上传图片」窗口。</span></li><li><i>3</i><span>传好的图会出现在这里，后面搭面板时就从这里选。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:560px"><div class="frame"><img src="img/v2_upload.png" alt="" loading="lazy" width="1084" height="708"><div class="mk" data-b="89,70,284,40"><b>1</b></div><div class="mk" data-b="37,134,120,211"><b>2</b></div><div class="mk at-tr" data-b="161,134,614,410"><b>3</b></div><div class="mk at-tr" data-b="939,642,124,44"><b>4</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>「上传到」选「物品」，后面一格保持「全部」。</span></li><li><i>2</i><span>点 <span class="btn">上传图片</span>，在电脑里一次选中 6 张图。</span></li><li><i>3</i><span>选好的图排在这里，图下面的名字就是文件名，也是以后在素材里看到的名字。</span></li><li><i>4</i><span>点 <span class="btn">确认</span> 上传。</span></li></ol></div></figure>
+<div class="note">支持 jpg、png、webp，单张不超过 5MB。个人素材是跟着这本书的，换一本书要重新上传。</div>
+</div></div></section>
+<section id="v2-s3" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>3</em>搭好感面板</h2><p class="goal"><span>做完这步</span>「好感面板」搭好了：背景、两个头像、两根数值条、名字和数字、一个「知道了」按钮，层级 150。</p>
+<div class="warnbox">自定义UI 是跟着章节走的：在哪一章打开「自定义UI」，建出来的页面就只属于那一章。先打开要弹出面板的那一章，再往下做。别的章也要用，看第 7 步。</div>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/v2_e_ui.png" alt="" loading="lazy" width="1100" height="100"><div class="mk at-bl" data-b="576,52,106,34"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在编辑器工具栏点 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v2_uinew.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-bl" data-b="14,86,140,32"><b>1</b></div><div class="mk at-tr" data-b="187,150,156,344"><b>2</b></div><div class="mk at-bl" data-b="201,464,24,24"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，列表里会多出一张空白卡片。</span></li><li><i>2</i><span>新卡片默认叫「自定义页面2」，左上角写着层级 1。</span></li><li><i>3</i><span>点卡片下面的铅笔，进入编辑界面。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>先认识编辑界面</h3>
+<p class="desc-p">下图是面板搭好以后的样子。</p>
+<figure class="shot"><div class="frame"><img src="img/v2_uied.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-bl" data-b="252,14,168,34"><b>1</b></div><div class="mk at-bl" data-b="8,86,152,66"><b>2</b></div><div class="mk at-r" data-b="182,102,464,34"><b>3</b></div><div class="mk at-r" data-b="241,165,219,613"><b>4</b></div><div class="mk at-l" data-b="1122,10,344,775"><b>5</b></div><div class="mk at-tr" data-b="812,737,270,44"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>顶上是页面名称，点旁边的铅笔改成「好感面板」。</span></li><li><i>2</i><span>「自定义页面背景」下面的小图，点它设置整张面板的背景。</span></li><li><i>3</i><span>「新建控件」这一排用来加文本框、图片、数值条。</span></li><li><i>4</i><span>加进来的控件按图层列在「筛选组件」里，点一个，中间就显示它的设置。</span></li><li><i>5</i><span>右边是手机画面预览，摆好的样子在这里看。</span></li><li><i>6</i><span>随时可以点 <span class="btn">保存</span>；全部做完点 <span class="btn">确认</span>，保存并退出。</span></li></ol></figure>
+<div class="note">大小和位置的单位是 dp，1 dp 等于 3 个像素。位置 X、Y 是控件左上角离画面左上角的距离。图片放进来时，会按图片像素的三分之一自动填好大小。</div>
+<div class="gap"></div>
+<h3>铺背景</h3>
+<figure class="shot side" style="--w:560px"><div class="frame"><img src="img/v2_bg.png" alt="" loading="lazy" width="900" height="555"><div class="mk" data-b="746,69,85,29"><b>1</b></div><div class="mk at-r" data-b="244,69,191,413"><b>2</b></div><div class="mk at-tr" data-b="755,494,124,44"><b>3</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>点 <span class="btn">选择素材</span>，在「物品」里选「好感面板背景」。</span></li><li><i>2</i><span>选好的图显示在这里，四个角标出的是手机屏幕的范围。示例背景四周是半透明的深色，中间是白色卡片。</span></li><li><i>3</i><span>点 <span class="btn">使用</span>，面板背景就设好了。</span></li></ol></div></figure>
+<div class="gap"></div>
+<h3>放头像</h3>
+<figure class="shot"><div class="frame"><img src="img/v2_img.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="353,104,64,31"><b>1</b></div><div class="mk at-r" data-b="572,252,68,68"><b>2</b></div><div class="mk at-r" data-b="554,355,204,65"><b>3</b></div><div class="mk at-l" data-b="1168,296,70,70"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">图片</span>，加一个图片控件。</span></li><li><i>2</i><span>点「选择图片」下面的方框，在素材里选「头像_沈萝」（见下图）。</span></li><li><i>3</i><span>大小会自动填成 60×60，位置填 X 54、Y 283。</span></li><li><i>4</i><span>头像出现在预览里卡片的第一行。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v2_pick.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="136,111,44,30"><b>1</b></div><div class="mk at-tr" data-b="983,208,125,186"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>素材管理会直接停在「物品」。</span></li><li><i>2</i><span>点「头像_沈萝」，就选好了。</span></li></ol></figure>
+<div class="note good">项北的头像照做一遍，位置填 X 54、Y 377。</div>
+<div class="gap"></div>
+<h3>加数值条</h3>
+<figure class="shot"><div class="frame"><img src="img/v2_bar.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="566,104,78,31"><b>1</b></div><div class="mk" data-b="580,262,82,42"><b>2</b></div><div class="mk at-r" data-b="960,262,82,42"><b>3</b></div><div class="mk" data-b="554,350,204,62"><b>4</b></div><div class="mk" data-b="496,536,444,110"><b>5</b></div><div class="mk at-l" data-b="1238,335,178,22"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">数值条</span>，加一个数值条控件。</span></li><li><i>2</i><span>「数值条底图」选「数值条底图」。</span></li><li><i>3</i><span>「数值条滚动图」选「数值条滚动图」。</span></li><li><i>4</i><span>大小会自动填成 178×14，位置填 X 126、Y 322。</span></li><li><i>5</i><span>数值绑定：最大值填固定值 100，最小值填固定值 0，当前值选「变量」，再选「沈萝好感」。</span></li><li><i>6</i><span>预览里数值条填满了三成，就是沈萝好感的初始值 30。</span></li></ol></figure>
+<div class="gap"></div>
+<div class="pair" style="--cols:1.6fr 1fr"><figure class="shot"><div class="frame"><img src="img/v2_bar_anim.png" alt="" loading="lazy" width="602" height="560"><div class="mk" data-b="18,360,582,100"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>往下滚到「滚动动画设置」，滚动用时改成 600 毫秒，好感变化时数值条会慢慢涨上去。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v2_copy.png" alt="" loading="lazy" width="222" height="215"><div class="mk at-bl" data-b="151,54,24,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第二根数值条不用从头做：鼠标移到「数值条」这一层上，点复制图标，复制出一根一样的。</span></li></ol></figure></div>
+<div class="note good">选中复制出来的那根，位置改成 Y 416，当前值改成「项北好感」。</div>
+<div class="gap"></div>
+<h3>加名字和数字</h3>
+<figure class="shot"><div class="frame"><img src="img/v2_text.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="268,104,78,31"><b>1</b></div><div class="mk at-r" data-b="541,218,537,48"><b>2</b></div><div class="mk" data-b="492,272,144,36"><b>3</b></div><div class="mk" data-b="500,465,410,98"><b>4</b></div><div class="mk at-l" data-b="1238,304,180,28"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">文本框</span>，加一个文本框控件。</span></li><li><i>2</i><span>内容框里写要显示的字。名字的文本框写「沈萝」；数字的文本框写成「{沈萝好感}/100」。</span></li><li><i>3</i><span>数字里的变量用 <span class="btn">插入变量/条件显示内容</span> 插进来（见下图）。</span></li><li><i>4</i><span>下面设对齐、字号、颜色、加粗。示例的数字是右对齐、14 号字、粉色、加粗。</span></li><li><i>5</i><span>预览里显示「30/100」，读的是变量现在的值。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:520px"><div class="frame"><img src="img/v2_textvar.png" alt="" loading="lazy" width="790" height="552"><div class="mk" data-b="46,233,224,36"><b>1</b></div><div class="mk" data-b="46,281,96,36"><b>2</b></div><div class="mk at-r" data-b="69,82,677,52"><b>3</b></div><div class="mk at-tr" data-b="645,486,124,44"><b>4</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>「变量」下拉里选「沈萝好感」。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>。</span></li><li><i>3</i><span>内容里多了「{沈萝好感}」，在后面接着打「/100」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到文本框的设置。</span></li></ol></div></figure>
+<div class="warnbox">插入以后看一眼内容框，只能有一个「{沈萝好感}」。选了变量没点「插入到内容」就点确认，也会自动插进去，前面点过插入的话就会多出一个，多的删掉。</div>
+<div class="note good">项北的名字和数字照做一遍（也可以复制图层再改）。每个控件的大小、位置见本步最后的参数表。</div>
+<div class="gap"></div>
+<h3>加「知道了」按钮</h3>
+<figure class="shot"><div class="frame"><img src="img/v2_close.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="572,270,68,34"><b>1</b></div><div class="mk" data-b="554,355,204,65"><b>2</b></div><div class="mk" data-b="582,643,130,36"><b>3</b></div><div class="mk at-r" data-b="793,643,204,36"><b>4</b></div><div class="mk at-l" data-b="1226,476,138,50"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>再加一个图片控件，选「知道了按钮」。</span></li><li><i>2</i><span>大小 140×46，位置 X 110、Y 470。</span></li><li><i>3</i><span>在点击事件里点 <span class="btn">+添加事件</span>，事件类型选「关闭UI」。</span></li><li><i>4</i><span>「关闭」选「好感面板」。读者点这个按钮，面板就关掉，剧情接着走。</span></li><li><i>5</i><span>按钮出现在卡片底部。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>把层级调到对话框上面</h3>
+<figure class="shot"><div class="frame"><img src="img/v2_layer.png" alt="" loading="lazy" width="1360" height="808"><div class="mk at-l" data-b="701,86,125,32"><b>1</b></div><div class="mk at-l" data-b="1058,160,292,40"><b>2</b></div><div class="mk at-l" data-b="1058,201,292,72"><b>3</b></div><div class="mk" data-b="188,151,70,30"><b>4</b></div><div class="mk at-tr" data-b="891,742,124,44"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">确认</span> 退出编辑界面，回到「自定义页面管理」，点 <span class="btn">打开层级管理</span>（打开后按钮变成「关闭层级管理」）。</span></li><li><i>2</i><span>找到「好感面板」，层级改成 150。</span></li><li><i>3</i><span>灰色的几行是系统界面的层级：对话框、选项框、输入框是 100，对话角色立绘是 50。面板的层级要大于 100，才会盖在对话框上面。</span></li><li><i>4</i><span>卡片左上角的层级也变成了 150。</span></li><li><i>5</i><span>点 <span class="btn">确认</span> 保存。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>参数表</h3><p class="desc-p">示例面板里每个控件的设置如下，照着填就能搭出一样的面板。</p><div class="tabwrap"><table class="ptab">
+<tr><th>控件</th><th>图片 / 内容</th><th>大小（宽×高）</th><th>位置（X，Y）</th><th>其他设置</th></tr>
+<tr><td>页面背景</td><td>好感面板背景</td><td>整屏</td><td>—</td><td>点「自定义页面背景」下面的小图设置</td></tr>
+<tr><td>图片</td><td>头像_沈萝</td><td>60×60</td><td>54，283</td><td></td></tr>
+<tr><td>图片</td><td>头像_项北</td><td>60×60</td><td>54，377</td><td></td></tr>
+<tr><td>文本框</td><td>沈萝</td><td>90×22</td><td>126，290</td><td>16 号字，颜色 #2B2D4A，加粗</td></tr>
+<tr><td>文本框</td><td>项北</td><td>90×22</td><td>126，384</td><td>同上</td></tr>
+<tr><td>数值条</td><td>底图选「数值条底图」，滚动图选「数值条滚动图」</td><td>178×14</td><td>126，322</td><td>最大值固定值 100，最小值固定值 0，当前值选变量「沈萝好感」；滚动用时 600 毫秒</td></tr>
+<tr><td>数值条</td><td>同上</td><td>178×14</td><td>126，416</td><td>当前值选变量「项北好感」</td></tr>
+<tr><td>文本框</td><td>{沈萝好感}/100</td><td>90×22</td><td>214，291</td><td>14 号字，右对齐，颜色 #FF4F8B，加粗</td></tr>
+<tr><td>文本框</td><td>{项北好感}/100</td><td>90×22</td><td>214，385</td><td>同上</td></tr>
+<tr><td>图片</td><td>知道了按钮</td><td>140×46</td><td>110，470</td><td>点击事件：关闭UI，关闭「好感面板」</td></tr>
+</table></div><div class="note">文本框里的字会算进这一章的「章节总字数」。</div>
+</div></div></section>
+<section id="v2-s4" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>4</em>写剧情：选项加减好感，读完弹出面板</h2><p class="goal"><span>做完这步</span>两个选项分别改变好感，读到「看看好感」这一段时面板弹出来。</p>
+<p class="desc-p">在第 19 章的自由文本区写下面这段。它有两个段落：「报到第二天」给出两个选项，选哪个都会来到「看看好感」，在这里弹出面板。</p>
+<div class="cmdbox"><small>自由文本区里的完整写法</small><div class="cmd">【首个段落】报到第二天<br>你抱着一摞文件走进人事处，沈萝趴在桌上补觉，项北在角落里擦他的勾魂链。<br>沈萝：又是你啊，新来的。<br>【选项】给沈萝泡一杯热咖啡<br>【计算】{沈萝好感}={沈萝好感}+10<br>【跳转】看看好感<br>【选项】帮项北一起擦勾魂链<br>【计算】{项北好感}={项北好感}+10<br>【计算】{沈萝好感}={沈萝好感}-5<br>【跳转】看看好感<br>【段落】看看好感<br>沈萝和项北同时抬头看了你一眼。<br>【打开UI】好感面板<br>你假装没看见，把文件放在了桌上。<br>【章节末尾】</div></div>
+<div class="gap"></div>
+<figure class="shot side" style="--w:460px"><div class="frame"><img src="img/v2_story.png" alt="" loading="lazy" width="431" height="705"><div class="mk" data-b="24,173,196,22"><b>1</b></div><div class="mk at-r" data-b="42,197,222,22"><b>2</b></div><div class="mk at-r" data-b="42,269,222,46"><b>3</b></div><div class="mk at-r" data-b="42,451,130,22"><b>4</b></div><div class="mk at-l" data-b="373,610,46,46"><b>5</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>选项下面先写「【计算】」，再写「【跳转】」。</span></li><li><i>2</i><span>「【计算】{沈萝好感}={沈萝好感}+10」：选了这个选项，沈萝好感加 10。</span></li><li><i>3</i><span>一个选项可以写几行计算：项北好感加 10，沈萝好感减 5。</span></li><li><i>4</i><span>在要弹出面板的地方写「【打开UI】好感面板」，读到这一行面板就弹出来。</span></li><li><i>5</i><span>都写完后点 <span class="btn">格式转换</span>。</span></li></ol></div></figure>
+<div class="gap"></div>
+<h3>「【打开UI】」后面的名字用 # 选</h3>
+<p class="desc-p">面板名最好别手打：打完「【打开UI】」，接着打一个「#」，会弹出「打开自定义UI」，从里面选。</p>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v2_pickui.png" alt="" loading="lazy" width="1036" height="808"><div class="mk" data-b="19,151,155,342"><b>1</b></div><div class="mk at-r" data-b="24,464,26,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>这里列出这一章能用的自定义页面。</span></li><li><i>2</i><span>点「好感面板」卡片左下角的 ⊕，名字就填好了。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v2_conv_ok.png" alt="" loading="lazy" width="748" height="184"><div class="mk" data-b="24,76,700,56"><b>1</b></div><div class="mk at-l" data-b="675,141,54,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>转换完成，提示成功转换 2 段 15 行。</span></li><li><i>2</i><span>点 <span class="btn">知道了</span>，关掉弹窗。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v2_bound.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="310,565,160,24"><b>1</b></div><div class="mk" data-b="836,675,112,24"><b>2</b></div><div class="mk at-r" data-b="787,148,70,22"><b>3</b></div><div class="mk at-l" data-b="1186,303,246,288"><b>4</b></div><div class="mk at-bl" data-b="1264,24,56,31"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>自由文本区里的「【打开UI】好感面板」。</span></li><li><i>2</i><span>格式化区域里，这一句旁白下面挂上了「打开UI 好感面板」。</span></li><li><i>3</i><span>校验警告是 0，没有问题。</span></li><li><i>4</i><span>点这一行，画面预览区就能看到面板盖在对话上面。</span></li><li><i>5</i><span>点右上角 <span class="btn">预览</span>，开始试读（下一步）。</span></li></ol></figure>
+<div class="note">2.0 的自由文本区里，变量一律写成 {变量名}。转换以后，【计算】【跳转】【打开UI】这几行会自动缩进，表示它们挂在上面那一句或那个选项下面。</div>
+</div></div></section>
+<section id="v2-s5" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>5</em>预览：选一个选项，看面板里的数字</h2><p class="goal"><span>做完这步</span>选了「帮项北一起擦勾魂链」后，面板里沈萝 25、项北 40，点「知道了」能关掉。</p>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/v2_pvstart.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="50,500,280,44"><b>1</b></div><div class="mk" data-b="50,568,280,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">预览本章</span>，从这一章开头放。</span></li><li><i>2</i><span><span class="btn">从头开始</span> 是从全书第一章放，检查这一章用不到。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v2_pv_vars.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="32,616,326,86"><b>1</b></div><div class="mk" data-b="197,730,162,46"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>先弹出「所需变量数值填写」，沈萝好感、项北好感都是 30。想试别的数，可以在这里改。</span></li><li><i>2</i><span>点 <span class="btn">确认</span> 开始。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v2_pv_opt.png" alt="" loading="lazy" width="355" height="788"><div class="mk" data-b="32,588,292,40"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点屏幕往下读，出现选项后选「帮项北一起擦勾魂链」。</span></li></ol></figure></div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/v2_pv_panel.png" alt="" loading="lazy" width="355" height="788"><div class="mk" data-b="252,284,58,26"><b>1</b></div><div class="mk" data-b="252,378,58,26"><b>2</b></div><div class="mk" data-b="108,467,143,50"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>沈萝 30 − 5 = 25。</span></li><li><i>2</i><span>项北 30 + 10 = 40。</span></li><li><i>3</i><span>点 <span class="btn">知道了</span>，面板关掉，剧情接着往下走。</span></li></ol></figure></div>
+<div class="note">选完选项会先冒出「项北好感+10」「沈萝好感-5」的提示，一闪就过，这是变量的「变化时提示」。</div>
+</div></div></section>
+<section id="v2-s6" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>6</em>顶部好感栏：用目标属性一直显示</h2><p class="goal"><span>做完这步</span>画面顶部一直显示「沈萝好感」「项北好感」，数字跟着选项变。</p>
+<p class="desc-p">面板要读到那一句才弹出来。想让读者随时看到好感，就用「目标属性」把它挂在画面顶部。目标属性是整本书共用的，设一次，所有章节都有。</p>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/v2_e_ta.png" alt="" loading="lazy" width="1100" height="100"><div class="mk at-bl" data-b="463,52,106,34"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在编辑器工具栏点 <span class="btn">目标属性</span>，打开「目标属性管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v2_ta_edit.png" alt="" loading="lazy" width="1420" height="760"><div class="mk" data-b="625,371,204,40"><b>1</b></div><div class="mk at-r" data-b="835,371,95,40"><b>2</b></div><div class="mk at-r" data-b="560,436,240,36"><b>3</b></div><div class="mk" data-b="147,434,204,40"><b>4</b></div><div class="mk at-l" data-b="1270,232,100,28"><b>5</b></div><div class="mk at-tr" data-b="1233,709,77,36"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>「首行显示属性」里，找一个空的「属性内容」框，先打「沈萝好感：」。</span></li><li><i>2</i><span>点旁边的 <span class="btn">插入变量</span>，选「沈萝好感」（见下图）。</span></li><li><i>3</i><span>点 <span class="btn">新增属性内容</span>，多出一个框。</span></li><li><i>4</i><span>在新框里照样做出「项北好感：{项北好感}」。</span></li><li><i>5</i><span>点 <span class="btn">APP显示预览</span>，看看读者那边的样子。</span></li><li><i>6</i><span>点 <span class="btn">保存</span>，编辑器里的预览就会用上新设置。确认没问题后再点旁边的「发布」。</span></li></ol></figure>
+<div class="gap"></div>
+<div class="pair" style="--cols:1.4fr 1fr"><figure class="shot"><div class="frame"><img src="img/v2_ta_ins.png" alt="" loading="lazy" width="520" height="300"><div class="mk" data-b="139,100,264,36"><b>1</b></div><div class="mk at-tr" data-b="375,233,124,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「变量」选「沈萝好感」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，属性内容里出现橙色的「{沈萝好感}」。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v2_ta_pre.png" alt="" loading="lazy" width="380" height="260"><div class="mk" data-b="135,45,226,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>顶栏第一行出现「沈萝好感」「项北好感」，后面的数字是变量现在的值。</span></li></ol></figure></div>
+<div class="note">首行最多放 5 个属性内容，一行总字数不超过 30。点「保存」后编辑器里的预览就能看到；预览没问题再点「发布」，发布后线上读者才看得到。书籍信息过审以后才能设置属性模块。</div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/v2_pv_bar.png" alt="" loading="lazy" width="355" height="788"><div class="mk" data-b="124,74,224,25"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再预览本章，画面顶部一直显示两个人的好感，都是 30。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v2_toast.png" alt="" loading="lazy" width="355" height="788"><div class="mk" data-b="110,374,134,40"><b>1</b></div><div class="mk" data-b="124,74,106,25"><b>2</b></div><div class="mk" data-b="252,284,56,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>这次选「给沈萝泡一杯热咖啡」，冒出「沈萝好感+10」。</span></li><li><i>2</i><span>顶栏的沈萝好感马上变成 40。</span></li><li><i>3</i><span>面板里也是 40。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v2_final.png" alt="" loading="lazy" width="355" height="788"><div class="mk" data-b="124,74,224,25"><b>1</b></div><div class="mk" data-b="28,166,300,374"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>顶栏：沈萝 40、项北 30。</span></li><li><i>2</i><span>面板里的数字和顶栏一样。</span></li></ol></figure></div>
+</div></div></section>
+<section id="v2-s7" data-ver="v2"><div class="wrap"><div class="panel"><h2><em>7</em>别的章也要用：把面板复制过去</h2><p class="goal"><span>做完这步</span>第 19 章也有了「好感面板」，「知道了」按钮重新设好了关闭目标。</p>
+<p class="desc-p">示例的面板先建在了第 1 章，第 19 章要用，就得复制过去。不复制的话，第 19 章转换时会提示「引用的自定义UI不存在」。</p>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v2_batch.png" alt="" loading="lazy" width="1036" height="808"><div class="mk" data-b="182,86,125,32"><b>1</b></div><div class="mk at-r" data-b="306,160,28,28"><b>2</b></div><div class="mk at-r" data-b="335,86,116,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在面板所在的那一章打开自定义UI，点 <span class="btn">批量复制</span>（点完变成「取消批量复制」）。</span></li><li><i>2</i><span>勾选「好感面板」。</span></li><li><i>3</i><span>点 <span class="btn">复制选中 (1)</span>。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:560px"><div class="frame"><img src="img/v2_copytip.png" alt="" loading="lazy" width="530" height="287"><div class="mk" data-b="27,154,476,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>弹窗提醒：跨章节复制时，页面里的跳转事件、UI事件、添加UI 会被清空。点确认。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v2_paste.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="305,86,140,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>打开要用面板的那一章，再打开自定义UI，点 <span class="btn">粘贴自定义页面</span>，面板就过来了，层级还是 150。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/v2_refix.png" alt="" loading="lazy" width="602" height="560"><div class="mk at-tr" data-b="315,483,204,36"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>因为 UI 事件被清空了，「知道了」按钮的关闭目标是空的：点卡片上的铅笔进编辑界面，选中「知道了按钮」，「关闭」重新选「好感面板」，再保存。</span></li></ol></figure>
+<div class="note">复制完回到剧情，把「【打开UI】」那一行用 # 重新选一次面板，再格式转换。</div>
+</div></div></section>
+<section id="v1-s1" data-ver="v1"><div class="wrap"><div class="panel"><h2><em>1</em>建好感变量</h2><p class="goal"><span>做完这步</span>有了「角色好感」这一组，里面是「老板熊好感」「点点熊好感」，初始值都是 30。</p>
+<p class="desc-p">好感度就是一个数值变量：选项让它加加减减，界面把它显示出来。每个角色建一个。</p>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v1_e_var.png" alt="" loading="lazy" width="800" height="120"><div class="mk" data-b="520,13,74,34"><b>1</b></div><div class="mk at-l" data-b="525,50,90,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在作品详情点 <span class="btn">数据管理</span>（编辑器工具栏里也有）。</span></li><li><i>2</i><span>选 <span class="btn">变量</span>，打开「变量管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v1_vargroup.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-tr" data-b="18,690,121,29"><b>1</b></div><div class="mk" data-b="460,337,254,34"><b>2</b></div><div class="mk at-r" data-b="624,420,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>先建一个分组：点左下角 <span class="btn">+新建一级变量种类</span>。</span></li><li><i>2</i><span>种类名填「角色好感」，好感变量都放在这一组里，以后好找。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，左边列表里多出「角色好感」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v1_varlist.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-tr" data-b="12,337,212,36"><b>1</b></div><div class="mk at-br" data-b="1086,80,80,33"><b>2</b></div><div class="mk" data-b="228,228,944,103"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边点「角色好感」，右边只显示这一组的变量。</span></li><li><i>2</i><span>点右上角 <span class="btn">新建变量</span>，弹出下一张图的窗口。</span></li><li><i>3</i><span>两个变量都建好后，这里会列出「老板熊好感」「点点熊好感」，初始值 30。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:520px"><div class="frame"><img src="img/v1_newvar.png" alt="" loading="lazy" width="720" height="748"><div class="mk" data-b="158,72,542,52"><b>1</b></div><div class="mk" data-b="158,249,542,53"><b>2</b></div><div class="mk" data-b="158,327,371,50"><b>3</b></div><div class="mk" data-b="156,401,424,26"><b>4</b></div><div class="mk" data-b="158,449,542,53"><b>5</b></div><div class="mk at-tr" data-b="577,684,120,40"><b>6</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>变量名填「老板熊好感」。变量名建好以后不能再改，填之前想好。</span></li><li><i>2</i><span>变量初始值填 30，读者刚开始对每个人的好感都是 30。</span></li><li><i>3</i><span>变量种类选刚建的「角色好感」。</span></li><li><i>4</i><span>变化时提示保持「变量显示名+-变化值」，读者选完选项会看到「老板熊好感+10」这样的提示。</span></li><li><i>5</i><span>变量显示名填「老板熊好感」，变化提示里显示的就是这个名字。</span></li><li><i>6</i><span>点 <span class="btn">确认</span>。会再弹一次提示，说变量名创建后不能修改，确认即可。</span></li></ol></div></figure>
+<div class="note good">「点点熊好感」照同样的方法再建一个。</div>
+</div></div></section>
+<section id="v1-s2" data-ver="v1"><div class="wrap"><div class="panel"><h2><em>2</em>上传面板要用的图片</h2><p class="goal"><span>做完这步</span>6 张图都在「个人素材 → 物品」里，搭面板时直接选。</p>
+<p class="desc-p">面板由一张背景图、两张数值条图、一张按钮图和每个角色的头像拼成。下面是示例用的图，点一下就能下载，可以先拿它们练手：</p>
+<div class="assets"><a href="img/sucai/好感面板背景.png" download="好感面板背景.png" title="点击下载"><span class="th"><img src="img/sucai/好感面板背景.png" alt="好感面板背景"></span>好感面板背景<small>1080×2370</small></a><a href="img/sucai/数值条底图.png" download="数值条底图.png" title="点击下载"><span class="th"><img src="img/sucai/数值条底图.png" alt="数值条底图"></span>数值条底图<small>534×42</small></a><a href="img/sucai/数值条滚动图.png" download="数值条滚动图.png" title="点击下载"><span class="th"><img src="img/sucai/数值条滚动图.png" alt="数值条滚动图"></span>数值条滚动图<small>534×42</small></a><a href="img/sucai/知道了按钮.png" download="知道了按钮.png" title="点击下载"><span class="th"><img src="img/sucai/知道了按钮.png" alt="知道了按钮"></span>知道了按钮<small>420×138</small></a><a href="img/sucai/头像_老板熊.png" download="头像_老板熊.png" title="点击下载"><span class="th"><img src="img/sucai/头像_老板熊.png" alt="头像_老板熊"></span>头像_老板熊<small>180×180</small></a><a href="img/sucai/头像_点点熊.png" download="头像_点点熊.png" title="点击下载"><span class="th"><img src="img/sucai/头像_点点熊.png" alt="头像_点点熊"></span>头像_点点熊<small>180×180</small></a></div>
+<div class="note">自己做图时：背景按手机整屏 1080×2370 画，面板以外的地方用半透明的深色盖住剧情画面；数值条的两张图一样大，滚动图是「填满」时的样子；头像用正方形。</div>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v1_e_mat.png" alt="" loading="lazy" width="800" height="120"><div class="mk at-bl" data-b="287,15,72,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在作品详情点 <span class="btn">素材管理</span>（编辑器工具栏里也有）。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v1_mat.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="136,111,44,30"><b>1</b></div><div class="mk" data-b="309,206,129,200"><b>2</b></div><div class="mk at-tr" data-b="445,208,797,186"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在「个人素材」里点「物品」分类。</span></li><li><i>2</i><span>点 <span class="btn">上传图片</span>，弹出「上传图片」窗口。</span></li><li><i>3</i><span>传好的图会出现在这里，后面搭面板时就从这里选。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:560px"><div class="frame"><img src="img/v1_upload.png" alt="" loading="lazy" width="1084" height="708"><div class="mk" data-b="89,70,284,40"><b>1</b></div><div class="mk" data-b="37,134,120,211"><b>2</b></div><div class="mk at-tr" data-b="161,134,614,410"><b>3</b></div><div class="mk at-tr" data-b="939,642,124,44"><b>4</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>「上传到」选「物品」，后面一格保持「全部」。</span></li><li><i>2</i><span>点 <span class="btn">上传图片</span>，在电脑里一次选中 6 张图。</span></li><li><i>3</i><span>选好的图排在这里，图下面的名字就是文件名，也是以后在素材里看到的名字。</span></li><li><i>4</i><span>点 <span class="btn">确认</span> 上传。</span></li></ol></div></figure>
+<div class="note">支持 jpg、png、webp，单张不超过 5MB。个人素材是跟着这本书的，换一本书要重新上传。</div>
+</div></div></section>
+<section id="v1-s3" data-ver="v1"><div class="wrap"><div class="panel"><h2><em>3</em>搭好感面板</h2><p class="goal"><span>做完这步</span>「好感面板」搭好了：背景、两个头像、两根数值条、名字和数字、一个「知道了」按钮，层级 150。</p>
+<div class="warnbox">自定义页面是跟着章节走的：在哪一章打开「自定义页面」，建出来的页面就只属于那一章。先进入要弹出面板的那一章，再往下做。</div>
+<figure class="shot" style="--w:880px"><div class="frame"><img src="img/v1_e_ui.png" alt="" loading="lazy" width="880" height="56"><div class="mk at-r" data-b="780,4,52,46"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在编辑器工具栏点 <span class="btn">自定义页面</span>，打开「自定义页面管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v1_uinew.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-bl" data-b="14,86,140,32"><b>1</b></div><div class="mk at-tr" data-b="19,151,155,342"><b>2</b></div><div class="mk at-bl" data-b="32,464,24,24"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，列表里会多出一张空白卡片。</span></li><li><i>2</i><span>新卡片默认叫「自定义页面1」，左上角写着层级 1。</span></li><li><i>3</i><span>点卡片下面的铅笔，进入编辑界面。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>先认识编辑界面</h3>
+<p class="desc-p">下图是面板搭好以后的样子。1.0 和 2.0 的编辑界面是一样的。</p>
+<figure class="shot"><div class="frame"><img src="img/v1_uied.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-bl" data-b="252,14,168,34"><b>1</b></div><div class="mk at-bl" data-b="8,86,152,66"><b>2</b></div><div class="mk at-r" data-b="182,102,464,34"><b>3</b></div><div class="mk at-r" data-b="241,165,219,613"><b>4</b></div><div class="mk at-l" data-b="1122,10,344,775"><b>5</b></div><div class="mk at-tr" data-b="812,737,270,44"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>顶上是页面名称，点旁边的铅笔改成「好感面板」。</span></li><li><i>2</i><span>「自定义页面背景」下面的小图，点它设置整张面板的背景。</span></li><li><i>3</i><span>「新建控件」这一排用来加文本框、图片、数值条。</span></li><li><i>4</i><span>加进来的控件按图层列在「筛选组件」里，点一个，中间就显示它的设置。</span></li><li><i>5</i><span>右边是手机画面预览，摆好的样子在这里看。</span></li><li><i>6</i><span>随时可以点 <span class="btn">保存</span>；全部做完点 <span class="btn">确认</span>，保存并退出。</span></li></ol></figure>
+<div class="note">大小和位置的单位是 dp，1 dp 等于 3 个像素。位置 X、Y 是控件左上角离画面左上角的距离。图片放进来时，会按图片像素的三分之一自动填好大小。</div>
+<div class="gap"></div>
+<h3>铺背景</h3>
+<figure class="shot side" style="--w:560px"><div class="frame"><img src="img/v1_bg.png" alt="" loading="lazy" width="900" height="555"><div class="mk" data-b="746,69,85,29"><b>1</b></div><div class="mk at-r" data-b="244,69,191,413"><b>2</b></div><div class="mk at-tr" data-b="755,494,124,44"><b>3</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>点 <span class="btn">选择素材</span>，在「物品」里选「好感面板背景」。</span></li><li><i>2</i><span>选好的图显示在这里，四个角标出的是手机屏幕的范围。示例背景四周是半透明的深色，中间是白色卡片。</span></li><li><i>3</i><span>点 <span class="btn">使用</span>，面板背景就设好了。</span></li></ol></div></figure>
+<div class="gap"></div>
+<h3>放头像</h3>
+<figure class="shot"><div class="frame"><img src="img/v1_img.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="353,104,64,31"><b>1</b></div><div class="mk at-r" data-b="572,252,68,68"><b>2</b></div><div class="mk at-r" data-b="554,355,204,65"><b>3</b></div><div class="mk at-l" data-b="1168,296,70,70"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">图片</span>，加一个图片控件。</span></li><li><i>2</i><span>点「选择图片」下面的方框，在素材里选「头像_老板熊」（见下图）。</span></li><li><i>3</i><span>大小会自动填成 60×60，位置填 X 54、Y 283。</span></li><li><i>4</i><span>头像出现在预览里卡片的第一行。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v1_pick.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="136,111,44,30"><b>1</b></div><div class="mk at-tr" data-b="983,208,125,186"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>素材管理会直接停在「物品」。</span></li><li><i>2</i><span>点「头像_老板熊」，就选好了。</span></li></ol></figure>
+<div class="note good">点点熊的头像照做一遍，位置填 X 54、Y 377。</div>
+<div class="gap"></div>
+<h3>加数值条</h3>
+<figure class="shot"><div class="frame"><img src="img/v1_bar.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="566,104,78,31"><b>1</b></div><div class="mk" data-b="580,262,82,42"><b>2</b></div><div class="mk at-r" data-b="960,262,82,42"><b>3</b></div><div class="mk" data-b="554,350,204,62"><b>4</b></div><div class="mk" data-b="496,536,444,110"><b>5</b></div><div class="mk at-l" data-b="1238,335,178,22"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">数值条</span>，加一个数值条控件。</span></li><li><i>2</i><span>「数值条底图」选「数值条底图」。</span></li><li><i>3</i><span>「数值条滚动图」选「数值条滚动图」。</span></li><li><i>4</i><span>大小会自动填成 178×14，位置填 X 126、Y 322。</span></li><li><i>5</i><span>数值绑定：最大值填固定值 100，最小值填固定值 0，当前值选「变量」，再选「老板熊好感」。往下滚还能把滚动用时改成 600 毫秒，数值条会慢慢涨上去。</span></li><li><i>6</i><span>预览里数值条填满了三成，就是老板熊好感的初始值 30。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:300px"><div class="frame"><img src="img/v1_copy.png" alt="" loading="lazy" width="222" height="215"><div class="mk at-bl" data-b="151,54,24,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第二根数值条不用从头做：鼠标移到「数值条」这一层上，点复制图标，复制出一根一样的。</span></li></ol></figure>
+<div class="note good">选中复制出来的那根，位置改成 Y 416，当前值改成「点点熊好感」。</div>
+<div class="gap"></div>
+<h3>加名字和数字</h3>
+<figure class="shot"><div class="frame"><img src="img/v1_text.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="268,104,78,31"><b>1</b></div><div class="mk at-r" data-b="541,218,537,48"><b>2</b></div><div class="mk" data-b="492,272,144,36"><b>3</b></div><div class="mk" data-b="500,465,410,98"><b>4</b></div><div class="mk at-l" data-b="1238,304,180,28"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">文本框</span>，加一个文本框控件。</span></li><li><i>2</i><span>内容框里写要显示的字。名字的文本框写「老板熊」；数字的文本框写成「{老板熊好感}/100」。</span></li><li><i>3</i><span>数字里的变量用 <span class="btn">插入变量/条件显示内容</span> 插进来（见下图）。</span></li><li><i>4</i><span>下面设对齐、字号、颜色、加粗。示例的数字是右对齐、14 号字、粉色、加粗。</span></li><li><i>5</i><span>预览里显示「30/100」，读的是变量现在的值。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:520px"><div class="frame"><img src="img/v1_textvar.png" alt="" loading="lazy" width="790" height="552"><div class="mk" data-b="46,233,224,36"><b>1</b></div><div class="mk" data-b="46,281,96,36"><b>2</b></div><div class="mk at-r" data-b="69,82,677,52"><b>3</b></div><div class="mk at-tr" data-b="645,486,124,44"><b>4</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>「变量」下拉里选「老板熊好感」。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>。</span></li><li><i>3</i><span>内容里多了「{老板熊好感}」，在后面接着打「/100」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到文本框的设置。</span></li></ol></div></figure>
+<div class="warnbox">插入以后看一眼内容框，只能有一个「{老板熊好感}」。选了变量没点「插入到内容」就点确认，也会自动插进去，前面点过插入的话就会多出一个，多的删掉。</div>
+<div class="note good">点点熊的名字和数字照做一遍（也可以复制图层再改）。每个控件的大小、位置见本步最后的参数表。</div>
+<div class="gap"></div>
+<h3>加「知道了」按钮</h3>
+<figure class="shot"><div class="frame"><img src="img/v1_close.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="572,270,68,34"><b>1</b></div><div class="mk" data-b="554,355,204,65"><b>2</b></div><div class="mk" data-b="582,643,130,36"><b>3</b></div><div class="mk at-r" data-b="793,643,204,36"><b>4</b></div><div class="mk at-l" data-b="1226,476,138,50"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>再加一个图片控件，选「知道了按钮」。</span></li><li><i>2</i><span>大小 140×46，位置 X 110、Y 470。</span></li><li><i>3</i><span>在点击事件里点 <span class="btn">+添加事件</span>，事件类型选「关闭UI」。</span></li><li><i>4</i><span>「关闭」选「好感面板」。读者点这个按钮，面板就关掉，剧情接着走。</span></li><li><i>5</i><span>按钮出现在卡片底部。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>把层级调到对话框上面</h3>
+<figure class="shot"><div class="frame"><img src="img/v1_layer.png" alt="" loading="lazy" width="1360" height="808"><div class="mk at-l" data-b="701,86,125,32"><b>1</b></div><div class="mk at-l" data-b="1058,160,292,40"><b>2</b></div><div class="mk at-l" data-b="1058,201,292,72"><b>3</b></div><div class="mk" data-b="21,153,66,26"><b>4</b></div><div class="mk at-tr" data-b="891,742,124,44"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">确认</span> 退出编辑界面，回到「自定义页面管理」，点 <span class="btn">打开层级管理</span>（打开后按钮变成「关闭层级管理」）。</span></li><li><i>2</i><span>找到「好感面板」，层级改成 150。</span></li><li><i>3</i><span>灰色的几行是系统界面的层级：对话框、选项框、输入框是 100，对话角色立绘是 50。面板的层级要大于 100，才会盖在对话框上面。</span></li><li><i>4</i><span>卡片左上角的层级也变成了 150。</span></li><li><i>5</i><span>点 <span class="btn">确认</span> 保存。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>参数表</h3><p class="desc-p">示例面板里每个控件的设置如下，照着填就能搭出一样的面板。</p><div class="tabwrap"><table class="ptab">
+<tr><th>控件</th><th>图片 / 内容</th><th>大小（宽×高）</th><th>位置（X，Y）</th><th>其他设置</th></tr>
+<tr><td>页面背景</td><td>好感面板背景</td><td>整屏</td><td>—</td><td>点「自定义页面背景」下面的小图设置</td></tr>
+<tr><td>图片</td><td>头像_老板熊</td><td>60×60</td><td>54，283</td><td></td></tr>
+<tr><td>图片</td><td>头像_点点熊</td><td>60×60</td><td>54，377</td><td></td></tr>
+<tr><td>文本框</td><td>老板熊</td><td>90×22</td><td>126，290</td><td>16 号字，颜色 #2B2D4A，加粗</td></tr>
+<tr><td>文本框</td><td>点点熊</td><td>90×22</td><td>126，384</td><td>同上</td></tr>
+<tr><td>数值条</td><td>底图选「数值条底图」，滚动图选「数值条滚动图」</td><td>178×14</td><td>126，322</td><td>最大值固定值 100，最小值固定值 0，当前值选变量「老板熊好感」；滚动用时 600 毫秒</td></tr>
+<tr><td>数值条</td><td>同上</td><td>178×14</td><td>126，416</td><td>当前值选变量「点点熊好感」</td></tr>
+<tr><td>文本框</td><td>{老板熊好感}/100</td><td>90×22</td><td>214，291</td><td>14 号字，右对齐，颜色 #FF4F8B，加粗</td></tr>
+<tr><td>文本框</td><td>{点点熊好感}/100</td><td>90×22</td><td>214，385</td><td>同上</td></tr>
+<tr><td>图片</td><td>知道了按钮</td><td>140×46</td><td>110，470</td><td>点击事件：关闭UI，关闭「好感面板」</td></tr>
+</table></div><div class="note">文本框里的字会算进这一章的「章节总字数」。</div>
+</div></div></section>
+<section id="v1-s4" data-ver="v1"><div class="wrap"><div class="panel"><h2><em>4</em>写剧情：选项加减好感，读完弹出面板</h2><p class="goal"><span>做完这步</span>两个选项分别改变好感，读到「看看好感」这一段时面板弹出来。</p>
+<p class="desc-p">这一章有两个段落：「报到第二天」写开头和两个选项，「看看好感」写选完以后的两句旁白。段落、选项怎么建，见《写一章分支剧情》的 1.0 部分。</p>
+<figure class="shot side" style="--w:560px"><div class="frame"><img src="img/v1_opt.png" alt="" loading="lazy" width="820" height="744"><div class="mk" data-b="198,216,200,31"><b>1</b></div><div class="mk" data-b="140,371,380,48"><b>2</b></div><div class="mk" data-b="198,477,200,31"><b>3</b></div><div class="mk at-tr" data-b="676,679,122,42"><b>4</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>选项1 填「给老板熊泡一杯热咖啡」，「选项跳转至」选段落「看看好感」。</span></li><li><i>2</i><span>选项2 填「帮点点熊一起浇花」。</span></li><li><i>3</i><span>「选项跳转至」也选「看看好感」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，「报到第二天」下面出现两个选项。</span></li></ol></div></figure>
+<div class="gap"></div>
+<h3>在选项上加减好感</h3>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/v1_fx.png" alt="" loading="lazy" width="745" height="182"><div class="mk" data-b="124,24,250,30"><b>1</b></div><div class="mk at-l" data-b="600,24,31,29"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>鼠标移到选项1 上。</span></li><li><i>2</i><span>点这个选项右边出现的 <span class="btn">fx</span>，打开「变量计算」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot side" style="--w:560px"><div class="frame"><img src="img/v1_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk" data-b="24,84,167,32"><b>1</b></div><div class="mk" data-b="354,84,254,32"><b>2</b></div><div class="mk at-r" data-b="615,84,51,32"><b>3</b></div><div class="mk" data-b="226,130,382,32"><b>4</b></div><div class="mk at-tr" data-b="592,388,121,40"><b>5</b></div></div><div class="aside"><ol class="legend"><li><i>1</i><span>等号左边选要改的变量「老板熊好感」。</span></li><li><i>2</i><span>等号右边第一格保持「变量」，再选「老板熊好感」。</span></li><li><i>3</i><span>运算符选「+」，下面会多出一行。</span></li><li><i>4</i><span>第二行选「固定值」，填 10。整句的意思是：老板熊好感 = 老板熊好感 + 10。</span></li><li><i>5</i><span>点 <span class="btn">确认</span>，选项下面会挂上这条计算。</span></li></ol></div></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:660px"><div class="frame"><img src="img/v1_calcs.png" alt="" loading="lazy" width="656" height="296"><div class="mk at-r" data-b="139,46,164,40"><b>1</b></div><div class="mk at-r" data-b="139,166,164,80"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选项1 下面挂上了「老板熊好感 = 老板熊好感 + 10」。</span></li><li><i>2</i><span>选项2 加了两条：点点熊好感 + 10，老板熊好感 − 5。每加一条，就再点一次 fx。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>在句子上打开面板</h3>
+<figure class="shot" style="--w:680px"><div class="frame"><img src="img/v1_link.png" alt="" loading="lazy" width="680" height="100"><div class="mk at-r" data-b="453,20,28,28"><b>1</b></div><div class="mk" data-b="207,61,138,34"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>鼠标移到「看看好感」的第一句上，点右边的链接图标，打开「附加事件」。</span></li><li><i>2</i><span>加好以后，这句下面多了「打开UI - 好感面板」，读者读到这句时面板弹出来。</span></li></ol></figure>
+<div class="gap"></div>
+<div class="pair" style="--cols:1fr 2fr"><figure class="shot"><div class="frame"><img src="img/v1_attach.png" alt="" loading="lazy" width="400" height="790"><div class="mk at-tr" data-b="90,623,54,33"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在「UI操作」里点 <span class="btn">打开UI</span>。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v1_pickui.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="31,464,26,25"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>弹出「打开自定义UI」，点「好感面板」卡片左下角的 ⊕。</span></li></ol></figure></div>
+<div class="warnbox">别用「自定义页面管理」卡片上的 ▶（使用）把面板插进剧情。那样插进去的是一个单独的页面，读者会被带到这个页面上，按钮上的「关闭UI」关不掉它。要弹出、关掉的面板，用句子上的「打开UI」。</div>
+<div class="note good">都加好后点右上角 <span class="btn">保存</span>。</div>
+</div></div></section>
+<section id="v1-s5" data-ver="v1"><div class="wrap"><div class="panel"><h2><em>5</em>预览：选一个选项，看面板里的数字</h2><p class="goal"><span>做完这步</span>选了「帮点点熊一起浇花」后，面板里老板熊 25、点点熊 40，点「知道了」能关掉。</p>
+<figure class="shot" style="--w:420px"><div class="frame"><img src="img/v1_pvmenu.png" alt="" loading="lazy" width="420" height="300"><div class="mk" data-b="1,99,208,61"><b>1</b></div><div class="mk at-r" data-b="230,172,114,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在左边目录里，右键点「报到第二天」。</span></li><li><i>2</i><span>选「从此剧情开始预览」。</span></li></ol></figure>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/v1_pv_vars.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="28,614,326,90"><b>1</b></div><div class="mk" data-b="200,732,157,42"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>先弹出「所需变量数值填写」，往下滚能看到老板熊好感、点点熊好感都是 30。</span></li><li><i>2</i><span>点 <span class="btn">确认</span> 开始。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v1_pv_opt.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="46,600,286,36"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点屏幕往下读，出现选项后选「帮点点熊一起浇花」。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v1_pv_panel.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="54,282,270,80"><b>1</b></div><div class="mk" data-b="54,376,270,80"><b>2</b></div><div class="mk" data-b="122,480,138,44"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>老板熊 30 − 5 = 25。</span></li><li><i>2</i><span>点点熊 30 + 10 = 40。</span></li><li><i>3</i><span>点 <span class="btn">知道了</span>，面板关掉，剧情接着往下走。</span></li></ol></figure></div>
+<div class="note">选完选项会先冒出「点点熊好感+10」「老板熊好感-5」的提示，一闪就过，这是变量的「变化时提示」。</div>
+</div></div></section>
+<section id="v1-s6" data-ver="v1"><div class="wrap"><div class="panel"><h2><em>6</em>顶部好感栏：用目标属性一直显示</h2><p class="goal"><span>做完这步</span>画面顶部一直显示「老板熊好感」「点点熊好感」，数字跟着选项变。</p>
+<p class="desc-p">面板要读到那一句才弹出来。想让读者随时看到好感，就用「目标属性」把它挂在画面顶部。目标属性是整本书共用的，设一次，所有章节都有。</p>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/v1_e_ta.png" alt="" loading="lazy" width="520" height="190"><div class="mk at-l" data-b="36,4,52,46"><b>1</b></div><div class="mk at-r" data-b="32,86,92,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在编辑器工具栏点 <span class="btn">功能管理</span>。</span></li><li><i>2</i><span>选 <span class="btn">目标属性管理</span>。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/v1_ta_edit.png" alt="" loading="lazy" width="1420" height="760"><div class="mk" data-b="153,372,202,38"><b>1</b></div><div class="mk at-r" data-b="363,372,93,38"><b>2</b></div><div class="mk at-r" data-b="86,435,242,38"><b>3</b></div><div class="mk" data-b="631,372,202,38"><b>4</b></div><div class="mk at-l" data-b="1270,242,100,28"><b>5</b></div><div class="mk at-tr" data-b="1234,710,75,35"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>「首行显示属性」的「属性内容」框里，先打「老板熊好感：」。</span></li><li><i>2</i><span>点旁边的 <span class="btn">插入变量</span>，选「老板熊好感」（见下图）。</span></li><li><i>3</i><span>点 <span class="btn">新增属性内容</span>，多出一个框。</span></li><li><i>4</i><span>在新框里照样做出「点点熊好感：{点点熊好感}」。</span></li><li><i>5</i><span>点 <span class="btn">APP显示预览</span>，看看读者那边的样子。</span></li><li><i>6</i><span>点 <span class="btn">保存</span>，编辑器里的预览就会用上新设置。确认没问题后再点旁边的「发布」。</span></li></ol></figure>
+<div class="gap"></div>
+<div class="pair" style="--cols:1.4fr 1fr"><figure class="shot"><div class="frame"><img src="img/v1_ta_ins.png" alt="" loading="lazy" width="520" height="300"><div class="mk" data-b="140,102,262,34"><b>1</b></div><div class="mk at-tr" data-b="375,235,124,42"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「变量」选「老板熊好感」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，属性内容里出现橙色的「{老板熊好感}」。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v1_ta_pre.png" alt="" loading="lazy" width="380" height="260"><div class="mk" data-b="18,45,344,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>顶栏第一行出现「老板熊好感」「点点熊好感」，后面的数字是变量现在的值。</span></li></ol></figure></div>
+<div class="note">首行最多放 5 个属性内容，一行总字数不超过 30。点「保存」后编辑器里的预览就能看到；预览没问题再点「发布」，发布后线上读者才看得到。关掉窗口时如果问「是否保存添加内容」，点确认。书籍信息过审以后才能设置属性模块。</div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/v1_pv_bar.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="19,83,342,28"><b>1</b></div><div class="mk" data-b="46,550,286,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>再预览，画面顶部一直显示两个人的好感，都是 30。</span></li><li><i>2</i><span>这次选「给老板熊泡一杯热咖啡」。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v1_toast.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="116,384,148,40"><b>1</b></div><div class="mk" data-b="19,83,342,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>面板弹出的同时冒出「老板熊好感+10」。</span></li><li><i>2</i><span>顶栏的老板熊好感马上变成 40。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/v1_final.png" alt="" loading="lazy" width="380" height="800"><div class="mk" data-b="19,83,342,28"><b>1</b></div><div class="mk" data-b="264,295,60,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>顶栏：老板熊 40、点点熊 30。</span></li><li><i>2</i><span>面板里的数字和顶栏一样。</span></li></ol></figure></div>
+</div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>面板弹出来了，但被对话框挡住了？</summary><div class="ans">面板的层级要大于 100（对话框、选项框是 100）。在「自定义页面管理」点「打开层级管理」，把面板的层级改成 150。</div></details><details><summary>2.0 转换时提示「引用的自定义UI不存在」？</summary><div class="ans">多半是面板没建在这一章。自定义UI 只属于建它的那一章，先按第 7 步复制过来；再把「【打开UI】」那一行删掉重写，用 # 选一次面板，重新格式转换。</div></details><details><summary>别的章节里找不到这个面板？</summary><div class="ans">自定义UI（1.0 叫自定义页面）是跟着章节走的。在面板所在的章节点「批量复制」，勾选面板，点「复制选中」；再到要用的章节点「粘贴自定义页面」。复制过去后，「知道了」按钮的关闭目标会被清空，要重新选。</div></details><details><summary>点「知道了」面板关不掉？</summary><div class="ans">先进编辑界面看「知道了按钮」的点击事件：事件类型是「关闭UI」，「关闭」选的是这个面板，复制过来的面板这一项是空的。1.0 还要看面板是怎么加进剧情的：用卡片上的 ▶ 插进剧情的是单独页面，关不掉，删掉它，改用句子上的「打开UI」。</div></details><details><summary>数值条一直是空的，或者一直是满的？</summary><div class="ans">看数值条的「数值绑定」：最大值 100、最小值 0，当前值要选「变量」再选对应的好感变量。预览时的数字来自「所需变量数值填写」，在那里改个数，再看数值条有没有变。</div></details><details><summary>好感变量的名字建错了，能改吗？</summary><div class="ans">变量名建好就不能改了。名字写错的话，新建一个正确的变量，把用到旧变量的地方都换成新的。</div></details><details><summary>顶栏在编辑器预览里有，线上读者看不到？</summary><div class="ans">目标属性只点了「保存」。保存只对编辑器预览生效，要在「目标属性管理」右下角点「发布」，线上读者才看得到。</div></details><details><summary>想让顶栏只在某些章节显示？</summary><div class="ans">「目标属性管理」最上面有「目标属性浮窗显示条件」，属性模块也有「模块显示条件」，可以按变量设条件，满足了才显示。</div></details><details><summary>章节总字数莫名多了几个字？</summary><div class="ans">自定义页面文本框里的字也算进章节总字数，比如面板上的名字和「/100」。</div></details></div></div></div></section>
+</main>
+<footer>看完了？挑两个角色，做一个自己的好感面板试试，比看十遍都管用。</footer>
+<div class="lb" id="lb"></div>
+<script>
+(function(){var ks=["v2","v1"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
