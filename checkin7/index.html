@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七日签到 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+.pvrow{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:28px;align-items:start;margin-top:6px}
+.pvrow .frame{width:100%}.pvrow .frame img{width:100%}
+@media(max-width:900px){.pvrow{grid-template-columns:minmax(0,1fr)}}
+.assets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:10px 0 4px}
+.assets a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border:1px solid #e4e1f6;border-radius:12px;background:#faf9ff;text-decoration:none;color:#3a3a55;font-size:13px;text-align:center}
+.assets a:hover{border-color:#8b8ff6;background:#f3f2ff}
+.assets .th{height:118px;width:100%;display:flex;align-items:center;justify-content:center;border-radius:8px;background:repeating-conic-gradient(#ececf3 0 25%,#fff 0 50%) 0 0/14px 14px}
+.assets img{max-width:92%;max-height:108px}
+.assets small{color:#8a8aa0;font-size:12px}
+@media(max-width:900px){.assets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+.ptab th,.ptab td{border:1px solid #e4e1f6;padding:7px 10px;text-align:left;vertical-align:top}
+.ptab th{background:#f3f2ff;color:#4b4ec8;font-weight:600;white-space:nowrap}
+.ptab td.nw{white-space:nowrap}
+.tabwrap{overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px}
+.flow span{padding:6px 12px;border-radius:10px;background:#f3f2ff;border:1px solid #e1defa;color:#3a3a55}
+.flow b{color:#8b8ff6;font-weight:600}
+.copybox{margin:10px 0;padding:12px 16px;border-radius:10px;background:#f7f6ff;border:1px solid #e1defa;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;color:#33335a;max-height:420px;overflow:auto}
+.copybox::-webkit-scrollbar{width:8px}.copybox::-webkit-scrollbar-thumb{background:#c9c6f2;border-radius:4px}.copybox::-webkit-scrollbar-track{background:#efeefc}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 七日签到</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>变量</a><a href="#s2"><span>2</span>监听</a><a href="#s3"><span>3</span>图片</a><a href="#s4"><span>4</span>面板</a><a href="#s5"><span>5</span>签到按钮</a><a href="#s6"><span>6</span>入口</a><a href="#s7"><span>7</span>剧情</a><a href="#s8"><span>8</span>预览</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>做一个七日签到：<em>每天自动弹出，签一次领一份奖励，七天一轮</em></h1>
+<p class="sub">读者每天第一次进章节，签到表自动弹出来；点一下签到，领当天的奖励；签过以后按钮变灰，第二天才能再签；签满七天，从第一天重新开始。屏幕上一直挂着一个入口按钮，今天没签会亮红点。做法是三样东西配合：用「服务器时间」算出今天的日期，用「变量监听」发现日期变了，用自定义 UI 做面板和入口。</p><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。变量管理和自定义 UI 的编辑界面两个版本一样，第 1 到 6 步在 1.0 里也照着做。</p>
+<ol class="route" style="--n:7"><li><a href="#s1"><em>1</em><b>建变量</b><small>四个永久变量，一个金币</small></a></li><li><a href="#s2"><em>2</em><b>加监听</b><small>日期变了，自动设成可签到</small></a></li><li><a href="#s3"><em>3</em><b>上传图片</b><small>面板、盖片、按钮、入口</small></a></li><li><a href="#s4"><em>4</em><b>搭面板</b><small>打勾、高亮框、金币数</small></a></li><li><a href="#s5"><em>5</em><b>签到按钮</b><small>发奖励，签过变灰</small></a></li><li><a href="#s6"><em>6</em><b>做入口</b><small>常驻按钮、红点、层级</small></a></li><li><a href="#s7"><em>7</em><b>写剧情</b><small>算日期，自动弹出</small></a></li><li><a href="#s8"><em>8</em><b>预览</b><small>五种日子都试一遍</small></a></li></ol>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>建好签到要用的变量</h2><p class="goal"><span>做完这步</span>永久变量里有「签到」分组和 4 个变量，APP显示里有一个「金币」。</p>
+<p class="desc-p">先看这个玩法是怎么转起来的。编辑器的变量计算里有一种类型叫「服务器时间」，能取到当前的月、日。每次进章节，用它算出今天的日期，存进变量「今天」。「今天」上挂着变量监听：日期和上次签到那天不一样，就把「可签到」设成 1。剧情接着判断「可签到」，是 1 就自动打开签到面板。</p>
+<div class="flow"><span>进章节，算出「今天」</span><b>→</b><span>日期变了，监听把「可签到」设成 1</span><b>→</b><span>剧情判断可签到，自动弹出签到面板</span><b>→</b><span>点签到：天数 + 1，发奖励，记下今天已签</span><b>→</b><span>签满 7 天，下一个新的一天清零重来</span></div>
+<p class="desc-p">屏幕上还一直挂着一个签到入口按钮，面板关掉以后随时能点开；今天还没签，入口上会亮一个红点。</p>
+<div class="tabwrap"><table class="ptab"><tr><th>变量</th><th>放在哪</th><th>记的是什么</th></tr><tr><td class="nw">今天</td><td class="nw">永久变量</td><td>今天的日期，用「月 × 100 + 日」算出来，12 月 17 日就是 1217。两条监听都挂在它上面。</td></tr><tr><td class="nw">上次签到日</td><td class="nw">永久变量</td><td>最近一次签到那天的日期，写法和「今天」一样。</td></tr><tr><td class="nw">签到天数</td><td class="nw">永久变量</td><td>这一轮已经签了几天，0 到 7。</td></tr><tr><td class="nw">可签到</td><td class="nw">永久变量</td><td>今天还能不能签：1 能签，0 已经签过。</td></tr><tr><td class="nw">金币</td><td class="nw">APP显示</td><td>签到发的奖励。示例用金币，换成你书里的道具、好感度都行。</td></tr></table></div>
+<div class="warnbox">签到记录要放在「永久变量」里。普通变量在读者重新开始、读档以后会回到当时的值，签到天数就乱了；永久变量在重新开始和读档时都会保留。</div>
+<figure class="shot" style="--w:560px"><div class="frame"><img src="img/a_e_var.png" alt="" loading="lazy" width="560" height="90"><div class="mk" data-b="46,12,78,32"><b>1</b></div><div class="mk at-bl" data-b="47,50,86,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>进入要做签到的章节，在工具栏点 <span class="btn">数值</span>。</span></li><li><i>2</i><span>在下拉里选 <span class="btn">变量</span>，打开「变量管理」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_permtab.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-b" data-b="156,138,68,36"><b>1</b></div><div class="mk at-r" data-b="14,72,340,28"><b>2</b></div><div class="mk at-tr" data-b="18,692,120,28"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">永久变量</span> 页签。</span></li><li><i>2</i><span>上面这行小字写着永久变量的特点：不能在 APP 端的属性界面里显示，重新开始和读档时会保留。</span></li><li><i>3</i><span>点左下角 <span class="btn">+新建一级变量种类</span>，建一个分组。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_vargroup.png" alt="" loading="lazy" width="1184" height="732"><div class="mk" data-b="462,340,250,30"><b>1</b></div><div class="mk at-r" data-b="624,421,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>种类名填「签到」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，左边列表里多出「签到」。</span></li></ol></figure>
+<div class="gap"></div>
+<p class="desc-p">在左边点中「签到」，再点右上角的 <span class="btn">批量创建永久变量</span>，把下面这四行整段复制进去：</p>
+<div class="copybox">今天 数值 0
+上次签到日 数值 0
+签到天数 数值 0
+可签到 数值 0</div>
+<figure class="shot"><div class="frame"><img src="img/a_batch.png" alt="" loading="lazy" width="1184" height="732"><div class="mk" data-b="142,145,900,496"><b>1</b></div><div class="mk at-tr" data-b="930,667,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一行一个变量，格式是「变量名 数值 初始值」，中间用空格隔开。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，四个变量一次建好。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_varlist.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-tr" data-b="12,257,212,38"><b>1</b></div><div class="mk" data-b="228,228,944,208"><b>2</b></div><div class="mk at-l" data-b="1002,243,22,22"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边点「签到」，右边列出这一组的变量。</span></li><li><i>2</i><span>核对一遍名字，初始值都是 0。变量名建好以后不能再改。</span></li><li><i>3</i><span>下一步要点「今天」这一行的铅笔，给它加监听。</span></li></ol></figure>
+<div class="note good">金币是普通变量：点回 <span class="btn">APP显示</span> 页签，同样建一个分组，批量创建一行「金币 数值 0」。你的书里已经有要当奖励的变量，这一步可以跳过。</div>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>给「今天」加两条变量监听</h2><p class="goal"><span>做完这步</span>「今天」上有两条监听：一条在签满 7 天后清零，一条在新的一天把「可签到」设成 1。</p>
+<p class="desc-p">变量监听的意思是：这个变量的值一发生变化，编辑器就自动检查你设的条件，满足了就执行事件。不用在剧情里每个地方都写判断。</p>
+<figure class="shot" style="--w:720px"><div class="frame"><img src="img/a_varedit.png" alt="" loading="lazy" width="720" height="750"><div class="mk at-r" data-b="48,580,320,26"><b>1</b></div><div class="mk at-r" data-b="52,619,112,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「今天」那一行的铅笔，弹出编辑窗口，拉到最下面是「变量监听」。红字写着它的规则：变量发生数值变化且满足条件时依次执行。</span></li><li><i>2</i><span>点 <span class="btn">+添加监听</span>。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>监听 1：签满 7 天，新的一天清零</h3>
+<figure class="shot" style="--w:752px"><div class="frame"><img src="img/a_listen1.png" alt="" loading="lazy" width="752" height="664"><div class="mk" data-b="141,86,140,32"><b>1</b></div><div class="mk" data-b="24,126,622,82"><b>2</b></div><div class="mk at-r" data-b="24,286,328,24"><b>3</b></div><div class="mk" data-b="42,360,630,148"><b>4</b></div><div class="mk at-tr" data-b="608,598,120,40"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>「满足下方条件中的」选「且(全部)」。</span></li><li><i>2</i><span>条件 1 左边固定是「今天」，比较选「≠」，右边类型选「变量」，再选「上次签到日」。点「+添加条件」加条件 2：签到天数 = 7。</span></li><li><i>3</i><span>「一次性」不要勾。勾了以后这条监听只触发一次，第二轮就不清零了。</span></li><li><i>4</i><span>点 <span class="btn">+添加事件</span>，事件类型选「变量计算」，再点「数值操作」里的 <span class="btn">+添加</span>，填下一张图的算式。</span></li><li><i>5</i><span>算式加好以后，点 <span class="btn">确认</span>。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:736px"><div class="frame"><img src="img/a_lcalc.png" alt="" loading="lazy" width="736" height="452"><div class="mk" data-b="24,84,167,32"><b>1</b></div><div class="mk" data-b="226,84,382,32"><b>2</b></div><div class="mk at-b" data-b="616,84,50,32"><b>3</b></div><div class="mk at-tr" data-b="592,388,121,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>左边选「签到天数」。要先选左边，右边的类型才选得了。</span></li><li><i>2</i><span>类型选「固定值」，值填 0。</span></li><li><i>3</i><span>最右边的运算符选「无」。弹窗一打开有两行，点第二行后面的垃圾桶删掉，只留这一行。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，这条算式就加到事件1 里了。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>监听 2：新的一天，可以签到</h3>
+<p class="desc-p">再点一次 <span class="btn">+添加监听</span>。这条只有一个条件：今天 ≠ 上次签到日。</p>
+<div class="pair" style="--cols:1fr 1fr"><figure class="shot"><div class="frame"><img src="img/a_levtype.png" alt="" loading="lazy" width="752" height="770"><div class="mk at-r" data-b="146,560,124,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>监听里的事件只有四种：变量计算、跳转衣橱、跳转商城、文字提示。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/a_listen2.png" alt="" loading="lazy" width="752" height="770"><div class="mk" data-b="24,128,622,34"><b>1</b></div><div class="mk" data-b="146,366,524,60"><b>2</b></div><div class="mk at-tr" data-b="78,528,564,82"><b>3</b></div><div class="mk at-tr" data-b="608,701,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>条件：今天 ≠ 上次签到日。</span></li><li><i>2</i><span>事件 1 选「变量计算」，算式是「可签到 = 1」。</span></li><li><i>3</i><span>事件 2 选「文字提示」，文案填「新的一天，可以签到了」，最多 30 个字。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到变量的编辑窗口。</span></li></ol></figure></div>
+<div class="note">监听的事件里没有「打开自定义UI」，所以监听自己弹不出签到面板。这里让监听只管把「可签到」设成 1，弹面板交给第 7 步的剧情去做。</div>
+<div class="gap"></div>
+<figure class="shot" style="--w:720px"><div class="frame"><img src="img/a_listens.png" alt="" loading="lazy" width="720" height="750"><div class="mk" data-b="92,228,568,154"><b>1</b></div><div class="mk" data-b="92,405,568,203"><b>2</b></div><div class="mk at-tr" data-b="577,705,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>监听 1：今天 ≠ 上次签到日，且签到天数 = 7，把签到天数设成 0。</span></li><li><i>2</i><span>监听 2：今天 ≠ 上次签到日，把可签到设成 1，并弹一句提示。</span></li><li><i>3</i><span>点 <span class="btn">确认</span> 保存变量，弹出「是否确认保存修改？」时再点一次确认。</span></li></ol></figure>
+<div class="warnbox">两条监听从上到下依次执行，清零的那条要放在上面。这个做法是累计签到：中间隔了几天没来，天数不会清零，回来接着签下一格。</div>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>上传面板要用的图片</h2><p class="goal"><span>做完这步</span>11 张图都在「个人素材 → 物品」里。</p>
+<p class="desc-p">下面是示例用的图，点一下就能下载，先拿它们练手：</p>
+<div class="assets"><a href="img/sucai/签到_遮罩.png" download="签到_遮罩.png" title="点击下载"><span class="th"><img src="img/sucai/签到_遮罩.png" alt="签到_遮罩"></span>遮罩<small>1080×2370</small></a><a href="img/sucai/签到_面板.png" download="签到_面板.png" title="点击下载"><span class="th"><img src="img/sucai/签到_面板.png" alt="签到_面板"></span>面板<small>960×1200</small></a><a href="img/sucai/签到_已签.png" download="签到_已签.png" title="点击下载"><span class="th"><img src="img/sucai/签到_已签.png" alt="签到_已签"></span>已签<small>204×252</small></a><a href="img/sucai/签到_已签_大.png" download="签到_已签_大.png" title="点击下载"><span class="th"><img src="img/sucai/签到_已签_大.png" alt="签到_已签_大"></span>已签_大<small>420×252</small></a><a href="img/sucai/签到_今天.png" download="签到_今天.png" title="点击下载"><span class="th"><img src="img/sucai/签到_今天.png" alt="签到_今天"></span>今天<small>204×252</small></a><a href="img/sucai/签到_今天_大.png" download="签到_今天_大.png" title="点击下载"><span class="th"><img src="img/sucai/签到_今天_大.png" alt="签到_今天_大"></span>今天_大<small>420×252</small></a><a href="img/sucai/签到_签到按钮.png" download="签到_签到按钮.png" title="点击下载"><span class="th"><img src="img/sucai/签到_签到按钮.png" alt="签到_签到按钮"></span>签到按钮<small>600×144</small></a><a href="img/sucai/签到_已签按钮.png" download="签到_已签按钮.png" title="点击下载"><span class="th"><img src="img/sucai/签到_已签按钮.png" alt="签到_已签按钮"></span>已签按钮<small>600×144</small></a><a href="img/sucai/签到_关闭.png" download="签到_关闭.png" title="点击下载"><span class="th"><img src="img/sucai/签到_关闭.png" alt="签到_关闭"></span>关闭<small>96×96</small></a><a href="img/sucai/签到_入口.png" download="签到_入口.png" title="点击下载"><span class="th"><img src="img/sucai/签到_入口.png" alt="签到_入口"></span>入口<small>156×156</small></a><a href="img/sucai/签到_红点.png" download="签到_红点.png" title="点击下载"><span class="th"><img src="img/sucai/签到_红点.png" alt="签到_红点"></span>红点<small>42×42</small></a></div>
+<div class="note">自己做图时：七个格子、每天的奖励数字直接画在面板图上，省掉很多控件；「已签」盖片和「今天」高亮框要和格子一样大，盖上去正好对齐；签到按钮要准备两张，一张彩色的能点，一张灰色的表示今天签过了。</div>
+<p class="desc-p">在工具栏点 <span class="btn">素材</span>，打开「素材管理」。</p>
+<figure class="shot"><div class="frame"><img src="img/a_mat.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="136,112,44,28"><b>1</b></div><div class="mk" data-b="311,208,125,200"><b>2</b></div><div class="mk" data-b="444,208,940,390"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在「个人素材」里点「物品」分类。</span></li><li><i>2</i><span>点 <span class="btn">上传图片</span> 这一格，弹出下一张图的窗口。</span></li><li><i>3</i><span>传完以后，图都排在这个列表里，名字以「签到_」开头的就是。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_upload.png" alt="" loading="lazy" width="1084" height="708"><div class="mk" data-b="91,72,120,36"><b>1</b></div><div class="mk" data-b="40,137,114,205"><b>2</b></div><div class="mk" data-b="164,137,610,410"><b>3</b></div><div class="mk at-tr" data-b="941,644,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>「上传到」保持「物品」。</span></li><li><i>2</i><span>点这里选图，可以一次选多张。</span></li><li><i>3</i><span>选好的图依次排在后面，名字就是文件名，后面在面板里按名字找。</span></li><li><i>4</i><span>点 <span class="btn">确认</span> 上传。</span></li></ol></figure>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>搭签到面板：遮罩、面板、打勾和高亮</h2><p class="goal"><span>做完这步</span>「签到面板」上签过的格子会打勾，今天该签的那一格有高亮框，下面显示金币数。</p>
+<div class="warnbox">自定义 UI 是跟着章节走的：在哪一章打开「自定义UI」，建出来的页面就只属于那一章。先进入要做签到的章节，再往下做。</div>
+<p class="desc-p">在工具栏点 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</p>
+<figure class="shot"><div class="frame"><img src="img/a_uinew.png" alt="" loading="lazy" width="1036" height="808"><div class="mk" data-b="16,88,136,28"><b>1</b></div><div class="mk" data-b="21,153,151,310"><b>2</b></div><div class="mk at-l" data-b="30,464,28,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一张空白卡片。</span></li><li><i>2</i><span>这就是新建的页面。</span></li><li><i>3</i><span>点卡片左下角的铅笔，进入编辑界面。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>遮罩和面板</h3>
+<figure class="shot"><div class="frame"><img src="img/a_mask.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="258,20,158,24"><b>1</b></div><div class="mk" data-b="335,95,61,28"><b>2</b></div><div class="mk" data-b="588,234,36,64"><b>3</b></div><div class="mk at-r" data-b="556,338,200,62"><b>4</b></div><div class="mk at-l" data-b="1126,36,338,744"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>点「名称」后面的铅笔，改成「签到面板」。</span></li><li><i>2</i><span>点「新建控件」里的 <span class="btn">图片</span>。</span></li><li><i>3</i><span>点「选择图片」下面的方框，在个人素材的「物品」里点「签到_遮罩」。</span></li><li><i>4</i><span>大小填 360×790，位置填 X 0、Y 0，铺满整屏。</span></li><li><i>5</i><span>右边的预览整个变暗了。面板弹出来时，后面的剧情画面被压在遮罩下面，点不到。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_panel.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="556,338,200,62"><b>1</b></div><div class="mk at-l" data-b="1144,176,302,378"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>再新建一个图片，选「签到_面板」，大小填 320×400，位置填 X 20、Y 150。</span></li><li><i>2</i><span>面板出现在屏幕中间，七个格子和奖励都在图上。</span></li></ol></figure>
+<div class="note">大小和位置的单位不是图片的像素。整个手机屏幕宽 360，按这个比例来填。</div>
+<div class="gap"></div>
+<h3>签过的格子打勾</h3>
+<figure class="shot"><div class="frame"><img src="img/a_done1.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="556,492,200,62"><b>1</b></div><div class="mk at-b" data-b="614,160,44,28"><b>2</b></div><div class="mk at-tr" data-b="498,250,580,34"><b>3</b></div><div class="mk at-b" data-b="1156,246,66,80"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>新建图片，选「签到_已签」，大小 68×84，位置填 X 32、Y 222，正好盖住第 1 天。先把大小位置填好，再开显示条件。</span></li><li><i>2</i><span>把最上面的 <span class="btn">开启显示条件</span> 开关打开，点 <span class="btn">+添加条件</span>。</span></li><li><i>3</i><span>变量选「签到天数」，比较选「≥」，值填 1。签过 1 天以后，这个勾才出现。</span></li><li><i>4</i><span>预览里第 1 天盖上了勾。</span></li></ol></figure>
+<div class="gap"></div>
+<div class="pair" style="--cols:0.5fr 2fr"><figure class="shot"><div class="frame"><img src="img/a_copy.png" alt="" loading="lazy" width="220" height="120"><div class="mk at-b" data-b="152,60,22,22"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>后面几天不用重做：鼠标移到图层上，点中间的 <span class="btn">复制图层</span>，多出一个一模一样的。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/a_done7.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="498,250,580,34"><b>1</b></div><div class="mk at-r" data-b="556,492,200,62"><b>2</b></div><div class="mk at-l" data-b="1294,334,130,78"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>每复制一个，把条件里的值改成 2、3、4、5、6。</span></li><li><i>2</i><span>位置改成对应的格子，见下面的表。第 7 天的格子更宽，图片换成「签到_已签_大」，大小 140×84，条件是签到天数 ≥ 7。</span></li><li><i>3</i><span>七个勾都放好的样子。这张图是整块面板做完以后回头截的，所以右边预览里已经有后面几步的东西。</span></li></ol></figure></div>
+<div class="gap"></div>
+<h3>今天该签哪一格：高亮框</h3>
+<figure class="shot"><div class="frame"><img src="img/a_today1.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="556,566,200,34"><b>1</b></div><div class="mk" data-b="612,200,160,32"><b>2</b></div><div class="mk at-tr" data-b="498,250,580,80"><b>3</b></div><div class="mk at-b" data-b="1156,246,66,80"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>新建图片，选「签到_今天」，大小 68×84，位置和第 1 天的勾一样。</span></li><li><i>2</i><span>打开显示条件，「满足下方条件中的」选「且(全部)」。</span></li><li><i>3</i><span>两行条件：可签到 = 1，签到天数 = 0。意思是今天还没签，并且之前一天都没签过，那今天该签的就是第 1 天。</span></li><li><i>4</i><span>第 1 天多了一圈粉色的框。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_today7.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="498,250,580,80"><b>1</b></div><div class="mk at-l" data-b="1294,334,130,78"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>另外六个照样复制：签到天数依次改成 1、2、3、4、5，对应第 2 到第 6 天；第 7 天换成「签到_今天_大」，签到天数 = 6。</span></li><li><i>2</i><span>编辑界面里所有图层都显示着，所以七个框、七个勾叠在一起。读者那边只会看到条件满足的。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>显示金币数</h3>
+<figure class="shot"><div class="frame"><img src="img/a_coin.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="249,95,76,28"><b>1</b></div><div class="mk" data-b="494,255,140,31"><b>2</b></div><div class="mk at-tr" data-b="541,199,537,46"><b>3</b></div><div class="mk at-r" data-b="556,326,200,62"><b>4</b></div><div class="mk at-r" data-b="540,446,380,98"><b>5</b></div><div class="mk at-b" data-b="1200,424,190,20"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>点「新建控件」里的 <span class="btn">文本框</span>。</span></li><li><i>2</i><span>点 <span class="btn">插入变量/条件显示内容</span>，选「插入变量」，在下拉里搜「金币」并点 <span class="btn">插入到内容</span>，再点 <span class="btn">确认</span>。</span></li><li><i>3</i><span>内容框里出现橙色的 {金币}，在它前面补上「我的金币：」。</span></li><li><i>4</i><span>大小填 200×20，位置填 X 80、Y 412。</span></li><li><i>5</i><span>对齐选居中，字号 15。</span></li><li><i>6</i><span>预览里显示「我的金币：0」。</span></li></ol></figure>
+<div class="warnbox">变量一定要用「插入变量/条件显示内容」插进去，内容框里显示成橙色才算绑定上。直接手打 {金币} 不会跟着变量变。</div>
+<div class="note good">每做完一个控件，点一下右下角的 <span class="btn">保存</span>。右下角的「确认」是保存并退出编辑界面，整块面板做完再点。</div>
+<div class="gap"></div>
+<h3>整块面板的控件一览</h3>
+<div class="tabwrap"><table class="ptab"><tr><th>控件</th><th>图片 / 内容</th><th>大小（宽×高）</th><th>位置（X，Y）</th><th>显示条件</th></tr><tr><td class="nw">图片</td><td>签到_遮罩</td><td class="nw">360×790</td><td>0，0</td><td>无。铺满整屏，把后面的剧情画面压暗</td></tr><tr><td class="nw">图片</td><td>签到_面板</td><td class="nw">320×400</td><td>20，150</td><td>无</td></tr><tr><td class="nw">图片 ×6</td><td>签到_已签（打勾的盖片）</td><td class="nw">68×84</td><td>第一排：32 / 104 / 176 / 248，222<br>第二排：32 / 104，314</td><td>签到天数 ≥ 1、≥ 2……≥ 6，一格一个</td></tr><tr><td class="nw">图片</td><td>签到_已签_大</td><td class="nw">140×84</td><td>176，314</td><td>签到天数 ≥ 7</td></tr><tr><td class="nw">图片 ×6</td><td>签到_今天（高亮框）</td><td class="nw">68×84</td><td>和六个盖片一样</td><td>且：可签到 = 1，签到天数 = 0、1……5，一格一个</td></tr><tr><td class="nw">图片</td><td>签到_今天_大</td><td class="nw">140×84</td><td>176，314</td><td>且：可签到 = 1，签到天数 = 6</td></tr><tr><td class="nw">文本框</td><td>我的金币：{金币}</td><td class="nw">200×20</td><td>80，412</td><td>无。居中，15 号字</td></tr><tr><td class="nw">图片</td><td>签到_签到按钮</td><td class="nw">200×48</td><td>80，486</td><td>可签到 = 1</td></tr><tr><td class="nw">图片</td><td>签到_已签按钮（灰色）</td><td class="nw">200×48</td><td>80，486</td><td>可签到 = 0</td></tr><tr><td class="nw">图片</td><td>签到_关闭</td><td class="nw">32×32</td><td>316，142</td><td>无</td></tr></table></div>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>做签到按钮：发奖励，签过以后变灰</h2><p class="goal"><span>做完这步</span>点「签到领奖」发当天的奖励；签过以后同一个位置换成灰色的「今日已签到」。</p>
+<h3>放按钮，事件 1：天数加 1</h3>
+<figure class="shot"><div class="frame"><img src="img/a_btn.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="335,95,61,28"><b>1</b></div><div class="mk at-r" data-b="556,338,200,62"><b>2</b></div><div class="mk at-b" data-b="1200,494,190,48"><b>3</b></div><div class="mk at-r" data-b="499,530,122,31"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点「新建控件」里的 <span class="btn">图片</span>，选「签到_签到按钮」。</span></li><li><i>2</i><span>大小 200×48，位置填 X 80、Y 486。</span></li><li><i>3</i><span>按钮出现在面板下方。</span></li><li><i>4</i><span>点「点击事件」下面的 <span class="btn">+添加事件</span>。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_ev1.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="584,403,126,31"><b>1</b></div><div class="mk" data-b="585,484,494,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>把属性区往下滚，事件1 的「事件类型」选「变量计算」。</span></li><li><i>2</i><span>点「数值操作」里的 <span class="btn">+添加</span>，算式填「签到天数 = 签到天数 + 1」：左边选签到天数，右边类型选「变量」再选签到天数，运算符选「+」，第二行填固定值 1。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>事件 2 到 8：按天数发奖励</h3>
+<figure class="shot"><div class="frame"><img src="img/a_ev2.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="499,672,122,32"><b>1</b></div><div class="mk" data-b="621,480,458,30"><b>2</b></div><div class="mk" data-b="552,566,372,34"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">+添加事件</span> 加事件2，类型也选「变量计算」。</span></li><li><i>2</i><span>算式填「金币 = 金币 + 10」。</span></li><li><i>3</i><span>点 <span class="btn">+添加执行条件</span>，填「签到天数 = 1」。事件1 刚把天数加成了 1，所以这一条发的是第 1 天的奖励。</span></li></ol></figure>
+<p class="desc-p">后面六天各加一个事件，执行条件里的天数和奖励的数不同。九个事件合起来是这样：</p>
+<div class="tabwrap"><table class="ptab"><tr><th>事件</th><th>类型</th><th>执行条件</th><th>做什么</th></tr><tr><td class="nw">1</td><td class="nw">变量计算</td><td class="nw">无</td><td>签到天数 = 签到天数 + 1（先把天数加上，后面按新的天数发奖）</td></tr><tr><td class="nw">2</td><td class="nw">变量计算</td><td class="nw">签到天数 = 1</td><td>金币 = 金币 + 10</td></tr><tr><td class="nw">3</td><td class="nw">变量计算</td><td class="nw">签到天数 = 2</td><td>金币 = 金币 + 10</td></tr><tr><td class="nw">4</td><td class="nw">变量计算</td><td class="nw">签到天数 = 3</td><td>金币 = 金币 + 20</td></tr><tr><td class="nw">5</td><td class="nw">变量计算</td><td class="nw">签到天数 = 4</td><td>金币 = 金币 + 20</td></tr><tr><td class="nw">6</td><td class="nw">变量计算</td><td class="nw">签到天数 = 5</td><td>金币 = 金币 + 30</td></tr><tr><td class="nw">7</td><td class="nw">变量计算</td><td class="nw">签到天数 = 6</td><td>金币 = 金币 + 30</td></tr><tr><td class="nw">8</td><td class="nw">变量计算</td><td class="nw">签到天数 = 7</td><td>金币 = 金币 + 100</td></tr><tr><td class="nw">9</td><td class="nw">变量计算</td><td class="nw">无</td><td>上次签到日 = 今天<br>可签到 = 0（记下今天签过了）</td></tr></table></div>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_evlast.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="552,234,372,34"><b>1</b></div><div class="mk" data-b="621,454,458,60"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>上面是事件8 的执行条件。</span></li><li><i>2</i><span>事件9 不加执行条件，放两条算式：上次签到日 = 今天，可签到 = 0。右边类型选「变量」就能把一个变量的值赋给另一个。</span></li></ol></figure>
+<div class="note">事件是从上到下一个个执行的。事件1 一定要放在最前面，事件9 一定要放在最后面。面板里没有「如果……否则……」，要做「第几天发多少」，就给每一天各写一个带执行条件的事件。</div>
+<div class="gap"></div>
+<h3>显示条件：能签的时候才出现</h3>
+<figure class="shot"><div class="frame"><img src="img/a_btncond.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="614,160,44,28"><b>1</b></div><div class="mk at-tr" data-b="498,250,580,34"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>滚回属性区最上面，打开 <span class="btn">开启显示条件</span>。</span></li><li><i>2</i><span>条件：可签到 = 1。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>签过以后：按钮变灰，留在原位</h3>
+<p class="desc-p">签完以后如果按钮直接消失，读者会愣一下：按钮呢？是不是坏了？更好的做法是在同一个位置换上一张灰色的「今日已签到」，点它还会告诉读者原因。</p>
+<figure class="shot"><div class="frame"><img src="img/a_grey.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="556,492,200,62"><b>1</b></div><div class="mk at-tr" data-b="498,250,580,34"><b>2</b></div><div class="mk at-b" data-b="1200,494,190,48"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>新建图片，选「签到_已签按钮」，大小和位置跟签到按钮完全一样：200×48，X 80、Y 486。</span></li><li><i>2</i><span>显示条件正好相反：可签到 = 0。两个按钮叠在同一个地方，任何时候只会显示其中一个。</span></li><li><i>3</i><span>预览里是灰色的「今日已签到」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_grey_ev.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="584,520,126,31"><b>1</b></div><div class="mk" data-b="620,570,458,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>给灰色按钮也加一个事件，类型选「文字提示」。</span></li><li><i>2</i><span>文案填「今天已经签过了，明天再来」。</span></li></ol></figure>
+<div class="note good">按钮暂时不能用时怎么处理，可以这样判断：过一会儿又能用的（今天签过了、钱不够、次数用完），置灰留在原位，并告诉读者原因；整个阶段都用不上了的（比如从「排行程」切到了「看结果」），再让它消失。</div>
+<div class="gap"></div>
+<h3>关闭按钮</h3>
+<figure class="shot"><div class="frame"><img src="img/a_close.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="556,231,200,62"><b>1</b></div><div class="mk at-l" data-b="1420,166,38,38"><b>2</b></div><div class="mk" data-b="584,520,126,31"><b>3</b></div><div class="mk" data-b="795,520,200,31"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>新建图片，选「签到_关闭」，大小 32×32，位置填 X 316、Y 142。</span></li><li><i>2</i><span>它在面板的右上角。</span></li><li><i>3</i><span>加一个事件，事件类型的下拉往下滚，选「关闭UI」。</span></li><li><i>4</i><span>「关闭」后面选「签到面板」。</span></li></ol></figure>
+<p class="desc-p">面板到这里做完了，点右下角的 <span class="btn">确认</span> 保存并退出编辑界面。</p>
+</div></div></section>
+<section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>做常驻的签到入口，调好层级</h2><p class="goal"><span>做完这步</span>「签到入口」页面上有一个入口按钮和一个红点；入口盖在对话框上面，面板盖在入口上面。</p>
+<p class="desc-p">面板关掉以后，读者想再看签到表，需要一个一直挂在屏幕上的入口。它是另一个自定义页面，只放一个小按钮。</p>
+<p class="desc-p">在「自定义页面管理」里再点一次 <span class="btn">新增自定义页面</span>，点新卡片的铅笔进入编辑界面。</p>
+<figure class="shot"><div class="frame"><img src="img/a_entry.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="258,20,158,24"><b>1</b></div><div class="mk at-r" data-b="556,338,200,62"><b>2</b></div><div class="mk at-l" data-b="1406,222,54,54"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>名称改成「签到入口」。</span></li><li><i>2</i><span>新建图片，选「签到_入口」，大小 52×52，位置填 X 300、Y 200。再新建一个图片选「签到_红点」，大小 14×14，位置填 X 338、Y 198。</span></li><li><i>3</i><span>入口在屏幕右侧，红点压在它的右上角。</span></li></ol></figure>
+<div class="warnbox">入口要放在不会被别的常驻界面挡住的地方。示例这本书顶上有一块自带的属性栏，入口放得太靠上会被它盖住，所以往下放到了 Y 200。</div>
+<div class="gap"></div>
+<h3>红点：今天还没签才亮</h3>
+<figure class="shot"><div class="frame"><img src="img/a_dot.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="498,250,580,34"><b>1</b></div><div class="mk at-r" data-b="556,524,200,30"><b>2</b></div><div class="mk at-b" data-b="1438,216,26,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在图层列表里点中红点，打开显示条件：可签到 = 1。</span></li><li><i>2</i><span>开了显示条件以后，位置这一行会往下移。</span></li><li><i>3</i><span>预览里红点压在入口的右上角。</span></li></ol></figure>
+<div class="gap"></div>
+<h3>入口的点击事件：先算今天，再打开面板</h3>
+<p class="desc-p">在图层列表里点中入口，加两个事件。</p>
+<figure class="shot"><div class="frame"><img src="img/a_entry_ev.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="621,268,458,62"><b>1</b></div><div class="mk" data-b="552,518,480,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>事件1 选「变量计算」，重新算一遍「今天」，算式见下一张图。</span></li><li><i>2</i><span>事件2 的事件类型往下滚，选「打开UI」，后面选「签到面板」。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot" style="--w:736px"><div class="frame"><img src="img/a_today_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk" data-b="24,84,167,32"><b>1</b></div><div class="mk" data-b="226,84,440,32"><b>2</b></div><div class="mk" data-b="226,130,440,32"><b>3</b></div><div class="mk" data-b="226,176,440,32"><b>4</b></div><div class="mk at-tr" data-b="592,388,121,40"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>左边选「今天」。</span></li><li><i>2</i><span>第一行：类型选「服务器时间」，后面选「当前月」，运算符选「×」。</span></li><li><i>3</i><span>第二行：固定值 100，运算符选「+」。</span></li><li><i>4</i><span>第三行：类型选「服务器时间」，后面选「当前日」。12 月 17 日算出来是 12 × 100 + 17 = 1217。</span></li><li><i>5</i><span>点 <span class="btn">确认</span>，算式加到事件1 里。</span></li></ol></figure>
+<div class="note">为什么点入口时还要再算一遍：读者可能半夜挂着这一章，过了零点才点入口。这时重新算出来的「今天」变了，监听马上把「可签到」设成 1，打开的面板就是新一天的样子。</div>
+<p class="desc-p">做完点右下角的 <span class="btn">确认</span>，回到「自定义页面管理」。</p>
+<div class="gap"></div>
+<h3>层级：谁盖在谁上面</h3>
+<figure class="shot"><div class="frame"><img src="img/a_level.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="767,94,121,28"><b>1</b></div><div class="mk at-l" data-b="1122,130,292,34"><b>2</b></div><div class="mk at-l" data-b="1122,166,292,82"><b>3</b></div><div class="mk at-l" data-b="1122,250,292,36"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">打开层级管理</span>（点开以后按钮变成「关闭层级管理」），右边列出每一层的层级。</span></li><li><i>2</i><span>「设置&衣橱&商店」固定是 200，在最上面。</span></li><li><i>3</i><span>签到面板填 150，签到入口填 110。数字大的盖在上面，所以面板会盖住入口。</span></li><li><i>4</i><span>「对话框&选项框&输入框」固定是 100。入口填的 110 比它大，才不会被对话框挡住。</span></li></ol></figure>
+<p class="desc-p">填完点「自定义页面管理」右下角的 <span class="btn">确认</span> 关掉窗口。</p>
+</div></div></section>
+<section id="s7"><div class="wrap"><div class="panel"><h2><em>7</em>写剧情：算日期、挂入口、自动弹出</h2><p class="goal"><span>做完这步</span>自由文本区里有 3 个段落，格式转换成功。</p>
+<p class="desc-p">把下面这段文字整段复制到自由文本区，接在首个段落那一行的后面：</p>
+<div class="copybox">你推开公司的门，前台的打卡机亮着。
+【计算】{今天}=FUNC:服务器时间(当前月)*100+FUNC:服务器时间(当前日)
+【打开UI】签到入口
+【条件跳转】弹出签到，{可签到}=1
+【跳转】开始上班
+【段落】弹出签到
+打卡机滴了一声，屏幕上跳出签到表。
+【打开UI】签到面板
+【跳转】开始上班
+【段落】开始上班
+项北：来了？签完到就干活。
+项北：右上角那个按钮，想看签到表随时点。
+【章节末尾】</div>
+<div class="tabwrap"><table class="ptab"><tr><th>这一行</th><th>做什么</th></tr><tr><td>【计算】{今天}=FUNC:服务器时间(当前月)*100+FUNC:服务器时间(当前日)</td><td>挂在第一句旁白下面，一进章节就算出今天的日期。「今天」的值一变，第 2 步的两条监听就会自动检查。</td></tr><tr><td>【打开UI】签到入口</td><td>把入口按钮挂到屏幕上。它叠在对话界面上面，剧情照常往下走。</td></tr><tr><td>【条件跳转】弹出签到，{可签到}=1</td><td>今天还能签，就跳到「弹出签到」这一段。</td></tr><tr><td>【跳转】开始上班</td><td>今天已经签过了，直接往下走，不弹面板。</td></tr><tr><td>【打开UI】签到面板</td><td>「弹出签到」段里把面板打开。读者签完点关闭，剧情继续。</td></tr></table></div>
+<div class="note">2.0 的自由文本区里，变量一律写成 {变量名}。服务器时间写成「FUNC:服务器时间(当前月)」这种格式，括号里可以换成当前年、当前日、当前星期几、当前时、当前分、当前秒、当前时间戳。</div>
+<div class="warnbox">【打开UI】后面的名字要和页面的名称一模一样。页面打开的状态只在这一章里有效：以后每一章想挂签到入口，开头都要写上「算今天」和「打开签到入口」这两行，那一章里也要有这两个自定义页面。</div>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_story.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="290,185,420,490"><b>1</b></div><div class="mk at-l" data-b="659,725,45,45"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>写完的样子：段落名是蓝色，【打开UI】【跳转】【条件跳转】是紫色，【计算】是红色。</span></li><li><i>2</i><span>点自由文本区右下角的橙色箭头，做格式转换。</span></li></ol></figure>
+<div class="gap"></div>
+<figure class="shot"><div class="frame"><img src="img/a_convert.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="390,395,700,54"><b>1</b></div><div class="mk at-b" data-b="1040,460,54,24"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>提示「成功转换 3 段 14 行」。有警告的话，按提示改完再转一次。</span></li><li><i>2</i><span>点 <span class="btn">知道了</span>，关掉这个提示。</span></li></ol></figure>
+</div></div></section>
+<section id="s8"><div class="wrap"><div class="panel"><h2><em>8</em>保存，预览，把几种日子都试一遍</h2><p class="goal"><span>做完这步</span>第一天、第二天、第七天、签满以后的下一天、当天已经签过，五种情况都符合预期。</p>
+<p class="desc-p">点右上角的 <span class="btn">保存</span>，再点 <span class="btn">预览</span>，选「预览本章」。弹出「所需变量数值填写」时先直接点确认。</p>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_entry.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-l" data-b="308,206,58,56"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>一进章节，入口按钮就挂在右边，带着红点，说明监听已经把「可签到」设成 1 了。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_auto.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="44,232,68,86"><b>1</b></div><div class="mk" data-b="88,494,206,52"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>往下点一句，签到面板自动弹出来，第 1 天有高亮框。</span></li><li><i>2</i><span>下面是彩色的「签到领奖」。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_signed.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="44,232,68,86"><b>1</b></div><div class="mk" data-b="136,384,110,58"><b>2</b></div><div class="mk" data-b="88,494,206,52"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点签到，第 1 天打上了勾。</span></li><li><i>2</i><span>提示「金币+10」，我的金币变成 10。</span></li><li><i>3</i><span>按钮换成了灰色的「今日已签到」，还在原来的位置。</span></li></ol></figure></div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_greytip.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="76,384,228,40"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再点灰色按钮，提示「今天已经签过了，明天再来」。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_closed.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-l" data-b="308,206,58,56"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点右上角的关闭，面板收起，入口上的红点也没了。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_reopen.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="32,160,322,398"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再点入口，面板重新打开，签到的状态都还在。</span></li></ol></figure></div>
+<div class="gap"></div>
+<h3>不用等到明天：用变量预设模拟</h3>
+<p class="desc-p">重新点预览。「所需变量数值填写」这一页可以直接改变量的值：在上面的搜索框里搜变量名，把「上次签到日」改成昨天的日期（今天是 12 月 17 日，就填 1216），「签到天数」填 1，再点确认。</p>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_preset.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="18,104,344,56"><b>1</b></div><div class="mk" data-b="40,232,314,34"><b>2</b></div><div class="mk" data-b="200,733,158,42"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>橙色的字提示：这里会带出上次填的值，点「恢复初始值」可以全部还原。</span></li><li><i>2</i><span>搜「上次签到日」，填 1216。</span></li><li><i>3</i><span>填完点 <span class="btn">确认</span> 进入预览。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_day2.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="44,232,140,86"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这就是「第二天」：面板又自动弹出来了，第 1 天是勾，第 2 天有高亮框。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_day2_signed.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="44,232,140,86"><b>1</b></div><div class="mk" data-b="136,384,110,58"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点签到，第 2 天也打上了勾。</span></li><li><i>2</i><span>领到第 2 天的 10 个金币。</span></li></ol></figure></div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_day7.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="188,324,142,86"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>签到天数填 6 再进来：前六天都是勾，第 7 天有高亮框。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_day7_signed.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="44,232,288,178"><b>1</b></div><div class="mk" data-b="134,384,112,58"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点签到，七格全满。</span></li><li><i>2</i><span>第 7 天的奖励是 100 金币。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_day8.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="44,232,68,86"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>签到天数填 7 再进来：监听 1 把天数清零了，七格全部清空，第 1 天重新亮起，新的一轮开始。</span></li></ol></figure></div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_sameday.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-l" data-b="308,206,58,56"><b>1</b></div><div class="mk" data-b="14,494,352,146"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>把「上次签到日」填成今天的日期（1217）再进来：入口上没有红点。</span></li><li><i>2</i><span>面板没有弹出来，剧情直接走到了「开始上班」。当天签过以后，再进多少次都不会重复弹。</span></li></ol></figure></div>
+<div class="note">预览每次都是从「所需变量数值填写」里的值开始的，不会记住上一次预览签到的结果。读者在 APP 里读的时候，永久变量会一直保留。</div>
+</div></div></section>
+
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>进了章节，签到面板不弹？</summary><div class="ans">按顺序查三处：第一句旁白下面有没有挂算「今天」的【计算】；「今天」上的监听 2 条件是不是「今天 ≠ 上次签到日」、事件是不是「可签到 = 1」；剧情里有没有【条件跳转】到打开面板的那一段。</div></details><details><summary>同一天里每次进来都弹？</summary><div class="ans">签到按钮的最后一个事件没写全。「上次签到日 = 今天」和「可签到 = 0」两条都要有。只是没签就关掉面板的话，当天再进来还会弹，这是正常的。</div></details><details><summary>点了签到，没发奖励？</summary><div class="ans">事件1「签到天数 + 1」要排在最前面；后面每个发奖励的事件，执行条件里的天数是加完以后的数，第 1 天是「签到天数 = 1」，不是 0。</div></details><details><summary>第 7 天签完，第二天没有从头开始？</summary><div class="ans">看监听 1：条件是「今天 ≠ 上次签到日」且「签到天数 = 7」，事件是「签到天数 = 0」，「一次性」没有勾，并且它排在监听 2 的上面。</div></details><details><summary>入口按钮看不见，或者点不到？</summary><div class="ans">层级要比对话框的 100 大；再看它是不是被作品自带的属性栏、别的常驻界面盖住了，换个位置。</div></details><details><summary>换了一章，入口不见了？</summary><div class="ans">页面打开的状态只在当前这一章有效。每一章开头都要再写一次算「今天」的【计算】和「【打开UI】签到入口」，那一章里也要有这两个自定义页面。</div></details><details><summary>读者重新开始、读档以后，签到记录还在吗？</summary><div class="ans">在。今天、上次签到日、签到天数、可签到都是永久变量，重新开始和读档时会保留。金币如果是普通变量，会跟着存档走；想让它也不受读档影响，就把它也建成永久变量。</div></details><details><summary>隔了几天没来，天数会清零吗？</summary><div class="ans">不会。这个做法是累计签到，回来接着签下一格。</div></details><details><summary>服务器时间取不到会怎样？</summary><div class="ans">取不到时它返回 -1，算出来的「今天」会是一个负数。可以在【条件跳转】里多加一个条件，比如「{今天}>0」，取不到时就不弹面板。</div></details><details><summary>为什么用「月 × 100 + 日」？</summary><div class="ans">只是为了给每一天算出一个不一样的数，1 月 1 日是 101，12 月 31 日是 1231。同一个日期到了第二年会算成同一个数，读者要正好隔一整年才回来签，才会碰上，一般不用管。</div></details><details><summary>想改奖励？</summary><div class="ans">改签到按钮事件 2 到 8 里的算式：把金币换成别的变量，或者改加的数。面板图上的奖励文字是画在图里的，要一起换图。</div></details><details><summary>1.0 的作品怎么做？</summary><div class="ans">这一篇只在 2.0 里做过一遍。变量管理、变量监听和自定义页面的编辑界面两个版本一样，第 1 到 6 步可以照着做；剧情那部分要换成 1.0 的做法：算「今天」用句子上的 fx 挂变量计算，条件跳转在段落下面的「跳转」里配。</div></details></div></div></div></section>
+</main>
+<footer>看完了？把金币换成你书里的道具、体力、好感度，做一份自己的签到表试试。</footer>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
