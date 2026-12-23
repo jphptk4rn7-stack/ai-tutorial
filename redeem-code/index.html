@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>做一个兑换码功能 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 兑换码</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>建变量</a><a href="#s2"><span>2</span>建子剧情</a><a href="#s3"><span>3</span>做礼包卡片</a><a href="#s4"><span>4</span>写兑换剧情</a><a href="#s5"><span>5</span>做入口按钮</a><a href="#s6"><span>6</span>预览</a><a href="#video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>做一个兑换码功能：<em>输入你发的码，领一份奖励</em></h1>
+<p class="sub">你在粉丝群、评论区发一个兑换码，读者进到作品里，点屏幕上的兑换码按钮，输入这个码，就能领到金币或者别的奖励；每个码只能领一次，输错了有提示。做法是四样东西配合：输入框让读者填码，条件跳转判断码对不对、领没领过，变量记下已经领过，自定义页面做入口按钮和礼包卡片。照着做一遍大约二十分钟。图文看完，下面还有一段完整操作的视频。</p><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<ol class="route" style="--n:6"><li><a href="#s1"><em>1</em><b>建变量</b><small>一个分类，五个变量</small></a></li><li><a href="#s2"><em>2</em><b>建子剧情</b><small>兑换的过程单独放</small></a></li><li><a href="#s3"><em>3</em><b>做礼包卡片</b><small>遮罩、面板、收下按钮</small></a></li><li><a href="#s4"><em>4</em><b>写兑换剧情</b><small>判断码，发奖励</small></a></li><li><a href="#s5"><em>5</em><b>做入口按钮</b><small>常驻在屏幕右边</small></a></li><li><a href="#s6"><em>6</em><b>预览</b><small>四种情况都试一遍</small></a></li></ol>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>先建五个变量</h2><p class="goal"><span>做完这步</span>变量管理的「兑换码」分类里有五个变量。</p>
+<p class="desc-p">兑换码要记住三件事：读者输入了什么、每个码领没领过、弹出的卡片上写什么。这些都存在变量里。发出去的奖励用书里已有的「金币」变量，没有的话也照下面的办法建一个数值变量。</p>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/v01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="196,73,78,32"><b>1</b></div><div class="mk at-r" data-b="200,112,80,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在章节编辑页顶部点 <span class="btn">数值</span>。</span></li><li><i>2</i><span>在弹出的菜单里点 <span class="btn">变量</span>，打开变量管理。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/v02.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="168,734,117,27"><b>1</b></div><div class="mk at-tr" data-b="610,382,250,30"><b>2</b></div><div class="mk at-r" data-b="772,463,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点左下角的 <span class="btn">新建一级变量种类</span>。</span></li><li><i>2</i><span>名称填「兑换码」。这几个变量单独放一个分类，以后好找。</span></li><li><i>3</i><span>填好以后点 <span class="btn">确认</span>，左边的分类列表里就多了「兑换码」。</span></li></ol></figure>
+<p class="desc-p">在左边选中刚建的「兑换码」分类，点右上角的 <span class="btn">批量创建变量</span>。先选分类，这个按钮才能点。</p>
+<figure class="shot"><div class="frame"><img src="img/v03.png" alt="" loading="lazy" width="962" height="726"><div class="mk at-r" data-b="37,147,150,90"><b>1</b></div><div class="mk at-l" data-b="819,662,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一行写一个变量，依次是变量名、类型、初始值，中间用空格隔开。照下面这四行写。</span></li><li><i>2</i><span>写好以后点 <span class="btn">确认</span>。</span></li></ol></figure>
+<div class="cmdbox"><div class="cmd">礼包名 文字 礼包
+礼包内容 文字 奖励
+已领新人礼包 数值 0
+已领粉丝礼包 数值 0</div></div>
+<div class="warnbox">批量创建里，文字变量一定要写初始值。没写初始值的那一行会变成黄色，点确认也建不出来。第五个变量「输入的兑换码」初始值要留空，所以单独建。</div>
+<p class="desc-p">回到变量列表，点右上角的 <span class="btn">新建变量</span>。</p>
+<figure class="shot" style="--w:720px"><div class="frame"><img src="img/v04.png" alt="" loading="lazy" width="720" height="748"><div class="mk at-tr" data-b="158,72,542,53"><b>1</b></div><div class="mk at-r" data-b="275,148,70,28"><b>2</b></div><div class="mk at-tr" data-b="158,449,542,53"><b>3</b></div><div class="mk at-l" data-b="577,684,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量名填「输入的兑换码」。</span></li><li><i>2</i><span>变量类型选 <span class="btn">文字</span>。默认是「数值」，数值变量存不了字母，这一步不能漏。初始值留空。</span></li><li><i>3</i><span>变量显示名是必填的，填「兑换码」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>。接着会弹出「是否确认创建」，再点一次确认。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/v05.png" alt="" loading="lazy" width="1184" height="733"><div class="mk at-tr" data-b="12,617,212,36"><b>1</b></div><div class="mk" data-b="228,227,944,260"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>左边选中的是「兑换码」分类。</span></li><li><i>2</i><span>五个变量都在列表里：两个「已领」是数值，其余三个是文字。核对完关掉变量管理。</span></li></ol></figure>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>新建一个子剧情，专门放兑换的过程</h2><p class="goal"><span>做完这步</span>目录的「子剧情」页签下多了一个「兑换码」。</p>
+<p class="desc-p">兑换的过程写在子剧情里。读者在正文的哪一句点了兑换码按钮，兑完以后都会回到那一句接着看，正文不用为它改动。</p>
+<figure class="shot"><div class="frame"><img src="img/b01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="190,148,80,28"><b>1</b></div><div class="mk at-tr" data-b="88,788,90,24"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在左边的目录里，点 <span class="btn">子剧情</span> 页签。书里已经有别的子剧情的话，编辑器会先打开其中一个，不用管它。</span></li><li><i>2</i><span>点目录底部的 <span class="btn">新建子剧情</span>。在「普通章节」页签下新建，是建不出子剧情的。</span></li></ol></figure>
+<figure class="shot" style="--w:500px"><div class="frame"><img src="img/b02.png" alt="" loading="lazy" width="500" height="292"><div class="mk at-r" data-b="218,92,58,29"><b>1</b></div><div class="mk at-tr" data-b="150,143,330,35"><b>2</b></div><div class="mk at-l" data-b="357,237,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>类型这里已经是「子剧情」。</span></li><li><i>2</i><span>名称填「兑换码」。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，编辑器会直接打开这个新的子剧情。</span></li></ol></figure>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>在子剧情里做一张「礼包到账」卡片</h2><p class="goal"><span>做完这步</span>自定义页面「礼包到账」做好，层级是 150。</p>
+<p class="desc-p">兑换成功的时候，屏幕上弹出一张卡片，写着领到了什么，读者点「收下」关掉。它是一个自定义页面，由四样东西叠起来：一张半透明的遮罩、一张礼包面板、一个收下按钮、两行会变的文字。</p>
+<div class="note">先准备四张图，传到素材库：遮罩 1080 × 2370，礼包面板 900 × 1050，收下按钮 540 × 138，入口图标 162 × 162（最后一张第 5 步用）。面板上要留出两行空白，用来放文字。</div>
+<p class="desc-p">确认现在打开的是「兑换码」子剧情，点顶部的 <span class="btn">自定义UI</span>，打开自定义页面管理。</p>
+<figure class="shot"><div class="frame"><img src="img/u01.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="16,88,136,28"><b>1</b></div><div class="mk at-l" data-b="31,463,26,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一个空白页面。</span></li><li><i>2</i><span>点这个页面下面的铅笔，进去编辑。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u02.png" alt="" loading="lazy" width="1100" height="130"><div class="mk at-b" data-b="258,18,155,28"><b>1</b></div><div class="mk at-b" data-b="334,95,62,28"><b>2</b></div><div class="mk at-bl" data-b="248,95,77,28"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点名称旁边的铅笔，把页面名改成「礼包到账」。后面正文里要用这个名字打开它。</span></li><li><i>2</i><span>加图片点 <span class="btn">图片</span>。</span></li><li><i>3</i><span>加文字点 <span class="btn">文本框</span>。</span></li></ol></figure>
+<h3>先放三张图</h3>
+<figure class="shot"><div class="frame"><img src="img/u03.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="575,228,62,72"><b>1</b></div><div class="mk at-r" data-b="556,370,202,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">图片</span> 以后，在这里点「添加素材」，从素材库选遮罩图。选好以后大小会自动按三分之一填好，不用改。</span></li><li><i>2</i><span>位置 X、Y 都填 0，遮罩铺满整个屏幕。有了它，卡片后面的东西都点不到，读者只能先点「收下」。</span></li></ol></figure>
+<p class="desc-p">再点两次「图片」，用同样的办法放另外两张：礼包面板的位置填 X 30、Y 200；收下按钮的位置填 X 90、Y 490。</p>
+<h3>给收下按钮加上「关闭」</h3>
+<figure class="shot"><div class="frame"><img src="img/u04.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="266,182,194,58"><b>1</b></div><div class="mk at-tr" data-b="584,520,126,30"><b>2</b></div><div class="mk at-r" data-b="586,622,122,30"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在中间的列表里选中收下按钮这一层。</span></li><li><i>2</i><span>往下找到「点击事件」，点 <span class="btn">添加事件</span>，再点开「事件类型」的下拉框。</span></li><li><i>3</i><span>下拉框里一开始只看到跳转类的选项，把鼠标放在列表上往下滚，选 <span class="btn">关闭UI</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:603px"><div class="frame"><img src="img/u05.png" alt="" loading="lazy" width="603" height="573"><div class="mk" data-b="107,375,126,30"><b>1</b></div><div class="mk at-tr" data-b="318,375,200,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>事件类型是「关闭UI」。</span></li><li><i>2</i><span>右边选要关闭的页面：「礼包到账」，也就是它自己。</span></li></ol></figure>
+<h3>加两行会变的文字</h3>
+<p class="desc-p">点顶部的 <span class="btn">文本框</span>，新加一个文本框，再点它下面的「插入变量/条件显示内容」。</p>
+<figure class="shot" style="--w:790px"><div class="frame"><img src="img/u06.png" alt="" loading="lazy" width="790" height="552"><div class="mk at-r" data-b="48,235,220,32"><b>1</b></div><div class="mk at-r" data-b="48,283,92,32"><b>2</b></div><div class="mk at-br" data-b="71,84,673,48"><b>3</b></div><div class="mk at-l" data-b="647,488,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>在「变量」下拉框里搜「礼包名」，选中它。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>。</span></li><li><i>3</i><span>内容里出现了带花括号的 {礼包名}。读者看到的是这个变量当时的值。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到页面编辑器。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u07.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="494,255,140,30"><b>1</b></div><div class="mk at-r" data-b="556,324,202,64"><b>2</b></div><div class="mk at-r" data-b="550,446,360,98"><b>3</b></div><div class="mk at-l" data-b="1176,432,238,32"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>内容里已经是 {礼包名}。以后想换成别的变量，还是点这个按钮。</span></li><li><i>2</i><span>大小填宽 252、高 28，位置填 X 54、Y 424，正好落在面板的第一行空白上。</span></li><li><i>3</i><span>对齐选居中，字号 18，加粗；点颜色块，颜色值填 0xff4a2fb8（深紫色）。</span></li><li><i>4</i><span>右边的预览里能看到这行字的位置。现在显示的是变量的初始值「礼包」。</span></li></ol></figure>
+<p class="desc-p">再加一个文本框放礼包内容：变量选「礼包内容」，大小 252 × 24，位置 X 54、Y 454，居中，字号 14，颜色值 0xffc2571a（橙色）。</p>
+<figure class="shot"><div class="frame"><img src="img/u08.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-bl" data-b="244,182,216,290"><b>1</b></div><div class="mk at-l" data-b="1154,224,284,332"><b>2</b></div><div class="mk" data-b="815,739,121,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>五层都在：两行文字、收下按钮、礼包面板、遮罩。排在上面的盖住排在下面的。</span></li><li><i>2</i><span>预览里卡片已经成型。</span></li><li><i>3</i><span>点 <span class="btn">确认</span> 保存这个页面，回到自定义页面管理。</span></li></ol></figure>
+<h3>把层级调到 150</h3>
+<figure class="shot"><div class="frame"><img src="img/l01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-bl" data-b="767,94,121,28"><b>1</b></div><div class="mk at-l" data-b="1122,168,292,38"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在自定义页面管理里点 <span class="btn">打开层级管理</span>，右边出现层级列表，这个按钮同时变成了「关闭层级管理」。</span></li><li><i>2</i><span>新建的页面层级是 1，把「礼包到账」改成 150。改完点右下角的确认，关掉自定义页面管理。</span></li></ol></figure>
+<div class="warnbox">层级这一步不能省。对话框的层级是 100，层级 1 的卡片会被对话框压在下面，读者点「收下」的时候点到的是对话，剧情直接往下走了，卡片却还留在屏幕上。调到 150，卡片就盖在对话框上面。</div>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>写子剧情正文：判断兑换码，发奖励</h2><p class="goal"><span>做完这步</span>子剧情转换出 6 个段落，没有警告，已经保存。</p>
+<p class="desc-p">先点自由文本区第一行的段落名，把首个段落改名为「输入兑换码」。然后在它下面写这些内容。两个码 DDX666、VIP888 换成你自己要发的。</p>
+<div class="cmdbox"><div class="cmd">请输入你拿到的兑换码。
+【输入框】兑换码
+【输入栏】兑换码，{输入的兑换码}，最大字符=10
+【条件跳转】已经领过，{输入的兑换码}="DDX666"&{已领新人礼包}=1
+【条件跳转】新人礼包，{输入的兑换码}="DDX666"
+【条件跳转】已经领过，{输入的兑换码}="VIP888"&{已领粉丝礼包}=1
+【条件跳转】粉丝礼包，{输入的兑换码}="VIP888"
+【跳转】兑换码无效
+
+【段落】新人礼包
+兑换成功，新人礼包已发放。
+【计算】{金币}={金币}+500
+【计算】{已领新人礼包}=1
+【计算】{礼包名}="新人礼包"
+【计算】{礼包内容}="金币 ×500"
+【打开UI】礼包到账
+【子剧情结束】
+
+【段落】粉丝礼包
+兑换成功，粉丝礼包已发放。
+【计算】{金币}={金币}+1000
+【计算】{已领粉丝礼包}=1
+【计算】{礼包名}="粉丝礼包"
+【计算】{礼包内容}="金币 ×1000"
+【打开UI】礼包到账
+【子剧情结束】
+
+【段落】已经领过
+这个兑换码你已经用过了，每个兑换码只能用一次。
+【子剧情结束】
+
+【段落】兑换码无效
+没有这个兑换码，请检查大小写后再试一次。
+【选项】重新输入
+    【跳转】输入兑换码
+【选项】先不兑换了
+    【跳转】结束兑换
+
+【段落】结束兑换
+你把兑换码收了起来。
+【子剧情结束】</div></div>
+<div class="note">这段内容分三块看。<br>开头：弹出输入框，读者填的码存进 {输入的兑换码}。四条「【条件跳转】」从上往下判断，先满足哪一条就走哪一条，所以「码对了并且已经领过」要写在「码对了」的上面；四条都不满足，就走最后的「【跳转】兑换码无效」。<br>礼包段落：给金币，把「已领」记成 1，把卡片上要显示的两行字写进变量，再打开「礼包到账」。<br>兑换码无效：给两个选项，重新输入或者先不兑换。「【选项】」下一行的「【跳转】」前面空四格。</div>
+<p class="desc-p">写好以后，点自由文本区右下角的橙色箭头做格式转换。</p>
+<figure class="shot"><div class="frame"><img src="img/c01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="660,725,44,44"><b>1</b></div><div class="mk at-tr" data-b="390,363,700,55"><b>2</b></div><div class="mk at-br" data-b="390,430,700,51"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点这个橙色箭头。</span></li><li><i>2</i><span>转换完成，6 个段落、37 行都转过去了。</span></li><li><i>3</i><span>有一条校验警告，说的是输入框还没有确认过设置。先点 <span class="btn">知道了</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c02.png" alt="" loading="lazy" width="600" height="200"><div class="mk at-l" data-b="380,117,22,22"><b>1</b></div><div class="mk at-br" data-b="396,134,190,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在格式化区域找到「输入框」这一行，点右边的三个点。</span></li><li><i>2</i><span>在弹出的菜单里点 <span class="btn">编辑</span>，打开「输入框设置」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c03.png" alt="" loading="lazy" width="944" height="400"><div class="mk" data-b="94,230,774,34"><b>1</b></div><div class="mk at-tr" data-b="875,364,61,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>输入栏的名称、变量、最大字符都已经按自由文本里写的带出来了。兑换码不需要随机，词库不用选。</span></li><li><i>2</i><span>直接点 <span class="btn">确定</span>，警告就消失了。</span></li></ol></figure>
+<p class="desc-p">最后点页面右上角的 <span class="btn">保存</span>。</p>
+<div class="warnbox">保存的旁边就是「提审」。子剧情写到一半不要点错。</div>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>回到正文章节，放一个常驻的兑换码按钮</h2><p class="goal"><span>做完这步</span>章节正文第一句下面有一行「【打开UI】兑换入口」，已经保存。</p>
+<p class="desc-p">在目录里切回「普通章节」页签，打开要放兑换码按钮的那一章。点顶部的 <span class="btn">自定义UI</span>，和第 3 步一样新增一个自定义页面，改名叫「兑换入口」。</p>
+<figure class="shot"><div class="frame"><img src="img/e01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-br" data-b="556,370,202,30"><b>1</b></div><div class="mk at-l" data-b="1402,176,56,56"><b>2</b></div><div class="mk at-tr" data-b="584,625,126,30"><b>3</b></div><div class="mk at-r" data-b="586,789,122,28"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点「图片」，选入口图标。位置先填 X 296、Y 150，图标靠在屏幕右边。</span></li><li><i>2</i><span>右边预览里能看到图标的位置。书里设置了顶部属性栏的话，图标可能被压住一点，把 Y 调大一些，示例最后用的是 210。</span></li><li><i>3</i><span>点 <span class="btn">添加事件</span>，点开「事件类型」的下拉框。</span></li><li><i>4</i><span>把列表滚到最下面，选 <span class="btn">插播子剧情</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:603px"><div class="frame"><img src="img/e02.png" alt="" loading="lazy" width="603" height="573"><div class="mk" data-b="107,313,126,30"><b>1</b></div><div class="mk at-tr" data-b="355,313,220,30"><b>2</b></div><div class="mk at-br" data-b="183,363,50,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>事件类型是「插播子剧情」。</span></li><li><i>2</i><span>子剧情名称选「兑换码」。</span></li><li><i>3</i><span>场景显示逻辑选 <span class="btn">继承</span>，兑换的时候背景还是正文当时的背景。</span></li></ol></figure>
+<p class="desc-p">点 <span class="btn">确认</span> 保存页面，再点一次确认关掉自定义页面管理。这个按钮本身就是入口，层级保持默认的 1。</p>
+<p class="desc-p">页面做好以后不会自己出现，要在正文里打开它。在这一章第一句话的下面，加一行「【打开UI】兑换入口」。</p>
+<div class="cmdbox"><div class="cmd">你推开公司的门，前台多了一块新牌子。
+【打开UI】兑换入口
+项北：粉丝群里发了兑换码，点右边的兑换码按钮就能领。
+项北：新人码是 DDX666，你先试试。
+你看了一眼钱包，现在有{金币}枚金币。
+项北：领完就开工，今天的活不少。
+你又看了一眼钱包，里面有{金币}枚金币。
+【章节末尾】</div></div>
+<figure class="shot"><div class="frame"><img src="img/w01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="302,239,146,22"><b>1</b></div><div class="mk at-l" data-b="660,725,44,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>这一行执行以后，兑换码按钮会一直留在屏幕上，直到这一章结束。</span></li><li><i>2</i><span>点橙色箭头做格式转换，这次没有警告。再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+<div class="note">示例里那两句带 {金币} 的旁白，是为了预览的时候看金币有没有到账。你的正文里不用写。</div>
+</div></div></section>
+<section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>预览：四种情况都试一遍</h2><p class="goal"><span>做完这步</span>错的码有提示，对的码领到奖励，同一个码不能领第二次。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」。变量数值那一页点「恢复初始值」，再点「确认」，开始试玩。</p>
+<div class="pair"><figure class="shot" style="--w:380px"><div class="frame"><img src="img/p01.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-l" data-b="306,218,56,56"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点一下对话，走过第一句，兑换码按钮出现在屏幕右边。点它。</span></li></ol></figure><figure class="shot" style="--w:380px"><div class="frame"><img src="img/p02.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="122,567,197,34"><b>1</b></div><div class="mk at-bl" data-b="114,618,151,37"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>再点一下屏幕，输入框弹出来。点输入栏，屏幕底部会出现输入条，在里面打字，打好点输入条右边的「确定」。</span></li><li><i>2</i><span>码填进卡片以后，点卡片上的 <span class="btn">确定</span>。</span></li></ol></figure></div>
+<h3>输错了</h3>
+<figure class="shot" style="--w:380px"><div class="frame"><img src="img/p03.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="22,428,336,34"><b>1</b></div><div class="mk" data-b="46,551,288,36"><b>2</b></div><div class="mk at-bl" data-b="46,601,288,36"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>输入一个不存在的码（示例输的是 ABC123），提示没有这个兑换码。</span></li><li><i>2</i><span>点「重新输入」，回到输入框再填一次。</span></li><li><i>3</i><span>点「先不兑换了」，结束兑换，回到正文。</span></li></ol></figure>
+<h3>输对了</h3>
+<div class="pair"><figure class="shot" style="--w:380px"><div class="frame"><img src="img/p04.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="68,428,246,64"><b>1</b></div><div class="mk at-bl" data-b="101,499,181,46"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>输入 DDX666。卡片弹出来，两行字是「新人礼包」「金币 ×500」，盖在对话框的上面。</span></li><li><i>2</i><span>点 <span class="btn">收下</span>，卡片关掉。再点一下屏幕，回到刚才点按钮时的那一句。</span></li></ol></figure><figure class="shot" style="--w:380px"><div class="frame"><img src="img/p05.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="22,528,340,40"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>往后看，旁白里的金币已经是 500。</span></li></ol></figure></div>
+<h3>同一个码再用一次，换一个码</h3>
+<figure class="shot" style="--w:380px"><div class="frame"><img src="img/p06.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="22,528,340,66"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再点兑换码按钮，还是输入 DDX666：提示已经用过了，金币没有再加。</span></li></ol></figure>
+<div class="pair"><figure class="shot" style="--w:380px"><div class="frame"><img src="img/p07.png" alt="" loading="lazy" width="380" height="808"><div class="mk" data-b="68,428,246,64"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>换成 VIP888：还是同一张卡片，两行字变成了「粉丝礼包」「金币 ×1000」。</span></li></ol></figure><figure class="shot" style="--w:380px"><div class="frame"><img src="img/p08.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="22,528,340,66"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>收下以后往后看，金币一共 1500。</span></li></ol></figure></div>
+<div class="note">第二次打开输入框的时候，输入栏里还留着上一次填的码，直接打字就会把它换掉。截图顶上那一排属性栏是这本示例书自己设置的，和兑换码没有关系。</div>
+<div class="note good">两个码、四种情况都对了，兑换码就做好了。把码发给读者之前，自己先照这一步完整试一遍。</div>
+</div></div></section>
+<section id="video"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作，只是调层级那一步，视频里放在了入口按钮做完以后。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/兑换码.mp4"></video></div></div></div></section>
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>想再加一个新的兑换码，要改哪里？</summary><div class="ans">三处。新建一个数值变量记这个码领没领过，比如「已领周年礼包」；在开头照着加两条【条件跳转】，一条是码对了并且已经领过，一条是码对了；再照着「新人礼包」写一个新的礼包段落。两条条件跳转要加在「【跳转】兑换码无效」的上面。</div></details><details><summary>兑换码两边为什么要加引号？</summary><div class="ans">{输入的兑换码} 是文字变量。拿文字变量和一串文字比较，这串文字要用英文双引号包起来，写成 {输入的兑换码}="DDX666"。给文字变量赋值也一样，比如 {礼包名}="新人礼包"。</div></details><details><summary>礼包卡片被对话框挡住，或者点「收下」没反应？</summary><div class="ans">「礼包到账」的层级还是默认的 1。回到「兑换码」子剧情，打开自定义UI，点「打开层级管理」，把它改成 150。</div></details><details><summary>读者明明领过了，还能再领一次？</summary><div class="ans">看两处。礼包段落里有没有把「已领」记成 1 的那一行【计算】；开头的四条【条件跳转】里，带「已领=1」的那一条是不是排在只判断码的那一条上面。</div></details><details><summary>转换以后提示输入框的校验警告？</summary><div class="ans">在格式化区域点「输入框」那一行右边的三个点，点「编辑」，在输入框设置里点一次「确定」。</div></details><details><summary>换了一章，兑换码按钮不见了？</summary><div class="ans">「兑换入口」这个页面建在哪一章，就只有那一章能用。别的章节也想放按钮，就在那一章里再做一个同样的页面，并且在正文里写一行「【打开UI】兑换入口」。子剧情不用重做，每一章的按钮都插播同一个「兑换码」子剧情。</div></details><details><summary>奖励不想发金币，可以换成别的吗？</summary><div class="ans">可以。把礼包段落里那一行「【计算】{金币}={金币}+500」换成别的变量，比如好感度、体力、某个道具的数量，再把 {礼包内容} 的文字改成对应的说明。</div></details><details><summary>卡片上的两行字位置对不上面板？</summary><div class="ans">文字的位置是按示例那张面板图填的。换了自己的面板图，就在文本框的「位置」里改 X、Y，边改边看右边的预览。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，发自己一个兑换码试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
