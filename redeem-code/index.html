@@ -305,7 +305,39 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <div class="warnbox">层级这一步不能省。对话框的层级是 100，层级 1 的卡片会被对话框压在下面，读者点「收下」的时候点到的是对话，剧情直接往下走了，卡片却还留在屏幕上。调到 150，卡片就盖在对话框上面。</div>
 </div></div></section>
 <section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>写子剧情正文：判断兑换码，发奖励</h2><p class="goal"><span>做完这步</span>子剧情转换出 6 个段落，没有警告，已经保存。</p>
-<p class="desc-p">先点自由文本区第一行的段落名，把首个段落改名为「输入兑换码」。然后在它下面写这些内容。两个码 DDX666、VIP888 换成你自己要发的。</p>
+<p class="desc-p">这一步的语句都不用自己打格式。在自由文本区打一个「【」，从弹出的事件列表里选事件，紧接着打一个「#」，对应的设置面板就会弹出来；在面板里填好点确认，语句自动写进正文。</p>
+<p class="desc-p">先点自由文本区第一行的段落名，把首个段落改名为「输入兑换码」，在它下面写一句旁白：「请输入你拿到的兑换码。」</p>
+<h3>弹出输入框</h3>
+<figure class="shot" style="--w:430px"><div class="frame"><img src="img/d_list.png" alt="" loading="lazy" width="430" height="470"><div class="mk at-r" data-b="26,125,30,22"><b>1</b></div><div class="mk at-r" data-b="46,297,170,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在旁白下面另起一行，打一个「【」，事件列表弹出来。</span></li><li><i>2</i><span>把列表往下滚，点 <span class="btn">输入框</span>，这一行就变成了「【输入框】」。</span></li></ol></figure>
+<p class="desc-p">光标停在「【输入框】」的后面，紧接着打一个「#」，弹出「输入框设置」。</p>
+<figure class="shot"><div class="frame"><img src="img/d_input.png" alt="" loading="lazy" width="944" height="400"><div class="mk at-tr" data-b="328,151,288,32"><b>1</b></div><div class="mk at-bl" data-b="94,230,145,32"><b>2</b></div><div class="mk at-br" data-b="269,230,259,32"><b>3</b></div><div class="mk at-br" data-b="814,230,52,32"><b>4</b></div><div class="mk at-t" data-b="875,363,61,30"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>提示语填「兑换码」，它是输入框卡片顶上的标题。</span></li><li><i>2</i><span>输入栏的名字也填「兑换码」。</span></li><li><i>3</i><span>变量选「输入的兑换码」，可以直接打字搜。读者填的码会存进这个变量。</span></li><li><i>4</i><span>最大字符改成 10。</span></li><li><i>5</i><span>兑换码不需要随机，词库空着不用选。点 <span class="btn">确定</span>，正文里自动写好「【输入框】」「【输入栏】」两行。</span></li></ol></figure>
+<h3>判断读者输入的码</h3>
+<p class="desc-p">另起一行，打「【」，选 <span class="btn">跳转</span>，再打「#」，弹出「跳转设置」。这里要加四条带条件的跳转，再加一条都不满足时的去向。下面这张图是全部填好以后的样子。</p>
+<figure class="shot"><div class="frame"><img src="img/d_jump.png" alt="" loading="lazy" width="716" height="678"><div class="mk at-r" data-b="24,417,145,32"><b>1</b></div><div class="mk at-tr" data-b="24,246,626,136"><b>2</b></div><div class="mk at-tr" data-b="24,471,626,92"><b>3</b></div><div class="mk at-l" data-b="573,614,120,42"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">添加空白条件跳转</span>，上面多出一条空的跳转。一共点四次。</span></li><li><i>2</i><span>每一条填两样。「跳转至」选要去的段落；段落还没有建的话，在下拉框里点「新建段落」，填上段落名，段落就建好了。「跳转条件」点开以后，照下一张图填。</span></li><li><i>3</i><span>四条都不满足的时候走这里。「跳转至」同样点「新建段落」，建一个「兑换码无效」。</span></li><li><i>4</i><span>全部填好以后点 <span class="btn">确认</span>。</span></li></ol></figure>
+<div class="note">图中间那条灰色的「段落已创建」，是刚新建完段落时弹的提示，过一会儿自己消失。</div>
+<figure class="shot"><div class="frame"><img src="img/d_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-r" data-b="139,84,160,32"><b>1</b></div><div class="mk at-r" data-b="60,126,583,34"><b>2</b></div><div class="mk at-r" data-b="60,171,583,34"><b>3</b></div><div class="mk at-l" data-b="577,416,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>两个条件要同时满足，这里选 <span class="btn">且(全部)</span>。</span></li><li><i>2</i><span>条件 1：变量选「输入的兑换码」，右边选固定值，填 DDX666。</span></li><li><i>3</i><span>点「+添加条件」加出条件 2：变量选「已领新人礼包」，固定值填 1。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到跳转设置。</span></li></ol></figure>
+<p class="desc-p">四条跳转按下面的顺序加，两个码 DDX666、VIP888 换成你自己要发的：</p>
+<div class="cmdbox"><div class="cmd">跳转1  跳转至「已经领过」  条件：输入的兑换码 = DDX666 且 已领新人礼包 = 1
+跳转2  跳转至「新人礼包」  条件：输入的兑换码 = DDX666
+跳转3  跳转至「已经领过」  条件：输入的兑换码 = VIP888 且 已领粉丝礼包 = 1
+跳转4  跳转至「粉丝礼包」  条件：输入的兑换码 = VIP888</div></div>
+<div class="warnbox">顺序不能反。条件跳转从上往下判断，先满足哪一条就走哪一条，所以「码对了并且已经领过」要排在「码对了」的上面。</div>
+<figure class="shot" style="--w:430px"><div class="frame"><img src="img/d_jumptxt.png" alt="" loading="lazy" width="430" height="600"><div class="mk at-br" data-b="26,173,400,164"><b>1</b></div><div class="mk at-r" data-b="26,395,200,200"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点确认以后，四条「【条件跳转】」和一条「【跳转】」自动写好，兑换码两边的引号也自动加上了。</span></li><li><i>2</i><span>在面板里新建的段落也已经排在下面，接下来往里面写内容。</span></li></ol></figure>
+<h3>写礼包段落：发奖励，弹卡片</h3>
+<p class="desc-p">点到「【段落】新人礼包」的下面一行，先写一句旁白：「兑换成功，新人礼包已发放。」然后另起一行，打「【」，选 <span class="btn">计算</span>，再打「#」，弹出「变量计算」。</p>
+<figure class="shot"><div class="frame"><img src="img/d_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,167,32"><b>1</b></div><div class="mk at-tr" data-b="226,84,440,32"><b>2</b></div><div class="mk at-b" data-b="226,130,382,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「金币」。</span></li><li><i>2</i><span>数值变量会自动带出「金币 = 金币 + …」。</span></li><li><i>3</i><span>下面这一行的固定值填 500，意思是金币加 500。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，正文里写好「【计算】{金币}={金币}+500」。</span></li></ol></figure>
+<p class="desc-p">用同样的办法再加三条计算。第二条把「已领新人礼包」记成 1：变量选「已领新人礼包」，点第二行右边的垃圾桶把它删掉，再把等号右边的下拉框改成「固定值」，填 1。另外两条是文字变量，照下面这张图做。</p>
+<figure class="shot"><div class="frame"><img src="img/d_calc2.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,167,32"><b>1</b></div><div class="mk at-b" data-b="226,84,120,32"><b>2</b></div><div class="mk at-b" data-b="354,84,254,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「礼包名」。</span></li><li><i>2</i><span>文字变量的等号右边，下拉框选 <span class="btn">固定值</span>。</span></li><li><i>3</i><span>填「新人礼包」，这是卡片上第一行要显示的字。「礼包内容」也这样做，填「金币 ×500」。</span></li><li><i>4</i><span>填好以后点 <span class="btn">确认</span>，正文里写好「【计算】{礼包名}="新人礼包"」。</span></li></ol></figure>
+<p class="desc-p">四条计算写完，再另起一行，打「【」，把鼠标移到 <span class="btn">自定义UI</span>，在右边点 <span class="btn">打开UI</span>，再打「#」，弹出页面列表。</p>
+<figure class="shot" style="--w:420px"><div class="frame"><img src="img/d_openui.png" alt="" loading="lazy" width="700" height="560"><div class="mk at-r" data-b="21,153,151,338"><b>1</b></div><div class="mk at-l" data-b="25,464,24,24"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>找到第 3 步做的「礼包到账」。</span></li><li><i>2</i><span>点它左下角的「打开」图标，正文里写好「【打开UI】礼包到账」。</span></li></ol></figure>
+<p class="desc-p">最后另起一行，打「【」，选 <span class="btn">子剧情结束</span>。读者看完这一段，就回到正文里刚才点按钮的那一句。</p>
+<figure class="shot" style="--w:430px"><div class="frame"><img src="img/d_gifttxt.png" alt="" loading="lazy" width="430" height="600"><div class="mk at-r" data-b="26,311,300,146"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>新人礼包这个段落写好是这样：一句旁白、四条计算、一行打开UI。下面还要有一行「【子剧情结束】」。</span></li></ol></figure>
+<p class="desc-p">「粉丝礼包」段落照着再做一遍：金币加 1000，「已领粉丝礼包」记成 1，礼包名填「粉丝礼包」，礼包内容填「金币 ×1000」。「已经领过」段落只写一句旁白「这个兑换码你已经用过了，每个兑换码只能用一次。」，加一行「【子剧情结束】」。</p>
+<h3>兑换码无效：给两个选项</h3>
+<p class="desc-p">在「【段落】兑换码无效」下面写一句旁白：「没有这个兑换码，请检查大小写后再试一次。」另起一行，打「【」，把鼠标移到 <span class="btn">选项</span>，在右边再点 <span class="btn">选项</span>，打「#」，弹出「选项设置」。</p>
+<figure class="shot"><div class="frame"><img src="img/d_opt.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-tr" data-b="140,214,380,48"><b>1</b></div><div class="mk at-r" data-b="138,320,260,32"><b>2</b></div><div class="mk at-l" data-b="677,678,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>选项 1 的内容填「重新输入」。</span></li><li><i>2</i><span>「选项跳转至」选段落「输入兑换码」，读者点了就回到输入框再填一次。</span></li><li><i>3</i><span>选项 2 的内容填「先不兑换了」，跳转至那里点「新建段落」，建一个「结束兑换」。两个都填好，点 <span class="btn">确认</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:430px"><div class="frame"><img src="img/d_opttxt.png" alt="" loading="lazy" width="430" height="600"><div class="mk at-r" data-b="26,485,300,96"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>两个选项和各自的跳转自动写好。</span></li></ol></figure>
+<p class="desc-p">最后在「【段落】结束兑换」下面写一句旁白「你把兑换码收了起来。」，加一行「【子剧情结束】」。全部写完，自由文本区是下面这个样子，可以对照着检查：</p>
 <div class="cmdbox"><div class="cmd">请输入你拿到的兑换码。
 【输入框】兑换码
 【输入栏】兑换码，{输入的兑换码}，最大字符=10
@@ -314,6 +346,10 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 【条件跳转】已经领过，{输入的兑换码}="VIP888"&{已领粉丝礼包}=1
 【条件跳转】粉丝礼包，{输入的兑换码}="VIP888"
 【跳转】兑换码无效
+
+【段落】已经领过
+这个兑换码你已经用过了，每个兑换码只能用一次。
+【子剧情结束】
 
 【段落】新人礼包
 兑换成功，新人礼包已发放。
@@ -333,10 +369,6 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 【打开UI】礼包到账
 【子剧情结束】
 
-【段落】已经领过
-这个兑换码你已经用过了，每个兑换码只能用一次。
-【子剧情结束】
-
 【段落】兑换码无效
 没有这个兑换码，请检查大小写后再试一次。
 【选项】重新输入
@@ -347,11 +379,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 【段落】结束兑换
 你把兑换码收了起来。
 【子剧情结束】</div></div>
-<div class="note">这段内容分三块看。<br>开头：弹出输入框，读者填的码存进 {输入的兑换码}。四条「【条件跳转】」从上往下判断，先满足哪一条就走哪一条，所以「码对了并且已经领过」要写在「码对了」的上面；四条都不满足，就走最后的「【跳转】兑换码无效」。<br>礼包段落：给金币，把「已领」记成 1，把卡片上要显示的两行字写进变量，再打开「礼包到账」。<br>兑换码无效：给两个选项，重新输入或者先不兑换。「【选项】」下一行的「【跳转】」前面空四格。</div>
-<p class="desc-p">写好以后，点自由文本区右下角的橙色箭头做格式转换。</p>
-<figure class="shot"><div class="frame"><img src="img/c01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="660,725,44,44"><b>1</b></div><div class="mk at-tr" data-b="390,363,700,55"><b>2</b></div><div class="mk at-br" data-b="390,430,700,51"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点这个橙色箭头。</span></li><li><i>2</i><span>转换完成，6 个段落、37 行都转过去了。</span></li><li><i>3</i><span>有一条校验警告，说的是输入框还没有确认过设置。先点 <span class="btn">知道了</span>。</span></li></ol></figure>
-<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c02.png" alt="" loading="lazy" width="600" height="200"><div class="mk at-l" data-b="380,117,22,22"><b>1</b></div><div class="mk at-br" data-b="396,134,190,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在格式化区域找到「输入框」这一行，点右边的三个点。</span></li><li><i>2</i><span>在弹出的菜单里点 <span class="btn">编辑</span>，打开「输入框设置」。</span></li></ol></figure>
-<figure class="shot"><div class="frame"><img src="img/c03.png" alt="" loading="lazy" width="944" height="400"><div class="mk" data-b="94,230,774,34"><b>1</b></div><div class="mk at-tr" data-b="875,364,61,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>输入栏的名称、变量、最大字符都已经按自由文本里写的带出来了。兑换码不需要随机，词库不用选。</span></li><li><i>2</i><span>直接点 <span class="btn">确定</span>，警告就消失了。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/d_ok.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="660,725,44,44"><b>1</b></div><div class="mk at-tr" data-b="390,395,700,55"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点自由文本区右下角的橙色箭头做格式转换。</span></li><li><i>2</i><span>转换完成，6 个段落、37 行都转过去了，没有警告。点 <span class="btn">知道了</span>。</span></li></ol></figure>
 <p class="desc-p">最后点页面右上角的 <span class="btn">保存</span>。</p>
 <div class="warnbox">保存的旁边就是「提审」。子剧情写到一半不要点错。</div>
 </div></div></section>
@@ -360,7 +388,10 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <figure class="shot"><div class="frame"><img src="img/e01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-br" data-b="556,370,202,30"><b>1</b></div><div class="mk at-l" data-b="1402,176,56,56"><b>2</b></div><div class="mk at-tr" data-b="584,625,126,30"><b>3</b></div><div class="mk at-r" data-b="586,789,122,28"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点「图片」，选入口图标。位置先填 X 296、Y 150，图标靠在屏幕右边。</span></li><li><i>2</i><span>右边预览里能看到图标的位置。书里设置了顶部属性栏的话，图标可能被压住一点，把 Y 调大一些，示例最后用的是 210。</span></li><li><i>3</i><span>点 <span class="btn">添加事件</span>，点开「事件类型」的下拉框。</span></li><li><i>4</i><span>把列表滚到最下面，选 <span class="btn">插播子剧情</span>。</span></li></ol></figure>
 <figure class="shot" style="--w:603px"><div class="frame"><img src="img/e02.png" alt="" loading="lazy" width="603" height="573"><div class="mk" data-b="107,313,126,30"><b>1</b></div><div class="mk at-tr" data-b="355,313,220,30"><b>2</b></div><div class="mk at-br" data-b="183,363,50,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>事件类型是「插播子剧情」。</span></li><li><i>2</i><span>子剧情名称选「兑换码」。</span></li><li><i>3</i><span>场景显示逻辑选 <span class="btn">继承</span>，兑换的时候背景还是正文当时的背景。</span></li></ol></figure>
 <p class="desc-p">点 <span class="btn">确认</span> 保存页面，再点一次确认关掉自定义页面管理。这个按钮本身就是入口，层级保持默认的 1。</p>
-<p class="desc-p">页面做好以后不会自己出现，要在正文里打开它。在这一章第一句话的下面，加一行「【打开UI】兑换入口」。</p>
+<p class="desc-p">页面做好以后不会自己出现，要在正文里打开它。在这一章第一句话的下面另起一行，打「【」。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/w_menu.png" alt="" loading="lazy" width="440" height="370"><div class="mk at-l" data-b="44,216,172,30"><b>1</b></div><div class="mk at-r" data-b="222,120,110,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在事件列表里把鼠标移到 <span class="btn">自定义UI</span>，右边展开一列。</span></li><li><i>2</i><span>点 <span class="btn">打开UI</span>，这一行变成「【打开UI】」。紧接着打一个「#」。</span></li></ol></figure>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/w_open.png" alt="" loading="lazy" width="600" height="530"><div class="mk at-r" data-b="19,151,155,342"><b>1</b></div><div class="mk at-l" data-b="24,463,26,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>页面列表弹出来，里面是刚做的「兑换入口」。</span></li><li><i>2</i><span>点它左下角的「打开」图标，正文里写好「【打开UI】兑换入口」。</span></li></ol></figure>
+<p class="desc-p">示例章的正文写完是这样：</p>
 <div class="cmdbox"><div class="cmd">你推开公司的门，前台多了一块新牌子。
 【打开UI】兑换入口
 项北：粉丝群里发了兑换码，点右边的兑换码按钮就能领。
@@ -369,7 +400,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 项北：领完就开工，今天的活不少。
 你又看了一眼钱包，里面有{金币}枚金币。
 【章节末尾】</div></div>
-<figure class="shot"><div class="frame"><img src="img/w01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="302,239,146,22"><b>1</b></div><div class="mk at-l" data-b="660,725,44,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>这一行执行以后，兑换码按钮会一直留在屏幕上，直到这一章结束。</span></li><li><i>2</i><span>点橙色箭头做格式转换，这次没有警告。再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/w01.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="302,239,146,22"><b>1</b></div><div class="mk at-l" data-b="660,725,44,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>读者看到这一行，兑换码按钮就会一直留在屏幕上，直到这一章结束。</span></li><li><i>2</i><span>点橙色箭头做格式转换，这次没有警告。再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
 <div class="note">示例里那两句带 {金币} 的旁白，是为了预览的时候看金币有没有到账。你的正文里不用写。</div>
 </div></div></section>
 <section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>预览：四种情况都试一遍</h2><p class="goal"><span>做完这步</span>错的码有提示，对的码领到奖励，同一个码不能领第二次。</p>
@@ -387,7 +418,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 </div></div></section>
 <section id="video"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作，只是调层级那一步，视频里放在了入口按钮做完以后。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/兑换码.mp4"></video></div></div></div></section>
 
-<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>想再加一个新的兑换码，要改哪里？</summary><div class="ans">三处。新建一个数值变量记这个码领没领过，比如「已领周年礼包」；在开头照着加两条【条件跳转】，一条是码对了并且已经领过，一条是码对了；再照着「新人礼包」写一个新的礼包段落。两条条件跳转要加在「【跳转】兑换码无效」的上面。</div></details><details><summary>兑换码两边为什么要加引号？</summary><div class="ans">{输入的兑换码} 是文字变量。拿文字变量和一串文字比较，这串文字要用英文双引号包起来，写成 {输入的兑换码}="DDX666"。给文字变量赋值也一样，比如 {礼包名}="新人礼包"。</div></details><details><summary>礼包卡片被对话框挡住，或者点「收下」没反应？</summary><div class="ans">「礼包到账」的层级还是默认的 1。回到「兑换码」子剧情，打开自定义UI，点「打开层级管理」，把它改成 150。</div></details><details><summary>读者明明领过了，还能再领一次？</summary><div class="ans">看两处。礼包段落里有没有把「已领」记成 1 的那一行【计算】；开头的四条【条件跳转】里，带「已领=1」的那一条是不是排在只判断码的那一条上面。</div></details><details><summary>转换以后提示输入框的校验警告？</summary><div class="ans">在格式化区域点「输入框」那一行右边的三个点，点「编辑」，在输入框设置里点一次「确定」。</div></details><details><summary>换了一章，兑换码按钮不见了？</summary><div class="ans">「兑换入口」这个页面建在哪一章，就只有那一章能用。别的章节也想放按钮，就在那一章里再做一个同样的页面，并且在正文里写一行「【打开UI】兑换入口」。子剧情不用重做，每一章的按钮都插播同一个「兑换码」子剧情。</div></details><details><summary>奖励不想发金币，可以换成别的吗？</summary><div class="ans">可以。把礼包段落里那一行「【计算】{金币}={金币}+500」换成别的变量，比如好感度、体力、某个道具的数量，再把 {礼包内容} 的文字改成对应的说明。</div></details><details><summary>卡片上的两行字位置对不上面板？</summary><div class="ans">文字的位置是按示例那张面板图填的。换了自己的面板图，就在文本框的「位置」里改 X、Y，边改边看右边的预览。</div></details></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>想再加一个新的兑换码，要改哪里？</summary><div class="ans">三处。新建一个数值变量记这个码领没领过，比如「已领周年礼包」；在开头照着再加两条条件跳转，一条是码对了并且已经领过，一条是码对了，都排在「【跳转】兑换码无效」的上面；再照着「新人礼包」写一个新的礼包段落。</div></details><details><summary>正文里兑换码两边的引号是哪来的？</summary><div class="ans">{输入的兑换码} 是文字变量。拿文字变量和一串文字比较、给文字变量赋值，这串文字都要用引号包起来。在面板里填的时候不用管，点确认以后引号会自动加上。</div></details><details><summary>礼包卡片被对话框挡住，或者点「收下」没反应？</summary><div class="ans">「礼包到账」的层级还是默认的 1。回到「兑换码」子剧情，打开自定义UI，点「打开层级管理」，把它改成 150。</div></details><details><summary>读者明明领过了，还能再领一次？</summary><div class="ans">看两处。礼包段落里有没有把「已领」记成 1 的那一行【计算】；开头的四条【条件跳转】里，带「已领=1」的那一条是不是排在只判断码的那一条上面。</div></details><details><summary>转换以后有校验警告？</summary><div class="ans">多半是哪个段落还没有结尾。每个段落的最后都要有去向：一行「【子剧情结束】」、一条跳转或者一组选项。把缺的补上再转换一次。</div></details><details><summary>换了一章，兑换码按钮不见了？</summary><div class="ans">「兑换入口」这个页面建在哪一章，就只有那一章能用。别的章节也想放按钮，就在那一章里再做一个同样的页面，并且在正文里写一行「【打开UI】兑换入口」。子剧情不用重做，每一章的按钮都插播同一个「兑换码」子剧情。</div></details><details><summary>奖励不想发金币，可以换成别的吗？</summary><div class="ans">可以。把礼包段落里那一行「【计算】{金币}={金币}+500」换成别的变量，比如好感度、体力、某个道具的数量，再把 {礼包内容} 的文字改成对应的说明。</div></details><details><summary>卡片上的两行字位置对不上面板？</summary><div class="ans">文字的位置是按示例那张面板图填的。换了自己的面板图，就在文本框的「位置」里改 X、Y，边改边看右边的预览。</div></details></div></div></div></section>
 </main>
 <footer>看完了？新建一章空白章节，发自己一个兑换码试试。</footer>
 <div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
