@@ -264,6 +264,10 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 .flow b{color:#8b8ff6;font-weight:600}
 .copybox{margin:10px 0;padding:12px 16px;border-radius:10px;background:#f7f6ff;border:1px solid #e1defa;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;color:#33335a;max-height:420px;overflow:auto}
 .copybox::-webkit-scrollbar{width:8px}.copybox::-webkit-scrollbar-thumb{background:#c9c6f2;border-radius:4px}.copybox::-webkit-scrollbar-track{background:#efeefc}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
 </style>
 </head>
 <body>
@@ -542,6 +546,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>点了行程按钮，一次填了两格？</summary><div class="ans">「格子 = 格子 + 1」放得太靠前了。它要放在最后一个事件里，前面三个事件先按格子现在的值判断填哪一格。</div></details><details><summary>格子里不显示行程名？</summary><div class="ans">看这个文本框是不是用「插入多条件显示内容」做的，四段的变量是不是这一格对应的那个（行程1、行程2、行程3），值是不是 1、2、3、4。</div></details><details><summary>钱不够了，彩色按钮还亮着？</summary><div class="ans">看显示条件上面选的是不是「且(全部)」。默认是「或(其中一个)」，只要满足一条就显示。</div></details><details><summary>灰按钮一直盖着彩色按钮，或者一直看不到？</summary><div class="ans">看图层顺序：灰按钮要排在彩色按钮的下面一格。一直盖着，是灰的排在了上面，按住图层左边的拖动图标往下拖；一直看不到，检查灰按钮的显示条件是不是「阶段 = 0」。</div></details><details><summary>按钮不能点的时候，该消失还是变灰？</summary><div class="ans">读者一会儿还能再用的（钱不够、次数用完、还没解锁），变灰留在原位，点它给一句原因。整个阶段换了、这个按钮再也用不上了（比如结算以后），才让它消失。</div></details><details><summary>点「开始这一周」，数字没变？</summary><div class="ans">事件6 里的算式是不是「业务 = 业务 + 业务增加」这种把结果加回属性的写法；再看事件1 里的基础收益有没有算（业务增加 = 业务课次数 × 10）。</div></details><details><summary>点「进入下一周」没反应，或者「跳转至」里找不到段落？</summary><div class="ans">剧情还没写，或者写了没做格式转换。先完成第 5 步，目录里有「周结算」这个段落，再回来选。</div></details><details><summary>新的一周进来，三格还是上周的？</summary><div class="ans">「周结算」段落里的清零没写全：行程1、行程2、行程3、格子、四个次数都要设回 0，阶段也要设回 0。</div></details><details><summary>考核没过重来，属性还是上一局的？</summary><div class="ans">重置的【计算】要挂在「入职第一天」的对话下面，「考核没过」要跳回「入职第一天」，不能直接跳「排行程」。</div></details><details><summary>想调难度？</summary><div class="ans">报名费、每次涨多少属性、赚多少钱、疲劳加减多少，都在行程按钮和「开始这一周」的算式里，改数字就行。考核线和结局线在剧情文本的【条件跳转】里。大成功的机会改执行条件，比如「业务运气 ≤ 30」就是三成。</div></details><details><summary>想加更多种行程？</summary><div class="ans">多做一个按钮，「选的行程」给它一个新的编号（比如 5），再建一个对应的次数变量；三个格子的多条件文字里各补一段；「开始这一周」里补上它的收益和疲劳；重排和周结算里把新的次数变量清零。</div></details><details><summary>1.0 的作品怎么做？</summary><div class="ans">面板的做法一样。剧情那部分换成 1.0 的做法：段落在左边目录里建，重置的计算用句子上的 fx 挂，面板在「自定义页面」里点「使用」插到句子后面，条件跳转在段落下面的「跳转」里配。</div></details></div></div></div></section>
 </main>
 <footer>看完了？把课程换成你书里的修炼、打工、约会，做一份自己的行程表试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
 <div class="lb" id="lb"></div>
 <script>
 

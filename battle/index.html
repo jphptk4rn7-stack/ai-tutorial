@@ -263,6 +263,10 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 .flow span{padding:6px 12px;border-radius:10px;background:#f3f2ff;border:1px solid #e1defa;color:#3a3a55}
 .flow b{color:#8b8ff6;font-weight:600}
 .copybox{margin:10px 0;padding:12px 16px;border-radius:10px;background:#f7f6ff;border:1px solid #e1defa;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;color:#33335a}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
 </style>
 </head>
 <body>
@@ -459,6 +463,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>点按钮没反应？</summary><div class="ans">先看按钮上有没有点击事件，事件类型是不是「变量计算」，算式有没有填。再看执行条件是不是写反了，比如把「≤」选成了「≥」。</div></details><details><summary>点一下按钮就直接跳走了？</summary><div class="ans">剧情跳转事件没加执行条件。跳到「战斗胜利」的事件要加「敌方血量 ≤ 0」，跳到「战斗失败」的要加「我方血量 ≤ 0」。</div></details><details><summary>血条一直是满的，或者一直不动？</summary><div class="ans">看数值条的「数值绑定」：最大值 100、最小值 0，当前值选「变量」再选对应的血量变量。再看按钮的算式减的是不是这个变量。</div></details><details><summary>算出来的数不对？</summary><div class="ans">事件是从上到下执行的，一个事件里的算式也是从上到下算。先核对顺序：要先算出「伤害」，再用它去扣血；防御要先把「受伤」除以 2，再扣我方血量。</div></details><details><summary>输了重打，血量还是上一局剩的？</summary><div class="ans">开局重置没挂上，或者挂在了面板后面。重置计算要挂在面板前面的那一句上，失败段落要跳回这一句所在的段落。</div></details><details><summary>预览里改了变量初始值，面板上还是旧的数？</summary><div class="ans">预览的「所需变量数值填写」会记住上次填的值。点里面的「恢复初始值」，或者像本篇这样在开局用计算重置。</div></details><details><summary>血量显示成负数，比如 -8/100？</summary><div class="ans">最后一击可能扣过头。这时已经满足「血量 ≤ 0」，会马上跳到胜利或失败，读者基本看不到。想更稳妥，可以在跳转事件前加一个事件：执行条件「敌方血量 < 0」，算式「敌方血量 = 0」。</div></details><details><summary>想调难度？</summary><div class="ans">改变量的初始值就行：我方攻击、敌方攻击、我方防御、敌方防御。暴击的机会改攻击按钮事件2 的条件，比如「暴击随机 ≤ 30」就是三成。</div></details><details><summary>想用文字提示弹一句「暴击！」？</summary><div class="ans">点击事件里有「文字提示」这个类型，灰按钮上的提示用的就是它。但我们测试时，它和变量变化的提示同时出现会被盖住，看不到。攻击会改血量，所以暴击提示改用按条件显示的文本框来做。</div></details><details><summary>不能用的按钮，为什么不直接隐藏？</summary><div class="ans">按钮突然不见，读者会以为出了问题，也不知道怎样才能用上。变灰留在原位，再加一句提示，读者一看就明白：怒气还没攒满，或者药已经喝完了。</div></details><details><summary>灰按钮一直盖着彩色按钮，或者彩色按钮收起来以后原位是空的？</summary><div class="ans">看图层顺序。灰按钮要排在彩色按钮的下面，位置和大小要和彩色按钮一模一样。</div></details><details><summary>2.0 的作品怎么做？</summary><div class="ans">面板的做法一样。剧情那部分换成 2.0 的写法：开头写台词和【计算】重置，再用【插入UI】放战斗面板，胜利、失败各写一段。</div></details></div></div></div></section>
 </main>
 <footer>看完了？换成你书里的角色和招式，做一场自己的战斗试试，比看十遍都管用。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
 <div class="lb" id="lb"></div>
 <script>
 

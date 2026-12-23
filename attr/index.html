@@ -254,6 +254,10 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 .tabwrap{overflow-x:auto}
 .copybox{margin:10px 0;padding:12px 16px;border-radius:10px;background:#f7f6ff;border:1px solid #e1defa;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;color:#33335a;max-height:420px;overflow:auto}
 .copybox::-webkit-scrollbar{width:8px}.copybox::-webkit-scrollbar-thumb{background:#c9c6f2;border-radius:4px}.copybox::-webkit-scrollbar-track{background:#efeefc}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
 </style>
 </head>
 <body>
@@ -400,6 +404,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>属性和变量是一回事吗？</summary><div class="ans">是。属性就是数值变量，放在变量管理的「属性」种类下只是方便归类。好感度、金币、体力，做法都一样。</div></details><details><summary>变量名建错了能改吗？</summary><div class="ans">变量名建好以后不能改，显示名可以改。内容和角色里都没用到的变量可以删掉重建，所以建完先别急着用，核对一遍名字。</div></details><details><summary>加点为什么没有跳出提示？</summary><div class="ans">看这个变量的「变化时提示」是不是选了「无提示」。在变量管理里点它那一行的铅笔，改成「变量显示名+-变化值」。</div></details><details><summary>带锁的选项，想让属性不够的读者根本看不到，怎么设？</summary><div class="ans">在选项设置里把「不满足跳转条件时，APP是否显示该选项」改成「不显示」。</div></details><details><summary>一组选项全都带条件可以吗？</summary><div class="ans">不建议。读者要是哪个都不满足，就卡在这里走不下去了。至少留一个不带条件的选项当出路，格式转换也会提示缺兜底。</div></details><details><summary>一个选项能同时要求两项属性吗？</summary><div class="ans">可以。【条件】里用 & 连起来表示都要满足，比如「{口才}>=4&{专业}>=4」；用 | 表示满足一个就行。同一条里不要把 & 和 | 混着用。</div></details><details><summary>封顶以外，监听还能做什么？</summary><div class="ans">只要是「某个属性到了多少，就自动发生点什么」都能用它，比如体力降到 0 自动跳到「累倒了」的段落。事件类型里除了变量计算，还能选别的。</div></details><details><summary>目标属性保存不了，提示「书籍信息未提审」？</summary><div class="ans">这本书的书籍信息还没提审过。先在作品详情把书籍信息提审，再回来保存。</div></details></div></div></div></section>
 </main>
 <footer>看完了？把口才、体力、专业换成你书里的属性，先做一个带锁的选项试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
 <div class="lb" id="lb"></div>
 <script>
 

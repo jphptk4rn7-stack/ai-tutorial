@@ -242,10 +242,16 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
 .cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
 .pvrow{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:28px;align-items:start;margin-top:6px}
 .pvrow.two{grid-template-columns:repeat(2,minmax(0,300px))}
 .pvrow .frame{width:100%}.pvrow .frame img{width:100%}
 @media(max-width:900px){.pvrow,.pvrow.two{grid-template-columns:minmax(0,1fr)}}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
 </style>
 </head>
 <body>
@@ -344,6 +350,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>2.0 转换后，目录里只有一个段落？</summary><div class="ans">检查「【段落】段落名」是不是单独占一行。段落的开头要单独写一行，前面不能接别的字。</div></details><details><summary>提示跳转目标不存在？</summary><div class="ans">跳转里写的段落名和「【段落】」那一行写的名字要一字不差，多一个字、少一个字、错一个字都找不到。改好后 2.0 要再点一次格式转换。</div></details><details><summary>2.0 改了自由文本区，右边格式化区域没变？</summary><div class="ans">格式化区域显示的是上一次转换的结果。左边改完，要再点一次右下角的格式转换。</div></details><details><summary>2.0 选项下面的跳转要不要缩进？</summary><div class="ans">不用。顶格写就行，转换时会自动认出它属于上面那个选项，并显示成缩进。</div></details><details><summary>1.0 段落旁边的红色感叹号是什么意思？</summary><div class="ans">这个段落还没有出口：没有选项，没有跳转，也没有本章末尾。读者读到这里会走不下去。给它加上任意一种，感叹号就消失了。</div></details><details><summary>两条路最后想合回同一段，怎么写？</summary><div class="ans">把两条路最后的「【章节末尾】」换成「【跳转】同一个段落名」（1.0 是点段落下面的「跳转」，选那一段）。跳回去的段落不要选出选项的那一段，不然读者会反复看到同一个选择。</div></details><details><summary>预览本章时弹出一大堆变量？</summary><div class="ans">那是这本书已经建好的变量。预览前可以改它们的初始值，测试不同情况。这一章没用到，直接点确认就行。</div></details></div></div></div></section>
 </main>
 <footer>看完了？新建一章，写一段两条路的小剧情试试，比看十遍都管用。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
 <div class="lb" id="lb"></div>
 <script>
 (function(){var ks=["v2","v1"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();

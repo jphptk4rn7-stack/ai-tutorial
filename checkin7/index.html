@@ -264,6 +264,10 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 .flow b{color:#8b8ff6;font-weight:600}
 .copybox{margin:10px 0;padding:12px 16px;border-radius:10px;background:#f7f6ff;border:1px solid #e1defa;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;color:#33335a;max-height:420px;overflow:auto}
 .copybox::-webkit-scrollbar{width:8px}.copybox::-webkit-scrollbar-thumb{background:#c9c6f2;border-radius:4px}.copybox::-webkit-scrollbar-track{background:#efeefc}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
 </style>
 </head>
 <body>
@@ -446,6 +450,7 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
 <section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>进了章节，签到面板不弹？</summary><div class="ans">按顺序查三处：第一句旁白下面有没有挂算「今天」的【计算】；「今天」上的监听 2 条件是不是「今天 ≠ 上次签到日」、事件是不是「可签到 = 1」；剧情里有没有【条件跳转】到打开面板的那一段。</div></details><details><summary>同一天里每次进来都弹？</summary><div class="ans">签到按钮的最后一个事件没写全。「上次签到日 = 今天」和「可签到 = 0」两条都要有。只是没签就关掉面板的话，当天再进来还会弹，这是正常的。</div></details><details><summary>点了签到，没发奖励？</summary><div class="ans">事件1「签到天数 + 1」要排在最前面；后面每个发奖励的事件，执行条件里的天数是加完以后的数，第 1 天是「签到天数 = 1」，不是 0。</div></details><details><summary>第 7 天签完，第二天没有从头开始？</summary><div class="ans">看监听 1：条件是「今天 ≠ 上次签到日」且「签到天数 = 7」，事件是「签到天数 = 0」，「一次性」没有勾，并且它排在监听 2 的上面。</div></details><details><summary>入口按钮看不见，或者点不到？</summary><div class="ans">层级要比对话框的 100 大；再看它是不是被作品自带的属性栏、别的常驻界面盖住了，换个位置。</div></details><details><summary>换了一章，入口不见了？</summary><div class="ans">页面打开的状态只在当前这一章有效。每一章开头都要再写一次算「今天」的【计算】和「【打开UI】签到入口」，那一章里也要有这两个自定义页面。</div></details><details><summary>读者重新开始、读档以后，签到记录还在吗？</summary><div class="ans">在。今天、上次签到日、签到天数、可签到都是永久变量，重新开始和读档时会保留。金币如果是普通变量，会跟着存档走；想让它也不受读档影响，就把它也建成永久变量。</div></details><details><summary>隔了几天没来，天数会清零吗？</summary><div class="ans">不会。这个做法是累计签到，回来接着签下一格。</div></details><details><summary>服务器时间取不到会怎样？</summary><div class="ans">取不到时它返回 -1，算出来的「今天」会是一个负数。可以在【条件跳转】里多加一个条件，比如「{今天}>0」，取不到时就不弹面板。</div></details><details><summary>为什么用「月 × 100 + 日」？</summary><div class="ans">只是为了给每一天算出一个不一样的数，1 月 1 日是 101，12 月 31 日是 1231。同一个日期到了第二年会算成同一个数，读者要正好隔一整年才回来签，才会碰上，一般不用管。</div></details><details><summary>想改奖励？</summary><div class="ans">改签到按钮事件 2 到 8 里的算式：把金币换成别的变量，或者改加的数。面板图上的奖励文字是画在图里的，要一起换图。</div></details><details><summary>1.0 的作品怎么做？</summary><div class="ans">这一篇只在 2.0 里做过一遍。变量管理、变量监听和自定义页面的编辑界面两个版本一样，第 1 到 6 步可以照着做；剧情那部分要换成 1.0 的做法：算「今天」用句子上的 fx 挂变量计算，条件跳转在段落下面的「跳转」里配。</div></details></div></div></div></section>
 </main>
 <footer>看完了？把金币换成你书里的道具、体力、好感度，做一份自己的签到表试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
 <div class="lb" id="lb"></div>
 <script>
 
