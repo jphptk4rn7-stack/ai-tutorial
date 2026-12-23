@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创建书籍 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+.ptab th,.ptab td{border:1px solid #e4e1f6;padding:7px 10px;text-align:left;vertical-align:top}
+.ptab th{background:#f3f2ff;color:#4b4ec8;font-weight:600;white-space:nowrap}
+.ptab td.nw{white-space:nowrap}
+.tabwrap{overflow-x:auto}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 创建书籍</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>打开</a><a href="#s2"><span>2</span>书名简介</a><a href="#s3"><span>3</span>分类标签</a><a href="#s4"><span>4</span>表现模式</a><a href="#s5"><span>5</span>横版封面</a><a href="#s6"><span>6</span>文案推荐语</a><a href="#s7"><span>7</span>确认创建</a><a href="#s8"><span>8</span>修改</a><a href="#video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">我的作品 · 新建书籍</span><span class="eyebrow ">编辑器 1.0 / 2.0 通用</span>
+<h1>新建一本书，<em>把书名、标签、封面一次填对</em></h1>
+<p class="sub">写故事之前先要有一本书。新建书籍这张表单填的内容，就是读者在 APP 里看到的书籍详情页：书名、简介、封面、标签、推荐语都在这里。照下面八步从上往下填一遍，最后点「确认创建」。</p>
+<ol class="route" style="--n:7"><li><a href="#s1"><em>1</em><b>打开新建书籍</b><small>在「我的作品」右上角点「新建书籍」，打开表单。</small></a></li><li><a href="#s2"><em>2</em><b>填书名、简介、封面</b><small>这三样是读者最先看到的内容。</small></a></li><li><a href="#s3"><em>3</em><b>选分类、类型和标签</b><small>标签分六组，每一组都要选。</small></a></li><li><a href="#s4"><em>4</em><b>选内容表现模式</b><small>对话模式还是场景模式，用编辑器 1.0 还是 2.0。</small></a></li><li><a href="#s5"><em>5</em><b>补场景模式的图和简介</b><small>横版封面、精品作品简介、作品加载图片。</small></a></li><li><a href="#s6"><em>6</em><b>填加载文案、更新提示、推荐语</b><small>这几项字数都很少，一句话说清就行。</small></a></li><li><a href="#s7"><em>7</em><b>填推荐设置和角色卡，确认创建</b><small>视频、音乐、角色卡是选填，填完点「确认创建」，看到「创建成功」的提示。</small></a></li><li><a href="#s8"><em>8</em><b>以后想改怎么改</b><small>在作品详情里点「修改书籍信息」。</small></a></li></ol>
+<div class="hero-foot"><span>表单比较长。<b>书名、分类、作品类型、标签填好就能先把书建出来</b>，简介、封面这些可以在提审之前回来补。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>第 1 步：打开新建书籍</h2><p class="goal"><span>做完这步</span>找到入口，认清这张表单分成哪几块。</p>
+<p class="desc-p">登录编辑器以后，默认停在「我的作品」页面，你的每一本书都列在这里。</p>
+<figure class="shot"><div class="frame"><img src="img/c_home.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="1338,26,92,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点右上角的 <span class="btn">新建书籍</span>，页面跳到新建书籍的表单。</span></li></ol></figure>
+<p class="desc-p">表单打开以后先别急着填，看一下它有哪几块。</p>
+<figure class="shot"><div class="frame"><img src="img/c_form.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="98,68,174,296"><b>1</b></div><div class="mk at-tr" data-b="450,143,614,52"><b>2</b></div><div class="mk at-tr" data-b="450,259,614,368"><b>3</b></div><div class="mk" data-b="1110,130,310,680"><b>4</b></div><div class="mk" data-b="1338,26,92,26"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>左边这一块是书籍封面，可以上传本地图片，也可以让 AI 生成。</span></li><li><i>2</i><span>中间最上面填书籍名称。</span></li><li><i>3</i><span>书籍名称下面填书籍简介，再往下滚动还有分类、标签、表现模式等内容。</span></li><li><i>4</i><span>右边是「书籍详情展示效果示例」，告诉你填的每一项会显示在 APP 的什么位置。</span></li><li><i>5</i><span>全部填完以后，点右上角的 <span class="btn">确认创建</span> 才算建好。</span></li></ol></figure>
+<div class="note">没有点「确认创建」就离开或者刷新这个页面，已经填的内容不会保留。书名、分类、作品类型、标签这几项填好就可以先创建，其余内容之后在「修改书籍信息」里补。</div>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>第 2 步：填书名、简介和封面</h2><p class="goal"><span>做完这步</span>填好读者最先看到的三样内容：书名、简介、封面。</p>
+<figure class="shot"><div class="frame"><img src="img/c_base.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="450,143,614,52"><b>1</b></div><div class="mk" data-b="1010,204,54,22"><b>2</b></div><div class="mk at-tr" data-b="450,259,614,368"><b>3</b></div><div class="mk" data-b="108,68,154,208"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>在书籍名称里填书名，最多 20 个字。</span></li><li><i>2</i><span>输入框右下角会显示已经写了多少字，写满以后就打不进去了。</span></li><li><i>3</i><span>在书籍简介里介绍故事讲什么，最多 2000 个字。读者在详情页里点开就能看到全文。</span></li><li><i>4</i><span>没有上传封面的时候，左边的默认封面上会直接显示你填的书名，方便先看个大概。</span></li></ol></figure>
+<h3>封面怎么来</h3>
+<p class="desc-p">封面有两个来源，按钮都在封面图的下面。点 <span class="btn">上传本地封面</span> 可以选电脑里的图，尺寸是 500×666，支持 jpg、png、webp，不能超过 5MB。点 <span class="btn">AI生成封面</span> <span class="new">新</span> 可以让 AI 按你的书名和简介画一张。</p>
+<div class="note">AI 生成封面的完整步骤在另一篇教程里：<a href="https://jphptk4rn7-stack.github.io/ai-tutorial/" target="_blank">封面生成、可变形象生成、衣橱生成</a>。AI 生成要用积分，生成之前会显示要用多少。</div>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>第 3 步：选分类、作品类型和标签</h2><p class="goal"><span>做完这步</span>选好书籍分类、作品类型，再把六组标签每组都选上。</p>
+<p class="desc-p">页面往下滚动一点，书籍简介下面就是这三项。</p>
+<figure class="shot"><div class="frame"><img src="img/c_kind.png" alt="" loading="lazy" width="800" height="160"><div class="mk" data-b="160,32,140,30"><b>1</b></div><div class="mk" data-b="160,80,200,30"><b>2</b></div><div class="mk" data-b="160,126,116,28"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>书籍分类选 <span class="btn">女频</span> 或者 <span class="btn">男频</span>。</span></li><li><i>2</i><span>作品类型 <span class="new">新</span> 选 <span class="btn">互动故事</span> 或者 <span class="btn">自由玩法</span>。这篇教程用互动故事演示。</span></li><li><i>3</i><span>点 <span class="btn">添加或修改标签</span>，打开「点击添加或修改标签」弹窗。</span></li></ol></figure>
+<h3>标签分六组，每一组都要选</h3>
+<figure class="shot"><div class="frame"><img src="img/c_tags.png" alt="" loading="lazy" width="1058" height="724"><div class="mk" data-b="25,72,700,420"><b>1</b></div><div class="mk" data-b="25,512,700,140"><b>2</b></div><div class="mk" data-b="739,102,296,110"><b>3</b></div><div class="mk" data-b="925,72,116,22"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>性向、背景、题材、情感基调这四组，每组只能选 1 个。点一下标签，标签变成橙色就是选中了，再点一下取消。</span></li><li><i>2</i><span>剧情亮点这一组最多可以选 5 个。</span></li><li><i>3</i><span>选中的标签会列在右边的「已选标签」里，点标签右上角的小叉也能取消。</span></li><li><i>4</i><span>不清楚标签显示在哪里，可以点 <span class="btn">APP显示位置示例</span> 看一眼。</span></li></ol></figure>
+<p class="desc-p">剧情亮点下面还有一组「角色亮点」，要在弹窗里往下滚动才看得到，很容易漏掉。</p>
+<figure class="shot"><div class="frame"><img src="img/c_tags_role.png" alt="" loading="lazy" width="1058" height="724"><div class="mk" data-b="25,398,700,250"><b>1</b></div><div class="mk" data-b="913,674,122,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在弹窗左边往下滚动，找到角色亮点这一组，最多可以选 5 个。</span></li><li><i>2</i><span>六组都选过以后，点 <span class="btn">确认</span>，弹窗关闭，选好的标签回到表单里。</span></li></ol></figure>
+<div class="tabwrap"><table class="ptab"><tr><th>分组</th><th>最多选几个</th><th>在 APP 里显示在哪</th></tr><tr><td class="nw">性向</td><td class="nw">1 个</td><td>书籍名称下方</td></tr><tr><td class="nw">背景</td><td class="nw">1 个</td><td>书籍名称下方</td></tr><tr><td class="nw">题材</td><td class="nw">1 个</td><td>书籍名称下方</td></tr><tr><td class="nw">情感基调</td><td class="nw">1 个</td><td>书籍名称下方</td></tr><tr><td class="nw">剧情亮点</td><td class="nw">5 个</td><td>书籍标签位置</td></tr><tr><td class="nw">角色亮点</td><td class="nw">5 个</td><td>书籍标签位置</td></tr></table></div>
+<figure class="shot"><div class="frame"><img src="img/c_tags_warn.png" alt="" loading="lazy" width="1058" height="724"><div class="mk" data-b="453,342,150,38"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>哪一组没选，点确认的时候弹窗里就会提示「请选择角色亮点」这样的字样，弹窗不会关。把提示的那一组补上再点确认。</span></li></ol></figure>
+<div class="note">标签会影响读者能不能在 APP 里按分类找到你的书，按故事的真实内容选。</div>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>第 4 步：选内容表现模式</h2><p class="goal"><span>做完这步</span>决定这本书是对话模式还是场景模式，场景模式还要选用哪个编辑器。</p>
+<p class="desc-p">内容表现模式决定读者看书时的画面，也决定下面还要填哪些内容。两种模式旁边都有示例图，可以对照着选。</p>
+<figure class="shot"><div class="frame"><img src="img/c_mode.png" alt="" loading="lazy" width="800" height="750"><div class="mk" data-b="160,22,200,76"><b>1</b></div><div class="mk" data-b="160,156,404,30"><b>2</b></div><div class="mk" data-b="160,202,262,228"><b>3</b></div><div class="mk" data-b="160,444,130,30"><b>4</b></div><div class="mk" data-b="160,496,272,30"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>这是上一步选好的书籍分类和作品类型。</span></li><li><i>2</i><span>选好的标签显示在这一行，想改就再点一次「添加或修改标签」。</span></li><li><i>3</i><span>内容表现模式选 <span class="btn">对话模式</span> 或者 <span class="btn">场景模式</span>。对话模式像聊天一样一句一句往下走，上手最简单；场景模式有背景、立绘和各种机制玩法，画面更丰富。</span></li><li><i>4</i><span>选了场景模式以后会多出「是否分章节」，一般选「是」，故事按章节一章一章更新。</span></li><li><i>5</i><span>还会多出「编辑器」这一项 <span class="new">新</span>，选 <span class="btn">编辑器1.0</span> 或者 <span class="btn">编辑器2.0（推荐）</span>。新书建议选 2.0。</span></li></ol></figure>
+<div class="warnbox">场景模式旁边写着「作品上线后，数据表现优秀将开放场景模式创作权限」。如果你的账号还选不了场景模式，先用对话模式写。</div>
+<h3>选对话模式要填什么</h3>
+<figure class="shot"><div class="frame"><img src="img/c_dialog.png" alt="" loading="lazy" width="800" height="750"><div class="mk" data-b="162,204,130,226"><b>1</b></div><div class="mk" data-b="162,462,286,284"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选中对话模式以后，「是否分章节」和「编辑器」这两项会收起来。</span></li><li><i>2</i><span>只多出一项「详情页背景」，选 <span class="btn">浅色背景</span> 或者 <span class="btn">深色背景</span>。一般用浅色背景，悬疑、暗黑一类的题材可以用深色背景。</span></li></ol></figure>
+<p class="desc-p">对话模式不用填第 5 步的内容，可以直接跳到第 6 步的「更新提示」。</p>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>第 5 步：场景模式补横版封面和精品简介</h2><p class="goal"><span>做完这步</span>场景模式多出来的三样内容：横版封面、精品作品简介、作品加载图片。</p>
+<p class="desc-p">选了场景模式，继续往下滚动，会看到下面这几项。</p>
+<figure class="shot"><div class="frame"><img src="img/c_cover.png" alt="" loading="lazy" width="800" height="750"><div class="mk at-tr" data-b="160,56,270,164"><b>1</b></div><div class="mk at-r" data-b="160,228,270,64"><b>2</b></div><div class="mk at-bl" data-b="124,86,30,22"><b>3</b></div><div class="mk at-tr" data-b="160,354,614,74"><b>4</b></div><div class="mk at-tr" data-b="160,494,170,254"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>横版封面的尺寸是 1080×630，显示在详情页最上面。</span></li><li><i>2</i><span>横版封面下面有两个按钮：<span class="btn">上传本地图片</span> 和 <span class="btn">AI生成横版封面</span> <span class="new">新</span>。支持 jpg、png、webp，不能超过 5MB。</span></li><li><i>3</i><span>每一项标题下面都有一个蓝色的「示例」，可以查看这一项在 APP 里显示的样子。</span></li><li><i>4</i><span>精品作品简介最多 25 个字，用一句话说出这本书最吸引人的地方。</span></li><li><i>5</i><span>作品加载图片的尺寸是 1080×2100，读者打开这本书、等待加载的时候看到的就是这张图。</span></li></ol></figure>
+<div class="note">精品作品简介和第 2 步的书籍简介是两样内容：书籍简介可以写很长，精品作品简介只有一句话。</div>
+</div></div></section>
+<section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>第 6 步：填加载文案、更新提示和推荐语</h2><p class="goal"><span>做完这步</span>把加载文案、更新提示、推荐语这几句短话填上。</p>
+<figure class="shot"><div class="frame"><img src="img/c_more.png" alt="" loading="lazy" width="800" height="750"><div class="mk at-tr" data-b="160,138,170,66"><b>1</b></div><div class="mk at-tr" data-b="160,299,614,74"><b>2</b></div><div class="mk at-tr" data-b="160,452,614,54"><b>3</b></div><div class="mk at-tr" data-b="160,627,460,54"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>作品加载图片下面也有 <span class="btn">上传本地图片</span> 和 <span class="btn">AI生成加载图</span> <span class="new">新</span> 两个按钮。</span></li><li><i>2</i><span>作品加载文案最多 28 个字，会显示在加载图片上，写一句让读者愿意等一下的话。</span></li><li><i>3</i><span>更新提示最多 15 个字，告诉读者这本书什么时候更新，比如「每周三、周六晚上更新」。</span></li><li><i>4</i><span>推荐语一共可以填 3 条，每条最多 15 个字。可以只填 1 条。</span></li></ol></figure>
+<p class="desc-p">更新提示和推荐语两种模式都有，都是选填。</p>
+</div></div></section>
+<section id="s7"><div class="wrap"><div class="panel"><h2><em>7</em>第 7 步：填推荐设置和角色卡，点确认创建</h2><p class="goal"><span>做完这步</span>把选填的视频、音乐、角色卡看一遍，然后点「确认创建」把书建出来。</p>
+<p class="desc-p">滚动到表单最下面，是「推荐设置」和「角色卡」。这两块都是选填，没有准备好可以先空着。</p>
+<figure class="shot"><div class="frame"><img src="img/c_promo.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="350,142,720,186"><b>1</b></div><div class="mk at-tr" data-b="350,377,720,186"><b>2</b></div><div class="mk" data-b="404,652,530,130"><b>3</b></div><div class="mk" data-b="1338,26,92,26"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>展示视频用来在推荐位上播放，格式是 mp4，不超过 22M，720P，H.264 编码，最大 1080×1920。点 <span class="btn">本地上传</span> 选文件。</span></li><li><i>2</i><span>背景音乐 BGM 支持 mp3 和 wav，不超过 5M。</span></li><li><i>3</i><span>角色卡里填主角、配角和视角。主角最多 10 个字，配角最多 20 个字，有多个角色的时候用顿号隔开；视角最多 10 个字，比如「第二人称」。</span></li><li><i>4</i><span>全部检查一遍以后，点右上角的 <span class="btn">确认创建</span>，书就建好了，会出现在「我的作品」里。</span></li></ol></figure>
+<div class="note">角色卡下面写着「此信息只在书籍简介中展示，不影响书籍内具体内容」。这里填的角色名只是给读者看的介绍，书里真正的角色要进编辑器以后在角色管理里建。</div>
+<h3>点完确认创建会看到什么</h3>
+<figure class="shot"><div class="frame"><img src="img/c_created.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="626,391,228,38"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>创建成功以后页面回到「我的作品」，中间弹出提示「创建成功，提审时需补全信息」。意思是书已经建好，没填的简介、封面等内容要在提审之前补上。</span></li></ol></figure>
+<p class="desc-p">在「我的作品」里点开刚建的书，进入作品详情。</p>
+<figure class="shot"><div class="frame"><img src="img/c_newbook.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="296,86,300,160"><b>1</b></div><div class="mk at-r" data-b="176,258,90,42"><b>2</b></div><div class="mk at-tr" data-b="1321,410,70,30"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>新书的状态是「未过审上线」「未发布」，下面是刚才选的标签和内容表现模式。</span></li><li><i>2</i><span>封面下面是书籍 ID。以后找编辑、反馈问题的时候报这个 ID 最快。</span></li><li><i>3</i><span>章节列表现在是空的，点 <span class="btn">新建章节</span> 就可以开始写第一章。</span></li></ol></figure>
+<div class="warnbox">创建和提审是两次检查。创建的时候只看书名、分类、作品类型和标签；提审的时候还会检查书籍简介，场景模式的书另外检查横版封面、精品作品简介、作品加载图片和作品加载文案。</div>
+<h3>每一项的要求汇总</h3>
+<div class="tabwrap"><table class="ptab"><tr><th>要填的内容</th><th>要求</th><th>什么时候填</th></tr><tr><td class="nw">书籍封面</td><td>500×666，jpg / png / webp，不超过 5MB</td><td>可以后补</td></tr><tr><td class="nw">书籍名称</td><td>最多 20 个字</td><td>创建时必填</td></tr><tr><td class="nw">书籍简介</td><td>最多 2000 个字</td><td>提审前补上</td></tr><tr><td class="nw">书籍分类、作品类型、书籍标签</td><td>标签六组每组都要选</td><td>创建时必填</td></tr><tr><td class="nw">详情页背景</td><td>浅色背景 / 深色背景</td><td>对话模式要选</td></tr><tr><td class="nw">是否分章节、编辑器</td><td>编辑器1.0 / 编辑器2.0（推荐）</td><td>场景模式要选</td></tr><tr><td class="nw">横版封面</td><td>1080×630，jpg / png / webp，不超过 5MB</td><td>场景模式，提审前补上</td></tr><tr><td class="nw">精品作品简介</td><td>最多 25 个字</td><td>场景模式，提审前补上</td></tr><tr><td class="nw">作品加载图片</td><td>1080×2100，jpg / png / webp，不超过 5MB</td><td>场景模式，提审前补上</td></tr><tr><td class="nw">作品加载文案</td><td>最多 28 个字</td><td>场景模式，提审前补上</td></tr><tr><td class="nw">更新提示</td><td>最多 15 个字</td><td>选填</td></tr><tr><td class="nw">推荐语 1～3</td><td>每条最多 15 个字</td><td>选填</td></tr><tr><td class="nw">展示视频</td><td>mp4，不超过 22M，720P，H.264 编码，最大 1080×1920</td><td>选填</td></tr><tr><td class="nw">背景音乐 BGM</td><td>mp3 / wav，不超过 5M</td><td>选填</td></tr><tr><td class="nw">角色卡：主角、配角、视角</td><td>主角最多 10 个字，配角最多 20 个字，视角最多 10 个字，顿号也算字数</td><td>选填</td></tr></table></div>
+</div></div></section>
+<section id="s8"><div class="wrap"><div class="panel"><h2><em>8</em>第 8 步：以后想改书籍信息</h2><p class="goal"><span>做完这步</span>书建好以后，书名、简介、封面、标签都还能改。</p>
+<p class="desc-p">在「我的作品」里点一下这本书，进入作品详情。</p>
+<figure class="shot"><div class="frame"><img src="img/c_detail.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="296,86,560,156"><b>1</b></div><div class="mk" data-b="1283,86,109,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>作品详情最上面显示这本书的书名、标签、简介和内容表现模式，就是新建时填的内容。</span></li><li><i>2</i><span>点右上角的 <span class="btn">修改书籍信息</span>，打开和新建时一样的表单。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_modify.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="1230,26,89,25"><b>1</b></div><div class="mk" data-b="1338,26,92,25"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>不想改了就点 <span class="btn">取消</span>，回到作品详情，内容保持原样。</span></li><li><i>2</i><span>改完以后点 <span class="btn">提交修改</span>，新的书籍信息才会保存。</span></li></ol></figure>
+<div class="warnbox">书籍信息正在审核的时候不能直接提交修改，页面会提示先撤销审核，撤销以后改完再重新提交。书籍信息和章节各有各的审核状态，互不影响。</div>
+<div class="note">在修改页面刷新浏览器会回到「我的作品」，没有点「提交修改」的改动不会保存。改完以后重新点进这本书核对一下。</div>
+<div class="note good">书建好以后，下一步就是新建章节、开始写正文。可以接着看<a href="https://jphptk4rn7-stack.github.io/ai-tutorial/branch-story/" target="_blank">《写一章分支剧情》</a>。</div>
+</div></div></section>
+<section id="video"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：从头到尾填一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作，3 分钟看完整张表单怎么填。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/创建书籍.mp4"></video></div></div></div></section>
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>点了「确认」，标签弹窗关不掉？</summary><div class="ans">有一组标签还没选。弹窗里会提示是哪一组，最常漏的是「角色亮点」，它在弹窗最下面，要往下滚动才看得到。六组都选上再点确认。</div></details><details><summary>为什么我选不了场景模式？</summary><div class="ans">场景模式要等作品上线以后、数据表现优秀才会开放。在这之前先用对话模式创作。</div></details><details><summary>编辑器 1.0 和 2.0 选哪个？</summary><div class="ans">新书建议选「编辑器 2.0（推荐）」。2.0 可以像写文档一样直接写剧情，再一键转换成画面；1.0 是一句一句添加。两个版本的编辑界面不一样，看教程的时候注意教程写的是哪个版本。</div></details><details><summary>封面和简介还没准备好，能先建书吗？</summary><div class="ans">可以。书名、分类、作品类型、标签填好就能创建，建好以后提示「创建成功，提审时需补全信息」。封面、简介等内容在提审之前到「修改书籍信息」里补上。注意 AI 生成封面要等书建好以后才能用。</div></details><details><summary>明明创建成功了，为什么提审的时候还说资料没填完？</summary><div class="ans">创建和提审是两次检查。提审时会检查书籍简介；场景模式的书还会检查横版封面、精品作品简介、作品加载图片和作品加载文案。书籍简介不能代替精品作品简介，两个输入框要分别填。</div></details><details><summary>已经写到第二章了，还能把「是否分章节」改成「否」吗？</summary><div class="ans">不能。章节超过一章以后，修改书籍信息时不能再把「是否分章节」改成「否」。这一项建书的时候就要想好。</div></details><details><summary>填到一半想先去找图，内容会保留吗？</summary><div class="ans">不会。离开或者刷新新建书籍页面以后，没有点「确认创建」的内容不会保留。可以先把必填的几项填好、点确认创建，图片之后再补。</div></details><details><summary>精品作品简介和书籍简介有什么区别？</summary><div class="ans">书籍简介最多 2000 个字，是完整的故事介绍。精品作品简介最多 25 个字，只有场景模式要填，用一句话写卖点。</div></details><details><summary>建好以后还能改书名吗？</summary><div class="ans">可以。在作品详情里点「修改书籍信息」，改完点「提交修改」。书籍信息在审核中的时候要先撤销审核才能改。</div></details><details><summary>主角有两个人，角色卡里怎么填？</summary><div class="ans">在主角一栏里用中文顿号隔开，比如「小雨、阿岚」。主角整栏最多 10 个字，配角整栏最多 20 个字，顿号也算在里面。</div></details></div></div></div></section>
+</main>
+<footer>看完了？去新建一本自己的书试试，比看十遍都管用。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
