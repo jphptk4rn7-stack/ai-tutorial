@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>官方素材库 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 官方素材库</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>打开</a><a href="#s2"><span>2</span>按分组找</a><a href="#s3"><span>3</span>筛一筛</a><a href="#s4"><span>4</span>看图收藏</a><a href="#s5"><span>5</span>音频</a><a href="#s6"><span>6</span>用到章节里</a><a href="#video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 · 基础功能</span>
+<h1>官方素材库：<em>现成的背景、立绘、音乐，怎么找、怎么用</em></h1>
+<p class="sub">写互动小说，图和音乐不一定都要自己准备。平台有一个官方素材库，背景、立绘、音乐、音效都能直接拿来用。这一篇讲怎么在里面快速找到合适的素材，怎么收藏和下载，以及怎么把它用到章节里。图文看完，下面还有一段完整操作的视频。</p><p class="verintro">素材管理弹窗在编辑器 1.0 和 2.0 里是同一个。最后一步「用到章节里」用 2.0 演示。</p>
+<ol class="route" style="--n:6"><li><a href="#s1"><em>1</em><b>打开</b><small>素材管理 → 官方素材</small></a></li><li><a href="#s2"><em>2</em><b>按分组找</b><small>类型、分类、分组</small></a></li><li><a href="#s3"><em>3</em><b>筛一筛</b><small>排序、画风、标签、搜索</small></a></li><li><a href="#s4"><em>4</em><b>看图收藏</b><small>大图、收藏、下载</small></a></li><li><a href="#s5"><em>5</em><b>音频</b><small>先试听</small></a></li><li><a href="#s6"><em>6</em><b>用到章节里</b><small>给这一行选素材</small></a></li></ol>
+<div class="hero-foot"><span>官方素材库里的内容会不断上新，你看到的分组和素材会比截图里的多。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>打开官方素材库</h2><p class="goal"><span>做完这步</span>素材管理弹窗顶部亮着的是「官方素材」。</p>
+<p class="desc-p">官方素材库是平台准备好的现成素材：背景、立绘、音乐、音效都有。自己没有图、没有音乐的时候，先来这里找。</p>
+<figure class="shot"><div class="frame"><img src="img/os_entry.png" alt="" loading="lazy" width="1320" height="110"><div class="mk at-l" data-b="893,55,70,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在作品详情页点 <span class="btn">素材管理</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/os_main.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-r" data-b="106,21,62,24"><b>1</b></div><div class="mk at-r" data-b="20,72,240,28"><b>2</b></div><div class="mk at-r" data-b="18,111,325,30"><b>3</b></div><div class="mk at-br" data-b="11,153,288,568"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>弹窗顶部有两个页签，点 <span class="btn">官方素材</span>。旁边的「个人素材」放的是你自己上传的。</span></li><li><i>2</i><span>第一排选素材类型：图片素材、音频素材、视频素材。</span></li><li><i>3</i><span>第二排是这个类型下面的分类。图片有背景、立绘、物品、脸模、CG、分镜。</span></li><li><i>4</i><span>左边是分组，点小三角可以展开子分组，括号里是素材数量。</span></li></ol></figure>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>按分类和分组一层层找</h2><p class="goal"><span>做完这步</span>右边只剩你点的那个分组里的素材。</p>
+<p class="desc-p">知道自己大概要什么的时候，按「类型 → 分类 → 分组」一层层点进去最快。下面以找一个校园里的男性角色为例。</p>
+<figure class="shot"><div class="frame"><img src="img/os_group.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-tr" data-b="78,111,44,30"><b>1</b></div><div class="mk at-r" data-b="12,338,286,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>图片素材下面，分类点 <span class="btn">立绘</span>。</span></li><li><i>2</i><span>左边展开「现代-男」，点下面的「校园」。右边列出的就都是校园里的男性角色。</span></li></ol></figure>
+<div class="note">卡片左上角带蓝色「多差分」标的，是同一个角色的一组图：姿势一样，衣服或者局部不一样。后面会讲怎么看一组里的每一张。</div>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>排序、画风、标签筛选、搜索</h2><p class="goal"><span>做完这步</span>会用素材上方这一排工具把范围缩小。</p>
+<p class="desc-p">一个分组里常常有几百上千张。素材上方有一排工具，可以再缩小范围。</p>
+<figure class="shot" style="--w:800px"><div class="frame"><img src="img/os_sort.png" alt="" loading="lazy" width="800" height="130"><div class="mk at-bl" data-b="56,9,94,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「排序」有两种：上新时间，新上的排前面；使用量，用的人多的排前面。</span></li></ol></figure>
+<figure class="shot" style="--w:800px"><div class="frame"><img src="img/os_style.png" alt="" loading="lazy" width="800" height="510"><div class="mk at-tr" data-b="198,24,80,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「画风」下拉里选一种，就只看这种画风的图。想看全部，再选回「全部」。</span></li></ol></figure>
+<figure class="shot" style="--w:800px"><div class="frame"><img src="img/os_filter.png" alt="" loading="lazy" width="800" height="300"><div class="mk" data-b="290,9,68,30"><b>1</b></div><div class="mk at-bl" data-b="459,176,56,25"><b>2</b></div><div class="mk at-l" data-b="621,240,72,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点进子分组以后，画风右边会多一个 <span class="btn">筛选</span>。</span></li><li><i>2</i><span>按标签挑，比如勾上「教师」。上面的「全部符合」是勾的标签都要有，「任意符合」是有一个就行。</span></li><li><i>3</i><span>下面会显示符合的数量，点 <span class="btn">确定</span>。</span></li></ol></figure>
+<p class="desc-p">筛选生效以后，「筛选」按钮右上角会有一个数字，表示用了几个标签。不想筛了，再点开按「清除」。</p>
+<h3>直接搜</h3>
+<figure class="shot"><div class="frame"><img src="img/os_search.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="1134,111,246,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>右上角的搜索框输入关键词，按回车。示例在立绘里搜「护士」，名字里带这两个字的都出来了。也可以输素材组或者素材的 ID。</span></li></ol></figure>
+<div class="note">搜索是在当前分类里搜的。在「立绘」下搜不到背景，在「音频素材」下搜不到图片。搜之前先点对类型和分类。搜完点搜索框右边的小叉，回到分组列表。</div>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>看大图、收藏、下载</h2><p class="goal"><span>做完这步</span>看中的素材进了「我的收藏」。</p>
+<figure class="shot"><div class="frame"><img src="img/os_card.png" alt="" loading="lazy" width="900" height="540"><div class="mk at-tr" data-b="398,11,104,28"><b>1</b></div><div class="mk at-r" data-b="114,200,120,20"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>勾上「只看多差分」，就只留带多差分的素材。</span></li><li><i>2</i><span>鼠标停在一张卡片上，旁边会弹出一张大图预览，卡片下方出现一排小图标，从左到右是：查看大图、复制ID、低质图片、添加收藏、下载。</span></li></ol></figure>
+<figure class="shot" style="--w:500px"><div class="frame"><img src="img/os_dl.png" alt="" loading="lazy" width="500" height="220"><div class="mk at-br" data-b="109,156,20,18"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>鼠标停在下载图标上，会显示今天还能下载几次。</span></li></ol></figure>
+<h3>点开卡片，看一组里的每一张</h3>
+<p class="desc-p">直接点卡片，会打开大图查看器。</p>
+<figure class="shot"><div class="frame"><img src="img/os_viewer.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="628,666,224,126"><b>1</b></div><div class="mk at-l" data-b="1382,296,74,100"><b>2</b></div><div class="mk at-br" data-b="22,15,26,26"><b>3</b></div><div class="mk at-bl" data-b="1244,11,60,34"><b>4</b></div><div class="mk at-bl" data-b="1314,11,90,34"><b>5</b></div><div class="mk at-bl" data-b="1425,13,30,30"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>下面一排小图是这一组里的全部差分，点哪张看哪张。标题里的 (1/2) 表示这一组一共 2 张，现在是第 1 张。</span></li><li><i>2</i><span>左右两边的箭头切到上一组、下一组，不用关掉再点。</span></li><li><i>3</i><span>点左上角的星星，把这一组加进「我的收藏」。</span></li><li><i>4</i><span>点 <span class="btn">下载</span>，把当前这一张存到电脑上。</span></li><li><i>5</i><span>要一次下好几张，点 <span class="btn">批量操作</span>。</span></li><li><i>6</i><span>看完点右上角的叉，或者按 Esc。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/os_batch.png" alt="" loading="lazy" width="1480" height="110"><div class="mk at-bl" data-b="1213,11,62,34"><b>1</b></div><div class="mk" data-b="1296,11,88,34"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点了批量操作，顶部换成这一排按钮，下面每张小图的左上角也多出一个勾选框。可以一张张勾，也可以点「全选」。</span></li><li><i>2</i><span>勾好以后点 <span class="btn">批量下载</span>。鼠标停在上面会显示今天剩余的下载次数。</span></li></ol></figure>
+<div class="note">查看器最下面一行写着快捷键：左右方向键切换单张，Shift 加左右方向键切换素材组，滚轮缩放，按住鼠标可以拖着看。</div>
+<h3>我的收藏</h3>
+<figure class="shot"><div class="frame"><img src="img/os_fav.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-bl" data-b="1232,166,64,26"><b>1</b></div><div class="mk at-tr" data-b="107,686,96,26"><b>2</b></div><div class="mk" data-b="319,164,66,28"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在素材列表右上角点 <span class="btn">我的收藏</span>，收藏过的都在这里。</span></li><li><i>2</i><span>收藏多了可以自己建分组来放。</span></li><li><i>3</i><span>「批量管理」用来一次整理多个收藏。在素材上点右键，可以单独把它移到别的分组。</span></li></ol></figure>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>音频素材：先试听</h2><p class="goal"><span>做完这步</span>会在「音频素材」里找音乐和音效，并且试听。</p>
+<figure class="shot"><div class="frame"><img src="img/os_audio.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-tr" data-b="103,72,74,28"><b>1</b></div><div class="mk at-r" data-b="18,111,195,30"><b>2</b></div><div class="mk at-tr" data-b="395,215,36,18"><b>3</b></div><div class="mk at-r" data-b="321,275,104,36"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>类型点 <span class="btn">音频素材</span>。</span></li><li><i>2</i><span>分类有背景音乐、音效、配音。左边的分组是按风格和情绪分的，比如抒情、快乐、伤感、悬疑恐怖。</span></li><li><i>3</i><span>每张卡片右上角是时长。</span></li><li><i>4</i><span>点 <span class="btn">试听</span> 开始播放，再点一下暂停。</span></li></ol></figure>
+<p class="desc-p">音频卡片下方的小图标和图片差不多：复制ID、低质反馈、添加收藏、下载，只是没有「查看大图」。</p>
+</div></div></section>
+<section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>把官方素材用到章节里</h2><p class="goal"><span>做完这步</span>格式化区域里背景图那一行带着「官方」标。</p>
+<p class="desc-p">在素材管理里是「逛」，真正用的时候，是在章节里给某一行选素材。下面用背景图演示，立绘、音乐、音效的选法一样。示例用的是编辑器 2.0。</p>
+<figure class="shot"><div class="frame"><img src="img/os_edit_entry.png" alt="" loading="lazy" width="1384" height="100"><div class="mk at-bl" data-b="30,58,76,31"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>章节编辑页顶部也有 <span class="btn">素材</span>，点开是同一个弹窗，只是默认停在「个人素材」。</span></li></ol></figure>
+<p class="desc-p">先在自由文本区写一行「【背景图】办公室」，点右下角的橙色箭头做格式转换。这时「办公室」只是一句提示，还没有图。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/os_rowmenu.png" alt="" loading="lazy" width="640" height="270"><div class="mk at-l" data-b="384,165,20,20"><b>1</b></div><div class="mk at-r" data-b="402,179,188,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在格式化区域里，点背景图这一行右边的三个点。</span></li><li><i>2</i><span>在弹出的菜单里点 <span class="btn">编辑</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:820px"><div class="frame"><img src="img/os_bgdlg.png" alt="" loading="lazy" width="900" height="556"><div class="mk at-bl" data-b="680,70,80,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在「添加背景图」弹窗里点 <span class="btn">选择素材</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/os_pick_tab.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-r" data-b="106,21,62,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>素材弹窗打开以后，点顶部的 <span class="btn">官方素材</span>，照前面几步的办法找图，找到以后直接点那张卡片。</span></li></ol></figure>
+<figure class="shot" style="--w:820px"><div class="frame"><img src="img/os_bgset.png" alt="" loading="lazy" width="900" height="556"><div class="mk at-l" data-b="222,96,166,358"><b>1</b></div><div class="mk at-bl" data-b="608,154,208,24"><b>2</b></div><div class="mk at-l" data-b="757,497,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>回到「添加背景图」，橙色框里是手机上能看到的范围，两边会被裁掉。</span></li><li><i>2</i><span>右边显示这张素材的 ID。</span></li><li><i>3</i><span>确认没问题就点 <span class="btn">使用</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/os_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-bl" data-b="743,274,392,38"><b>1</b></div><div class="mk at-l" data-b="1164,153,290,636"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>背景图这一行前面多了「官方」两个字，后面是素材的名字，说明用的是官方素材。</span></li><li><i>2</i><span>右边预览区已经换上了这张背景。</span></li></ol></figure>
+<div class="note">用完记得点右上角的「保存」。背景图更多的设置在《设置背景图》里讲，音乐和音效在《添加背景音乐和音效》里讲。</div>
+</div></div></section>
+<section id="video"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：从头到尾操作一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/官方素材库.mp4"></video></div></div></div></section>
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>官方素材和个人素材有什么区别？</summary><div class="ans">官方素材是平台准备的，所有作者都能看到；个人素材是你自己上传的，只有你自己能用。两边在同一个弹窗里，用顶部的页签切换。</div></details><details><summary>搜不到想要的素材怎么办？</summary><div class="ans">先确认类型和分类点对了，搜索只在当前分类里找。再换个说法试试，比如「办公室」搜不到就搜「公司」。还是没有，就按分组一层层翻，或者自己上传。</div></details><details><summary>多差分是什么？</summary><div class="ans">由一张基础图衍生出来、局部有差别的一组图，比如同一个角色换了几套衣服。点开卡片，下面一排小图就是这一组的全部。</div></details><details><summary>下载有次数限制吗？</summary><div class="ans">有，按天算。鼠标停在下载图标上，能看到今天还剩几次。只是在章节里用官方素材，不需要下载。</div></details><details><summary>收藏的素材在哪里看？</summary><div class="ans">在素材列表右上角点「我的收藏」。收藏多了可以在里面新建分组整理。</div></details><details><summary>在章节里选了官方素材，怎么看出来？</summary><div class="ans">格式化区域里这一行会带「官方」两个字，后面跟着素材的名字。</div></details></div></div></div></section>
+</main>
+<footer>看完了？打开素材管理，给你书里的第一个场景挑一张背景试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
