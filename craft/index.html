@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成玩法：挑几样材料，按组合出结果（以做饭为例） · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 合成玩法</small></div><nav class="topnav" data-ver="opt"><a href="#opt-s1"><span>1</span>配方</a><a href="#opt-s2"><span>2</span>建变量</a><a href="#opt-s3"><span>3</span>灶台</a><a href="#opt-s4"><span>4</span>放食材</a><a href="#opt-s5"><span>5</span>开锅</a><a href="#opt-s6"><span>6</span>四道菜</a><a href="#opt-s7"><span>7</span>背景和预览</a><a href="#opt-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav><nav class="topnav" data-ver="ui"><a href="#ui-s1"><span>1</span>准备段落</a><a href="#ui-s2"><span>2</span>上传素材</a><a href="#ui-s3"><span>3</span>背景和面板</a><a href="#ui-s4"><span>4</span>四个数字</a><a href="#ui-s5"><span>5</span>下锅按钮</a><a href="#ui-s6"><span>6</span>用完了按钮</a><a href="#ui-s7"><span>7</span>另外两种食材</a><a href="#ui-s8"><span>8</span>不做了</a><a href="#ui-s9"><span>9</span>插入面板</a><a href="#ui-s10"><span>10</span>预览</a><a href="#ui-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>合成玩法：挑几样材料，按组合出结果<em>（以做饭为例）</em></h1>
+<p class="sub">合成玩法的本质是三样东西：几种带数量的材料，一个记「放了什么」的数，一张「什么组合出什么结果」的配方表。读者每放一样材料，库存减 1，同时把这种材料对应的数加到那个数上；放够了就按加起来的数查配方，对得上出成品，对不上出失败品，材料用完的不能再放。示例用做饭来演示：灵米、仙菇、辣椒是三种材料，挑两样下锅，出仙菇焖饭、麻辣炒饭、香辣仙菇三道菜，乱放出黑暗料理。把食材换成药材、矿石、碎片，把菜换成丹药、装备、道具，就是炼药、锻造、合成道具、调酒、配香水。这一篇有两种做法，挑一种照着做就行，在下面点一下切换：选项版，每次在选项里挑一样下锅，写几行就能用；自定义UI版，做一个灶台界面，点按钮下锅。全程用面板点选，不用记格式。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_选项版.mp4" poster="img/fx_opt.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>选项版：先看到锅里放了几样、每种食材还剩几份，再从选项里挑。放了灵米和仙菇，出的是仙菇焖饭。</figcaption></figure><figure class="fxv"><video src="video/fx_自定义UI版.mp4" poster="img/fx_ui.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>自定义UI版：点食材下面的「下锅」，剩余份数和锅里的数当场变。放够两样自动开锅，同样出仙菇焖饭。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<div class="verswitch"><button type="button" data-setver="opt" class="on">选项版<small>只写文字，每次在选项里挑一样下锅</small></button><button type="button" data-setver="ui">自定义UI版<small>做一个灶台界面，点按钮下锅，数字当场变</small></button></div>
+<div data-ver="opt"><p class="verintro">不用做图，全靠段落、选项、计算和跳转。适合想快点做出来，或者手头没有界面图的时候。示例在《从临时工到三界CEO》第 34 章「教程示例：做饭合成」。</p><ol class="route" style="--n:7"><li><a href="#opt-s1"><em>1</em><b>想清楚配方</b><small>每种食材一个数</small></a></li><li><a href="#opt-s2"><em>2</em><b>建变量</b><small>批量建五个</small></a></li><li><a href="#opt-s3"><em>3</em><b>灶台</b><small>四个选项，用完上锁</small></a></li><li><a href="#opt-s4"><em>4</em><b>放食材</b><small>扣库存、往锅里加数</small></a></li><li><a href="#opt-s5"><em>5</em><b>开锅</b><small>按锅里的数分菜</small></a></li><li><a href="#opt-s6"><em>6</em><b>四道菜</b><small>加属性、清空锅</small></a></li><li><a href="#opt-s7"><em>7</em><b>背景和预览</b><small>加背景图，把几种搭配都试一遍</small></a></li></ol></div><div data-ver="ui"><p class="verintro">用自定义UI 做一个灶台界面：锅里放了几样、三种食材各剩几份都显示在界面上，点「下锅」当场变，食材用完按钮变灰。要自己准备几张图。示例在《从临时工到三界CEO》第 37 章「教程示例：做饭面板版」。</p><ol class="route" style="--n:7"><li><a href="#ui-s1"><em>1</em><b>准备段落</b><small>开头和四道菜先写好</small></a></li><li><a href="#ui-s2"><em>2</em><b>上传素材</b><small>五张图</small></a></li><li><a href="#ui-s3"><em>3</em><b>背景和面板</b><small>新建自定义页面</small></a></li><li><a href="#ui-s4"><em>4</em><b>四个数字</b><small>锅里几样、各剩几份</small></a></li><li><a href="#ui-s5"><em>5</em><b>下锅按钮</b><small>扣库存、加数、放够就开锅</small></a></li><li><a href="#ui-s6"><em>6</em><b>用完了按钮</b><small>灰色的，点了给提示</small></a></li><li><a href="#ui-s7"><em>7</em><b>另外两种食材</b><small>复制图层，只改几处</small></a></li><li><a href="#ui-s8"><em>8</em><b>不做了</b><small>离开的按钮</small></a></li><li><a href="#ui-s9"><em>9</em><b>插入面板</b><small>放进段落，转换保存</small></a></li><li><a href="#ui-s10"><em>10</em><b>预览</b><small>把几种搭配都试一遍</small></a></li></ol></div>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+<section id="opt-s1" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>1</em>先想清楚配方：每种食材定一个数</h2><p class="goal"><span>做完这步</span>知道每种搭配加起来是几，哪几个数对应哪道菜。</p>
+<p class="desc-p">编辑器里没有现成的「合成」功能，用变量加法就能做出来。给三种食材各定一个数：灵米是 1，仙菇是 2，辣椒是 4。读者每放一样，就把这个数加到「锅里」上。放够两样以后看「锅里」是几，就知道放了哪两样。</p>
+<div class="cmdbox"><div class="cmd">灵米 1 + 仙菇 2 = 3 → 仙菇焖饭
+灵米 1 + 辣椒 4 = 5 → 麻辣炒饭
+仙菇 2 + 辣椒 4 = 6 → 香辣仙菇
+灵米 + 灵米 = 2、仙菇 + 仙菇 = 4、辣椒 + 辣椒 = 8 → 黑暗料理</div></div>
+<div class="note">数要选 1、2、4 这样一个比一个翻倍的，任意两样加起来才不会撞数。如果用 1、2、3，「灵米 + 辣椒」和「仙菇 + 仙菇」都是 4，就分不清了。有第四种食材就用 8，第五种用 16。</div>
+</div></div></section>
+<section id="opt-s2" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>2</em>批量建五个变量</h2><p class="goal"><span>做完这步</span>变量管理的「APP不显示」里多了五个数值变量，三种食材各有 2 份。</p>
+<p class="desc-p">三种食材各用一个变量记还剩几份；「锅里」记放进去的食材加起来是几；「已放」记这一锅放了几样。</p>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/a_entry.png" alt="" loading="lazy" width="700" height="120"><div class="mk at-b" data-b="116,12,78,34"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点工具栏的 <span class="btn">数值</span>，在下拉里点「变量」，打开变量管理。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/a_tab.png" alt="" loading="lazy" width="1184" height="330"><div class="mk at-b" data-b="78,136,76,30"><b>1</b></div><div class="mk at-r" data-b="14,220,208,28"><b>2</b></div><div class="mk at-b" data-b="973,80,106,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点「APP不显示」页签。</span></li><li><i>2</i><span>点左边的「无分类」。</span></li><li><i>3</i><span>点 <span class="btn">批量创建变量</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/a_batch.png" alt="" loading="lazy" width="962" height="726"><div class="mk at-tr" data-b="31,140,900,130"><b>1</b></div><div class="mk at-l" data-b="819,662,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一行写一个变量，格式是「变量名 变量类型 初始值」。把下面五行填进去，三种食材的初始值是 2，表示开局各有 2 份。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，提示「变量创建成功」。</span></li></ol></figure>
+<div class="cmdbox"><div class="cmd">灵米 数值 2
+仙菇 数值 2
+辣椒 数值 2
+锅里 数值 0
+已放 数值 0</div></div>
+<figure class="shot"><div class="frame"><img src="img/a_done.png" alt="" loading="lazy" width="1184" height="740"><div class="mk" data-b="228,486,944,240"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>五个变量建好了。点右上角的叉关掉变量管理。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s3" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>3</em>灶台：四个选项，食材用完就上锁</h2><p class="goal"><span>做完这步</span>「后厨灶台」里有三个放食材的选项和一个「不做了」，放食材的选项都带「至少有 1 份」的条件。</p>
+<p class="desc-p">把首个段落改名叫「食堂后厨」，写一句旁白。旁白直接写正文，前面不要加「旁白：」，加了会被当成一个名叫「旁白」的角色在说话。另起一行打一个「【」。</p>
+<figure class="shot"><div class="frame"><img src="img/b_list.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="332,430,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「跳转」，紧接着打一个「#」，打开跳转面板。</span></li></ol></figure>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/b_newpara.png" alt="" loading="lazy" width="720" height="330"><div class="mk at-tr" data-b="143,150,447,36"><b>1</b></div><div class="mk at-l" data-b="466,260,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在「跳转至」里点「新建段落」，段落名填「后厨灶台」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，再点跳转面板的确认。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/b_first.png" alt="" loading="lazy" width="868" height="260"><div class="mk at-b" data-b="24,101,406,48"><b>1</b></div><div class="mk at-b" data-b="444,169,416,46"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>首个段落写完了：一句旁白，跳到「后厨灶台」。</span></li><li><i>2</i><span>「后厨灶台」段落自动建好了。</span></li></ol></figure>
+<p class="desc-p">在「后厨灶台」里写一句旁白，把锅里放了几样、三种食材各剩几份显示出来。写到要显示数字的地方打一个「{」，在列表里选变量。然后另起一行打「【」。</p>
+<figure class="shot"><div class="frame"><img src="img/c_optmenu.png" alt="" loading="lazy" width="868" height="600"><div class="mk at-l" data-b="46,378,172,26"><b>1</b></div><div class="mk at-r" data-b="222,314,214,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的列表里点「选项」，右边会展开一个小菜单。</span></li><li><i>2</i><span>在右边展开的小菜单里再点「选项」，然后打一个「#」，打开选项设置。</span></li></ol></figure>
+<p class="desc-p">先配选项一。选项内容填「放灵米」，点「添加条件」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/c_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,127,582,32"><b>1</b></div><div class="mk at-l" data-b="576,416,122,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「灵米」，中间选「≥」，右边填 1。意思是至少还有 1 份灵米才能选。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到选项设置。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_opt1.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,214,380,48"><b>1</b></div><div class="mk at-r" data-b="140,278,380,36"><b>2</b></div><div class="mk at-r" data-b="201,358,400,34"><b>3</b></div><div class="mk at-r" data-b="198,453,200,34"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>选项内容是「放灵米」。</span></li><li><i>2</i><span>跳转条件是刚才加的「灵米 ≥ 1」。</span></li><li><i>3</i><span>不满足条件时保持「显示」，解锁文案填「灵米用完了」。灵米用完以后，这个选项还在，但会上锁并显示这句话。</span></li><li><i>4</i><span>「选项跳转至」新建一个段落，也叫「放灵米」。</span></li></ol></figure>
+<p class="desc-p">往下滚，选项二照同样的办法配：内容「放仙菇」，条件「仙菇 ≥ 1」，解锁文案「仙菇用完了」，跳到新建段落「放仙菇」。面板默认只有两个选项，还要再加两个。</p>
+<figure class="shot"><div class="frame"><img src="img/c_add.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="24,619,144,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">添加空白选项</span>，下面多出「选项3」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_opt3.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,238,380,48"><b>1</b></div><div class="mk at-r" data-b="140,302,380,36"><b>2</b></div><div class="mk at-r" data-b="201,382,400,34"><b>3</b></div><div class="mk at-r" data-b="198,476,200,34"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>选项三填「放辣椒」。</span></li><li><i>2</i><span>条件是「辣椒 ≥ 1」。</span></li><li><i>3</i><span>解锁文案填「辣椒用完了」。</span></li><li><i>4</i><span>跳到新建段落「放辣椒」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_opt4.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,370,380,48"><b>1</b></div><div class="mk at-r" data-b="198,475,200,34"><b>2</b></div><div class="mk at-l" data-b="677,679,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>再添加一个选项，填「不做了」，不用加条件。</span></li><li><i>2</i><span>跳到新建段落「离开后厨」。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，四个选项写进文本区。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_text.png" alt="" loading="lazy" width="868" height="560"><div class="mk at-tr" data-b="24,283,406,264"><b>1</b></div><div class="mk at-l" data-b="444,232,416,240"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>四个选项和它们的条件、跳转都写好了。</span></li><li><i>2</i><span>四个新段落也自动建好了。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s4" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>4</em>放食材：扣一份库存，往锅里加数</h2><p class="goal"><span>做完这步</span>「放灵米」里有三条计算和两行跳转；「放仙菇」「放辣椒」照样写好。</p>
+<p class="desc-p">点到「放灵米」段落，写一句旁白「你往锅里放了一份灵米。」。下面要加三条计算，每一条都是另起一行打「【」，点「计算」，再打「#」。</p>
+<figure class="shot"><div class="frame"><img src="img/d_minus.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="615,84,50,32"><b>2</b></div><div class="mk at-b" data-b="354,130,254,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>第一条扣库存：变量选「灵米」。</span></li><li><i>2</i><span>把加号改成减号。</span></li><li><i>3</i><span>第二行填 1，意思是灵米减 1。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，得到「【计算】{灵米}={灵米}-1」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/d_pot.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="354,130,254,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>第二条往锅里加数：变量选「锅里」。</span></li><li><i>2</i><span>第二行填灵米对应的数 1。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，得到「【计算】{锅里}={锅里}+1」。</span></li></ol></figure>
+<p class="desc-p">第三条记这一锅放了几样：变量选「已放」，同样加 1。</p>
+<p class="desc-p">最后判断放够两样没有。另起一行打「【」点「跳转」，打「#」，在跳转面板里点「添加空白条件跳转」，「跳转至」新建段落「开锅」，再点「添加条件」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/e_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,127,582,32"><b>1</b></div><div class="mk at-l" data-b="576,416,122,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>条件填「已放 ≥ 2」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到跳转面板。</span></li></ol></figure>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/e_jumps.png" alt="" loading="lazy" width="716" height="518"><div class="mk at-r" data-b="140,120,382,84"><b>1</b></div><div class="mk at-r" data-b="140,354,314,32"><b>2</b></div><div class="mk at-l" data-b="572,455,122,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>放够两样，就跳到「开锅」。</span></li><li><i>2</i><span>「若不满足上方跳转条件则」选已有的「后厨灶台」，回去再挑一样。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，两行跳转写进文本区。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/e_done.png" alt="" loading="lazy" width="868" height="640"><div class="mk at-tr" data-b="24,364,406,120"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「放灵米」写完了：三条计算，放够两样去「开锅」，不够回「后厨灶台」。</span></li></ol></figure>
+<p class="desc-p">「放仙菇」「放辣椒」做法一模一样，只换两处：扣的是各自的库存，往锅里加的数分别是 2 和 4。</p>
+<figure class="shot"><div class="frame"><img src="img/f_rest.png" alt="" loading="lazy" width="868" height="640"><div class="mk at-r" data-b="24,68,406,150"><b>1</b></div><div class="mk at-r" data-b="24,304,406,144"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「放仙菇」：仙菇减 1，锅里加 2。</span></li><li><i>2</i><span>「放辣椒」：辣椒减 1，锅里加 4。</span></li></ol></figure>
+<p class="desc-p">「离开后厨」写一句旁白，再打「【」选「章节末尾」。</p>
+</div></div></section>
+<section id="opt-s5" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>5</em>开锅：按锅里的数分出四种结果</h2><p class="goal"><span>做完这步</span>「开锅」里有三行条件跳转和一行兜底的跳转，四个结果段落自动建好。</p>
+<p class="desc-p">点到「开锅」段落，写一句旁白。另起一行打「【」点「跳转」，打「#」。点「添加空白条件跳转」，「跳转至」新建段落「仙菇焖饭」，点「添加条件」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/f_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,127,582,32"><b>1</b></div><div class="mk at-l" data-b="576,416,122,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「锅里」，中间用默认的「=」，右边填 3。灵米加仙菇正好是 3。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到跳转面板。</span></li></ol></figure>
+<p class="desc-p">再点两次「添加空白条件跳转」，照同样的办法加另外两道菜。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/f_jumps.png" alt="" loading="lazy" width="716" height="678"><div class="mk at-r" data-b="140,132,382,84"><b>1</b></div><div class="mk at-r" data-b="140,283,382,84"><b>2</b></div><div class="mk at-r" data-b="140,514,314,32"><b>3</b></div><div class="mk at-l" data-b="572,615,122,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>跳转 2：锅里 = 5，跳到新建段落「麻辣炒饭」。</span></li><li><i>2</i><span>跳转 3：锅里 = 6，跳到新建段落「香辣仙菇」。</span></li><li><i>3</i><span>三条都不满足的，跳到新建段落「黑暗料理」。放了两份一样的食材就会走到这里。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，四行跳转写进文本区。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/f_done.png" alt="" loading="lazy" width="868" height="640"><div class="mk at-tr" data-b="24,413,406,96"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「开锅」写完了：3、5、6 各去一道菜，其余都是黑暗料理。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s6" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>6</em>四道菜：加属性，然后把锅清空</h2><p class="goal"><span>做完这步</span>四个结果段落各有一句旁白、一条加减属性的计算，最后都跳到「收拾灶台」。</p>
+<p class="desc-p">点到「仙菇焖饭」段落，写一句旁白。另起一行打「【」点「计算」，打「#」。</p>
+<figure class="shot"><div class="frame"><img src="img/g_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="354,130,254,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>变量选要加的属性，示例选的是「体力」。</span></li><li><i>2</i><span>第二行填 5，吃了这道菜体力加 5。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，得到「【计算】{体力}={体力}+5」。</span></li></ol></figure>
+<p class="desc-p">再另起一行打「【」点「跳转」，打「#」，新建一个段落「收拾灶台」。</p>
+<figure class="shot"><div class="frame"><img src="img/g_done.png" alt="" loading="lazy" width="868" height="640"><div class="mk at-tr" data-b="24,314,406,72"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「仙菇焖饭」写完了：一句旁白，体力加 5，跳到「收拾灶台」。</span></li></ol></figure>
+<p class="desc-p">另外三个段落照着写，只换旁白和属性。</p>
+<figure class="shot"><div class="frame"><img src="img/h_dishes.png" alt="" loading="lazy" width="868" height="640"><div class="mk at-r" data-b="24,132,406,72"><b>1</b></div><div class="mk at-r" data-b="24,290,406,72"><b>2</b></div><div class="mk at-r" data-b="24,448,406,72"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>「麻辣炒饭」：法力值加 5。</span></li><li><i>2</i><span>「香辣仙菇」：魅力值加 5。</span></li><li><i>3</i><span>「黑暗料理」：体力减 3。</span></li></ol></figure>
+<p class="desc-p">最后写「收拾灶台」。做完一锅以后要把「锅里」和「已放」清零，不然下一锅会接着上一锅的数往上加。打「【」点「计算」，打「#」。</p>
+<figure class="shot"><div class="frame"><img src="img/h_zero.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,584,32"><b>1</b></div><div class="mk at-l" data-b="592,388,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「锅里」。选好以后先点第二行右边的垃圾桶删掉第二行，再把等号右边的下拉框改成「固定值」，值填 0。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，得到「【计算】{锅里}=0」。</span></li></ol></figure>
+<p class="desc-p">「已放」也照这样设成 0。最后打「【」点「跳转」，打「#」，选已有的「后厨灶台」。</p>
+<figure class="shot"><div class="frame"><img src="img/h_done.png" alt="" loading="lazy" width="868" height="640"><div class="mk at-tr" data-b="24,534,406,72"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「收拾灶台」写完了：两个数清零，回到「后厨灶台」接着做下一锅。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s7" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>7</em>加一张背景图，转换保存，预览时把几种搭配都试一遍</h2><p class="goal"><span>做完这步</span>首个段落里有一行背景图；转换没有校验警告；预览里三道菜、黑暗料理、上锁都对。</p>
+<p class="desc-p">先给这一章配一张背景图，预览出来的画面才不是黑底。把文本区滚回最上面，点到首个段落名「食堂后厨」那一行的末尾，另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/bg_menu.png" alt="" loading="lazy" width="868" height="420"><div class="mk at-r" data-b="46,314,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的列表里点「背景图」，紧接着打一个「#」，打开「添加背景图」。</span></li></ol></figure>
+<p class="desc-p">在「添加背景图」里点 <span class="btn">选择素材</span>，打开素材管理，切到「官方素材」。</p>
+<figure class="shot"><div class="frame"><img src="img/bg_search.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="1134,111,246,32"><b>1</b></div><div class="mk at-r" data-b="434,209,124,190"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在右上角的搜索框里输入「厨房」，按回车。</span></li><li><i>2</i><span>点一张喜欢的图，进到大图。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/bg_use.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="1174,11,60,34"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点右上角的 <span class="btn">使用</span>，回到「添加背景图」，再点一次那里的「使用」。</span></li></ol></figure>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/bg_line.png" alt="" loading="lazy" width="868" height="180"><div class="mk at-b" data-b="24,92,406,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>首个段落名下面多了一行「【背景图】」，后面是图的名字。</span></li></ol></figure>
+<p class="desc-p">然后点文本区右下角的橙色箭头做格式转换。</p>
+<figure class="shot"><div class="frame"><img src="img/i_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="391,395,698,54"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>提示「成功转换 12 段 67 行」，没有校验警告。点「知道了」，再点右上角的「保存」。</span></li></ol></figure>
+<p class="desc-p">点 <span class="btn">预览</span>，选「预览本章」，先点「恢复初始值」再点「确认」。点过开场那一句，就到了灶台。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_opts.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-r" data-b="46,449,288,36"><b>1</b></div><div class="mk at-r" data-b="46,500,288,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>开局三种食材各 2 份。先点「放灵米」。</span></li><li><i>2</i><span>回到灶台以后再点「放仙菇」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_one.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>放了一样以后回到灶台：锅里已经放了 1 样，灵米剩 1 份。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_dish1.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>灵米加仙菇，出的是仙菇焖饭。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_after1.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>回到灶台，锅清空了，灵米和仙菇各剩 1 份。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_dish2.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第二锅放灵米和辣椒，出的是麻辣炒饭。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_lock.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-r" data-b="46,431,288,54"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>灵米用完了，「放灵米」上了锁，下面显示「灵米用完了」。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_dish3.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第三锅放仙菇和辣椒，出的是香辣仙菇。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_alllock.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-r" data-b="46,397,288,190"><b>1</b></div><div class="mk at-r" data-b="46,601,288,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>三种食材都用完了，三个选项全部上锁。</span></li><li><i>2</i><span>只剩「不做了」能点。</span></li></ol></figure></div>
+<p class="desc-p">再重新预览一次，这回连着放两份灵米。</p>
+<figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_dark.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>锅里是 2，三个配方都对不上，出的是黑暗料理。</span></li></ol></figure>
+<div class="note good">三种搭配各出各的菜，乱放出黑暗料理，食材用完会上锁，做饭就做通了。</div>
+</div></div></section><section id="opt-video" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：选项版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作。配音是机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/做饭合成_选项版.mp4"></video></div></div></div></section>
+<section id="ui-s1" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>1</em>先把开头和四道菜的段落写好，转换一次</h2><p class="goal"><span>做完这步</span>章节里有「后厨」「灶台前」「掀锅盖」和几个结果段落，并且点过一次格式转换。</p>
+<p class="desc-p">自定义UI版不需要「放灵米」「放仙菇」「放辣椒」这三个段落，扣库存、往锅里加数都交给面板上的按钮。配方和选项版一样（点上面的「选项版」，看第 1 步）；要用的五个变量「灵米」「仙菇」「辣椒」「锅里」「已放」，建法也和选项版一样（看第 2 步）。剩下的段落照选项版的写法写：开头一句旁白，「掀锅盖」按锅里的数分四种结果，四道菜各加减一个属性，最后把锅清空。示例放在新的一章里，同一本书里段落名不能重复，所以名字和选项版略有不同。</p>
+<div class="cmdbox"><div class="cmd">【首个段落】后厨
+【背景图】普通厨房2.webp
+午休时间，食堂后厨没人，你打算自己开火做点吃的。
+【跳转】灶台前
+
+【段落】灶台前
+你站到灶台前，把食材一样样摆开。
+
+【段落】掀锅盖
+你盖上锅盖焖了一会儿，掀开一看。
+【条件跳转】出仙菇焖饭，{锅里}=3
+【条件跳转】出麻辣炒饭，{锅里}=5
+【条件跳转】出香辣仙菇，{锅里}=6
+【跳转】出黑暗料理
+
+【段落】出仙菇焖饭
+灵米吸饱了仙菇的汤汁，一锅仙菇焖饭出锅了。
+【计算】{体力}={体力}+5
+【跳转】刷锅
+
+【段落】刷锅
+你把锅刷干净，重新架回灶上。
+【计算】{锅里}=0
+【计算】{已放}=0
+【跳转】灶台前
+
+【段落】走出后厨
+你关了火，擦擦手走出后厨。
+【章节末尾】</div></div>
+<p class="desc-p">「出麻辣炒饭」「出香辣仙菇」「出黑暗料理」照「出仙菇焖饭」写，只换旁白和属性。「掀锅盖」的条件跳转照选项版第 5 步做，背景图照选项版第 7 步加，「刷锅」的清零照选项版第 6 步做。</p>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/k_text.png" alt="" loading="lazy" width="430" height="330"><div class="mk at-r" data-b="9,172,400,56"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「灶台前」现在只有一句旁白，面板做好以后插在这句旁白下面。</span></li></ol></figure>
+<p class="desc-p">点自由文本区右下角的橙色箭头 <span class="btn">格式转换</span>，再点「保存」。面板上的按钮只能跳到已经转换过的段落，所以要先转换。</p>
+<div class="note">这时「灶台前」段落后面还没有去处，转换结果里会有一条校验警告。第 9 步把面板插进去以后它就没有了。</div>
+</div></div></section>
+<section id="ui-s2" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>2</em>把面板要用的图传到个人素材</h2><p class="goal"><span>做完这步</span>个人素材的「物品」里多了五张图。</p>
+<p class="desc-p">示例用了五张图：一张整屏背景、一张画好锅和三种食材的面板、「下锅」按钮、灰色的「用完了」按钮、「不做了」按钮。图按 1080 × 2370 的屏幕来画，编辑器里的 1 个单位等于图上的 3 个像素。三种食材的「下锅」按钮长得一样，画一张就够用。</p>
+<p class="desc-p">点工具栏的 <span class="btn">素材</span>，切到「个人素材」下面的「物品」，点第一格的「上传图片」。</p>
+<figure class="shot"><div class="frame"><img src="img/l_updlg.png" alt="" loading="lazy" width="1084" height="708"><div class="mk at-r" data-b="39,136,116,207"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「上传图片」，在电脑里把五张图一次选上。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/l_upfiles.png" alt="" loading="lazy" width="1084" height="708"><div class="mk at-b" data-b="164,136,612,200"><b>1</b></div><div class="mk at-l" data-b="941,644,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>五张图都列出来了。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，等它传完。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/l_uploaded.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="440,204,680,200"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>提示「上传完毕」，图出现在「物品」里。点右上角的叉关掉素材管理。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s3" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>3</em>新建一个自定义页面，放上背景和面板</h2><p class="goal"><span>做完这步</span>页面叫「灶台面板」，右边的预览区里能看到背景和灶台。</p>
+<p class="desc-p">点工具栏的 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</p>
+<div class="pair"><figure class="shot"><div class="frame"><img src="img/m_mgr.png" alt="" loading="lazy" width="1400" height="760"><div class="mk at-r" data-b="210,52,112,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一张空白卡片。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/m_card.png" alt="" loading="lazy" width="1400" height="760"><div class="mk at-r" data-b="212,427,30,28"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点卡片左下角的铅笔，进去编辑这个页面。</span></li></ol></figure></div>
+<figure class="shot"><div class="frame"><img src="img/m_editor.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="388,20,28,26"><b>1</b></div><div class="mk at-b" data-b="116,89,40,40"><b>2</b></div><div class="mk at-b" data-b="248,95,376,30"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点名称旁边的铅笔，把名称改成「灶台面板」，按回车。</span></li><li><i>2</i><span>点「自定义页面背景」的「添加」，放整屏的背景图。</span></li><li><i>3</i><span>这一排是能往页面上放的控件。这一篇用到「文本框」和「图片」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/m_bg.png" alt="" loading="lazy" width="900" height="555"><div class="mk at-l" data-b="748,70,80,26"><b>1</b></div><div class="mk at-l" data-b="757,497,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「选择素材」，在「物品」里点背景那张图。</span></li><li><i>2</i><span>点 <span class="btn">使用</span>，背景就铺满了整个屏幕。</span></li></ol></figure>
+<p class="desc-p">接着放面板。点「新建控件」里的 <span class="btn">图片</span>，再点「添加素材」，在「物品」里点面板那张图。</p>
+<figure class="shot"><div class="frame"><img src="img/n_pos.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="500,390,260,30"><b>1</b></div><div class="mk at-l" data-b="1126,36,338,745"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选好图以后大小会自动填好。「位置」的 X 填 20、Y 填 150。位置指的是控件左上角离屏幕左上角有多远。</span></li><li><i>2</i><span>右边的预览区里，灶台摆到了屏幕中间。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s4" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>4</em>加四个文本框，显示锅里几样、食材各剩几份</h2><p class="goal"><span>做完这步</span>面板上「锅里已放」下面有一个金色的数字，三张食材卡片下面各有一行「剩几份」。</p>
+<p class="desc-p">点「新建控件」里的 <span class="btn">文本框</span>，再点内容框下面的「插入变量/条件显示内容」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/o_var.png" alt="" loading="lazy" width="790" height="552"><div class="mk at-r" data-b="48,236,220,30"><b>1</b></div><div class="mk at-r" data-b="48,283,92,32"><b>2</b></div><div class="mk at-b" data-b="71,84,673,48"><b>3</b></div><div class="mk at-l" data-b="647,488,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点开变量下拉框，搜「已放」，点一下选中。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>。</span></li><li><i>3</i><span>内容框里出现橙色的「{已放}」，在它后面再打「/2样」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到页面编辑。</span></li></ol></figure>
+<div class="warnbox">变量一定要用这个弹窗插入。直接在内容框里手打「{已放}」不会变成橙色，读者看到的就是这几个字，不是数字。</div>
+<figure class="shot"><div class="frame"><img src="img/o_text.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="494,218,585,48"><b>1</b></div><div class="mk at-r" data-b="500,344,260,62"><b>2</b></div><div class="mk at-r" data-b="500,538,410,26"><b>3</b></div><div class="mk at-l" data-b="1290,268,130,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>内容是「{已放}/2样」。</span></li><li><i>2</i><span>大小填宽 130、高 36，位置填 X 180、Y 250。</span></li><li><i>3</i><span>字号填 26，点一下加粗。点色块，把「颜色值」改成「0xffffd27a」，按回车，再点确定，文字变成金色。</span></li><li><i>4</i><span>数字出现在「锅里已放」的下面。编辑时显示的是变量现在的测试值，读者看到的是他自己的数。</span></li></ol></figure>
+<p class="desc-p">再加三个文本框显示库存。先在内容框里打一个「剩」字，再插入变量「灵米」，后面打一个「份」字。</p>
+<figure class="shot"><div class="frame"><img src="img/o_stock.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="494,218,585,48"><b>1</b></div><div class="mk at-r" data-b="500,344,260,62"><b>2</b></div><div class="mk at-r" data-b="500,464,410,100"><b>3</b></div><div class="mk at-b" data-b="1150,432,100,26"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>内容是「剩{灵米}份」。</span></li><li><i>2</i><span>大小填宽 96、高 22，位置填 X 30、Y 424。</span></li><li><i>3</i><span>对齐选居中，字号填 15，加粗，颜色值填「0xff7a4a12」。</span></li><li><i>4</i><span>这行字出现在灵米卡片的下沿。</span></li></ol></figure>
+<p class="desc-p">「剩{仙菇}份」「剩{辣椒}份」照样做，只有位置的 X 不同，分别填 132 和 234。</p>
+<p class="desc-p">点右下角的 <span class="btn">保存</span>。做面板的时候隔一会儿就点一下。</p>
+</div></div></section>
+<section id="ui-s5" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>5</em>灵米的「下锅」按钮：扣库存、往锅里加数，放够两样就开锅</h2><p class="goal"><span>做完这步</span>按钮带显示条件「灵米 ≥ 1」，上面有两个事件：一个变量计算，一个带条件的剧情跳转。</p>
+<p class="desc-p">点「新建控件」里的 <span class="btn">图片</span>，「添加素材」选「下锅」那张图，位置填 X 30、Y 454。然后打开最上面的「开启显示条件」开关，点「添加条件」。</p>
+<figure class="shot"><div class="frame"><img src="img/q_btn.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="494,270,585,34"><b>1</b></div><div class="mk at-r" data-b="575,424,62,30"><b>2</b></div><div class="mk at-r" data-b="500,543,260,30"><b>3</b></div><div class="mk at-b" data-b="1150,462,100,46"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>显示条件：变量选「灵米」，比较符选「≥」，值填 1。灵米至少还有 1 份，这个按钮才显示。</span></li><li><i>2</i><span>图选的是「下锅」。</span></li><li><i>3</i><span>位置是 X 30、Y 454。</span></li><li><i>4</i><span>按钮摆在灵米卡片的正下方。</span></li></ol></figure>
+<p class="desc-p">把属性区往下滚，点「点击事件」下面的 <span class="btn">添加事件</span>，再往下滚，能看到新加出来的「事件1」。</p>
+<figure class="shot"><div class="frame"><img src="img/q_evtype.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="585,520,125,30"><b>1</b></div><div class="mk at-r" data-b="588,623,120,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点开「事件类型」。</span></li><li><i>2</i><span>选「变量计算」，然后点「数值操作」表格里的「添加」，弹出变量计算面板。</span></li></ol></figure>
+<p class="desc-p">这个面板和选项版里用的计算面板是同一个。第一条扣库存。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/q_calc1.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="616,84,50,32"><b>2</b></div><div class="mk at-b" data-b="354,130,254,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「灵米」。</span></li><li><i>2</i><span>把加号改成减号。</span></li><li><i>3</i><span>第二行填 1，意思是灵米减 1。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，表格里多出一条「灵米 = 灵米 − 1」。</span></li></ol></figure>
+<p class="desc-p">再点表格里的「添加」加第二条，往锅里加灵米对应的数。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/q_calc2.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="354,130,254,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>变量选「锅里」。</span></li><li><i>2</i><span>第二行填灵米对应的数 1。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，表格里多出一条「锅里 = 锅里 + 1」。</span></li></ol></figure>
+<p class="desc-p">第三条：变量选「已放」，同样加 1。</p>
+<figure class="shot"><div class="frame"><img src="img/q_ev1.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="585,394,494,120"><b>1</b></div><div class="mk at-r" data-b="499,672,122,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一个事件里有三条计算，读者点一下按钮，从上到下依次算：灵米减 1，锅里加 1，已放加 1。</span></li><li><i>2</i><span>点 <span class="btn">添加事件</span>，加出「事件2」。</span></li></ol></figure>
+<p class="desc-p">「事件2」的类型保持「剧情跳转」，「跳转至」里搜「掀锅盖」选上，再点下面的「添加执行条件」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/r_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,127,583,32"><b>1</b></div><div class="mk at-l" data-b="577,416,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「已放」，比较符选「≥」，值填 2。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到页面编辑。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/r_ev2.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="621,208,458,122"><b>1</b></div><div class="mk at-t" data-b="843,520,200,30"><b>2</b></div><div class="mk at-b" data-b="607,572,290,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>事件 1：三条计算。</span></li><li><i>2</i><span>事件 2：跳转到「掀锅盖」。</span></li><li><i>3</i><span>执行条件是「已放 ≥ 2」，不满足就不跳。</span></li></ol></figure>
+<div class="note">两个事件从上到下依次执行。先算数，再看放够两样没有：够了就离开面板去「掀锅盖」，不够就留在面板里，等读者再挑一样。这两个事件做的事，就是选项版里「放灵米」这个段落做的事。</div>
+<p class="desc-p">点 <span class="btn">保存</span>。</p>
+</div></div></section>
+<section id="ui-s6" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>6</em>在同一个位置放一个灰色的「用完了」</h2><p class="goal"><span>做完这步</span>灵米是 0 的时候，「下锅」收起来，同一个位置显示灰色的「用完了」，点它会提示「灵米用完了」。</p>
+<p class="desc-p">图片控件没有「置灰」的开关。做法是在同一个位置再放一张灰色的图，两张图的显示条件正好相反：有库存显示彩色的，没库存显示灰色的。按钮暂时不能用的时候留在原位并告诉读者原因，比直接消失更好懂。</p>
+<p class="desc-p">再点一次 <span class="btn">图片</span>，「添加素材」选「用完了」那张图，位置同样填 X 30、Y 454，打开显示条件。</p>
+<figure class="shot"><div class="frame"><img src="img/s_grey.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="494,270,585,34"><b>1</b></div><div class="mk at-r" data-b="575,424,62,30"><b>2</b></div><div class="mk at-r" data-b="500,543,260,30"><b>3</b></div><div class="mk at-b" data-b="1150,462,100,46"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>显示条件：变量选「灵米」，比较符选「<」，值填 1。</span></li><li><i>2</i><span>图选的是「用完了」。</span></li><li><i>3</i><span>位置和「下锅」一样。</span></li><li><i>4</i><span>编辑的时候两张图叠在一起，看到的是后放的这张。读者那边同一时间只会显示其中一张。</span></li></ol></figure>
+<p class="desc-p">往下滚，点「添加事件」，「事件类型」的下拉往下滚一点，选「文字提示」。</p>
+<figure class="shot"><div class="frame"><img src="img/s_tip.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="585,499,125,30"><b>1</b></div><div class="mk at-b" data-b="620,549,458,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>事件类型是「文字提示」。</span></li><li><i>2</i><span>点击提示文案填「灵米用完了」。读者点这个灰按钮，屏幕中间会弹出这句话。</span></li></ol></figure>
+<p class="desc-p">点 <span class="btn">保存</span>。</p>
+</div></div></section>
+<section id="ui-s7" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>7</em>复制出仙菇和辣椒的按钮，只改几处</h2><p class="goal"><span>做完这步</span>面板上并排三个「下锅」和三个「用完了」，各管各的食材。</p>
+<p class="desc-p">另外两种食材的按钮和灵米的几乎一样，不用重新配，直接复制图层。先复制「下锅」。</p>
+<figure class="shot" style="--w:260px"><div class="frame"><img src="img/t_copy.png" alt="" loading="lazy" width="220" height="340"><div class="mk at-r" data-b="153,115,20,22"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>鼠标移到「灶台_下锅」这个图层上，点中间的「复制图层」，显示条件和点击事件会一起复制过来。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/t_cond.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="540,271,238,33"><b>1</b></div><div class="mk at-b" data-b="556,543,90,30"><b>2</b></div><div class="mk at-b" data-b="1246,462,100,46"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点开显示条件里的变量，换成「仙菇」。</span></li><li><i>2</i><span>位置的 X 改成 132。</span></li><li><i>3</i><span>新按钮摆到了仙菇卡片的下面。</span></li></ol></figure>
+<p class="desc-p">然后往下滚到「事件1」的表格，改里面的计算。</p>
+<figure class="shot"><div class="frame"><img src="img/t_edit.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="545,700,430,18"><b>1</b></div><div class="mk at-l" data-b="1040,324,36,22"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>表格比较宽，拖动属性区最下面的横向滚动条，把表格右边露出来。</span></li><li><i>2</i><span>点第一条计算后面的「编辑」。</span></li></ol></figure>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/t_calc1.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="354,84,254,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>等号左边的变量换成「仙菇」。</span></li><li><i>2</i><span>等号右边的变量也换成「仙菇」。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，这一条变成「仙菇 = 仙菇 − 1」。</span></li></ol></figure>
+<p class="desc-p">再点第二条后面的「编辑」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/t_calc2.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="354,130,254,32"><b>1</b></div><div class="mk at-l" data-b="592,388,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>把加的数改成仙菇对应的 2。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，这一条变成「锅里 = 锅里 + 2」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/t_rows.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="530,322,548,90"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>仙菇的三条计算：仙菇减 1，锅里加 2，已放加 1。第三条和「事件2」不用动。</span></li></ol></figure>
+<p class="desc-p">辣椒再复制一次：显示条件的变量换成「辣椒」，位置的 X 改成 234，第一条计算改成「辣椒 = 辣椒 − 1」，第二条加的数改成 4。</p>
+<div class="warnbox">改位置之前，先把属性区最下面的横向滚动条拖回最左边。滚动条停在右边的时候，X 和 Y 两个框的位置会跟着挪，容易填错格。</div>
+<figure class="shot"><div class="frame"><img src="img/u_three.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="1150,462,292,46"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>三个「下锅」按钮并排摆好了。</span></li></ol></figure>
+<p class="desc-p">灰色的「用完了」也照这样复制两次，每次改三处：显示条件的变量换成「仙菇」或「辣椒」，位置的 X 改成 132 或 234，点击提示文案改成「仙菇用完了」或「辣椒用完了」。</p>
+</div></div></section>
+<section id="ui-s8" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>8</em>加一个「不做了」按钮，保存面板</h2><p class="goal"><span>做完这步</span>面板最下面有一个「不做了」，点它会离开面板，跳到「走出后厨」。</p>
+<p class="desc-p">面板一定要留一个不需要任何条件的出口，不然食材用完以后读者就卡在面板里了。</p>
+<p class="desc-p">点 <span class="btn">图片</span>，「添加素材」选「不做了」那张图。这个按钮不用显示条件。点「添加事件」，事件类型保持「剧情跳转」。</p>
+<figure class="shot"><div class="frame"><img src="img/w_quit.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="500,264,260,30"><b>1</b></div><div class="mk at-b" data-b="585,520,424,30"><b>2</b></div><div class="mk at-l" data-b="1229,530,134,42"><b>3</b></div><div class="mk" data-b="960,739,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>位置填 X 110、Y 524。</span></li><li><i>2</i><span>「跳转至」里搜「走出后厨」选上，不加执行条件。</span></li><li><i>3</i><span>按钮摆在面板的最下面。</span></li><li><i>4</i><span>点 <span class="btn">保存</span>，再点旁边的 <span class="btn">确认</span> 回到页面管理。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_saved.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="21,153,151,338"><b>1</b></div><div class="mk at-l" data-b="893,744,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>卡片上能看到做好的面板。</span></li><li><i>2</i><span>点 <span class="btn">确认</span> 关掉页面管理。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s9" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>9</em>把面板插进「灶台前」段落，转换、保存</h2><p class="goal"><span>做完这步</span>「灶台前」段落里有一行「【插入UI】灶台面板」，转换没有警告。</p>
+<p class="desc-p">点到「灶台前」那句旁白的末尾，另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/v_menu.png" alt="" loading="lazy" width="440" height="380"><div class="mk at-l" data-b="43,217,172,28"><b>1</b></div><div class="mk at-r" data-b="223,97,210,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的列表里点「自定义UI」，右边会展开一个小菜单。</span></li><li><i>2</i><span>在右边展开的小菜单里点「插入UI」，然后打一个「#」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/v_pick.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="24,462,28,28"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的窗口里，点「灶台面板」卡片左下角的第一个图标。</span></li></ol></figure>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/v_line.png" alt="" loading="lazy" width="440" height="110"><div class="mk at-b" data-b="23,67,400,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这一行写好了。读者读到这里，画面会切到灶台面板，直到按钮把他带到「掀锅盖」或者「走出后厨」。</span></li></ol></figure>
+<p class="desc-p">再点一次橙色箭头做格式转换，然后点「保存」。</p>
+<figure class="shot"><div class="frame"><img src="img/w_conv.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="790,150,62,22"><b>1</b></div><div class="mk at-l" data-b="1164,153,290,636"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>上面显示「0 校验警告」，之前那条警告没有了。</span></li><li><i>2</i><span>右边的画面预览区里能看到面板。</span></li></ol></figure>
+<div class="note">做完一锅以后，「刷锅」段落把锅清空再跳回「灶台前」，读者就又回到面板里，接着做下一锅。</div>
+</div></div></section>
+<section id="ui-s10" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>10</em>预览：在面板里把几种搭配都试一遍</h2><p class="goal"><span>做完这步</span>点「下锅」数字当场变；三道菜、黑暗料理、按钮变灰都对。</p>
+<p class="desc-p">点 <span class="btn">预览</span>，选「预览本章」，先点「恢复初始值」再点「确认」。书里设了顶部属性栏的话，它会挡住面板上沿，点右上角的小箭头把它收起来。点过两句旁白，画面切到灶台面板。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_start.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-r" data-b="180,226,110,62"><b>1</b></div><div class="mk at-b" data-b="42,464,300,42"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>开局锅里是 0 样，三种食材各剩 2 份。</span></li><li><i>2</i><span>三个「下锅」按钮都亮着。先点灵米下面的那个。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_one.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-r" data-b="180,226,110,62"><b>1</b></div><div class="mk at-t" data-b="50,428,90,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>人还留在面板里，锅里当场变成 1 样。</span></li><li><i>2</i><span>灵米剩 1 份。再点仙菇下面的「下锅」。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_dish1.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,510,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>放够两样，画面自动回到剧情：灵米加仙菇，出的是仙菇焖饭。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_back.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-r" data-b="180,226,110,62"><b>1</b></div><div class="mk at-t" data-b="50,428,192,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点过几句旁白又回到面板，锅清空了。</span></li><li><i>2</i><span>灵米和仙菇各剩 1 份。</span></li></ol></figure></div>
+<p class="desc-p">第二锅放灵米和辣椒。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_dish2.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,510,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>灵米加辣椒，出的是麻辣炒饭。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_lock.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-b" data-b="42,464,98,42"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>灵米用完了，按钮换成了灰色的「用完了」。点它一下，屏幕中间弹出「灵米用完了」。</span></li></ol></figure></div>
+<p class="desc-p">第三锅放仙菇和辣椒。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_dish3.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,510,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>仙菇加辣椒，出的是香辣仙菇。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_alllock.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="42,464,300,42"><b>1</b></div><div class="mk at-b" data-b="122,534,140,42"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>三种食材都用完了，三个按钮全是灰的。</span></li><li><i>2</i><span>只剩「不做了」能点。</span></li></ol></figure></div>
+<p class="desc-p">点「不做了」离开后厨。再重新预览一次，这回连着点两下灵米的「下锅」。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_leave.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,510,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「不做了」，面板关掉，回到剧情。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_darkdish.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,510,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>连放两份灵米，锅里是 2，三个配方都对不上，出的是黑暗料理。</span></li></ol></figure></div>
+<div class="note good">点按钮数字当场变，三种搭配各出各的菜，乱放出黑暗料理，食材用完按钮变灰，自定义UI版就做通了。</div>
+</div></div></section><section id="ui-video" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：自定义UI版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作。配音是机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/做饭合成_自定义UI版.mp4"></video></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>想加第四种食材，要改哪些地方？</summary><div class="ans">多建一个记库存的变量，给它定数 8。选项版：灶台多加一个选项和一个「放某某」段落，往锅里加 8。自定义UI版：再复制一对「下锅」「用完了」按钮，改成新食材。最后在「开锅」里给新的搭配各加一条条件跳转，比如灵米加新食材是 9。</div></details><details><summary>想让读者一次放三样，怎么改？</summary><div class="ans">把判断「已放 ≥ 2」的地方改成「已放 ≥ 3」，再把三样加起来的数都列进配方表。三种食材各放一样是 1 + 2 + 4 = 7。同一种食材允许放两份的话，数要重新定，保证任意三样加起来不撞数。</div></details><details><summary>食材从哪里来？</summary><div class="ans">示例里是开局各给 2 份。正式作品里可以在别的剧情里用计算给食材加数，比如逛菜市场的选项里写「灵米 + 1」，也可以配合变量商城让读者花金币买。</div></details><details><summary>做出来的菜想留着以后用，怎么做？</summary><div class="ans">给每道菜再建一个变量记数量，在结果段落里加 1。以后的剧情用条件判断「仙菇焖饭 ≥ 1」，就能做出「带着饭去看望同事」这样的选项。</div></details><details><summary>炼药、锻造能不能照这个做？</summary><div class="ans">能。把食材换成药材或矿石，把菜换成丹药或装备，结构完全一样：定数、下料时累加、出炉时按数分结果。</div></details><details><summary>选项版和自定义UI版，选哪个？</summary><div class="ans">想快点上线、没有界面图，用选项版。想让读者一眼看到所有食材的数量、点起来像在玩小游戏，用自定义UI版。两种做法用的变量和配方完全一样，以后想换也只用改「灶台」这一段。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，先拿三种食材、三道菜照着搭一遍。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+(function(){var ks=["opt","ui"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
