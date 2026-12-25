@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变量商城：让读者花作品里的货币买东西（以地府小卖部为例） · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 变量商城</small></div><nav class="topnav" data-ver="opt"><a href="#opt-s1"><span>1</span>发金币</a><a href="#opt-s2"><span>2</span>带条件的选项</a><a href="#opt-s3"><span>3</span>买了扣金币</a><a href="#opt-s4"><span>4</span>背景和预览</a><a href="#opt-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav><nav class="topnav" data-ver="ui"><a href="#ui-s1"><span>1</span>准备段落</a><a href="#ui-s2"><span>2</span>上传素材</a><a href="#ui-s3"><span>3</span>背景和货架</a><a href="#ui-s4"><span>4</span>金币数字</a><a href="#ui-s5"><span>5</span>购买按钮</a><a href="#ui-s6"><span>6</span>灰按钮和离开</a><a href="#ui-s7"><span>7</span>插入面板</a><a href="#ui-s8"><span>8</span>预览</a><a href="#ui-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>变量商城：让读者花作品里的货币买东西<em>（以地府小卖部为例）</em></h1>
+<p class="sub">编辑器自带的商城花的是能量。想让读者花作品里自己设的金币、积分、贡献点来买东西，要自己搭。它的本质是三样东西：一个记钱的变量，一个判断「钱够不够」的条件，买了以后的两条计算，一条扣钱，一条给东西。示例是一家地府小卖部，卖奶茶、便当、咖啡，买了加魅力值、法力值、体力。把金币换成灵石、贡献点、好感度，把商品换成丹药、情报、礼物、技能，就是宗门兑换、情报贩子、送礼、技能学习。这一篇有两种做法，挑一种照着做就行，在下面点一下切换：选项版，每样商品是一个带条件的选项，写几行就能用；自定义UI版，做一个带货架和购买按钮的小卖部界面，钱不够时按钮变灰。全程用面板点选，不用记格式。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_选项版.mp4" poster="img/fx_opt.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>选项版：读者有 100 个金币，在选项里点「买一杯忘川奶茶」，回到路边摊时金币变成了 70。</figcaption></figure><figure class="fxv"><video src="video/fx_自定义UI版.mp4" poster="img/fx_ui.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>自定义UI版：点奶茶右边的「购买」，金币当场变成 70，买不起的咖啡马上变成灰色的「金币不足」。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<div class="verswitch"><button type="button" data-setver="opt" class="on">选项版<small>只写文字，每样商品是一个带条件的选项</small></button><button type="button" data-setver="ui">自定义UI版<small>做一个小卖部界面，点按钮购买</small></button></div>
+<div data-ver="opt"><p class="verintro">不用做图，写几行就能卖东西。适合商品只有两三样、买完就走的时候。示例在《从临时工到三界CEO》第 31 章「教程示例：变量商城」的前半段。</p><ol class="route" style="--n:4"><li><a href="#opt-s1"><em>1</em><b>发金币</b><small>开局给 100</small></a></li><li><a href="#opt-s2"><em>2</em><b>带条件的选项</b><small>钱够才能选</small></a></li><li><a href="#opt-s3"><em>3</em><b>买了扣金币</b><small>扣钱、加属性、跳回</small></a></li><li><a href="#opt-s4"><em>4</em><b>背景和预览</b><small>加背景图，买两样试试</small></a></li></ol></div><div data-ver="ui"><p class="verintro">用自定义UI 做一个小卖部：有货架、有金币数、有购买按钮，读者不用离开这个界面就能连着买。适合商品多、想做得好看的时候，要准备几张图。示例在同一章的后半段。</p><ol class="route" style="--n:7"><li><a href="#ui-s1"><em>1</em><b>准备段落</b><small>先转换一次</small></a></li><li><a href="#ui-s2"><em>2</em><b>上传素材</b><small>五张图</small></a></li><li><a href="#ui-s3"><em>3</em><b>背景和货架</b><small>新建自定义页面</small></a></li><li><a href="#ui-s4"><em>4</em><b>金币数字</b><small>文本框插入变量</small></a></li><li><a href="#ui-s5"><em>5</em><b>购买按钮</b><small>显示条件 + 变量计算</small></a></li><li><a href="#ui-s6"><em>6</em><b>灰按钮和离开</b><small>文字提示、剧情跳转</small></a></li><li><a href="#ui-s7"><em>7</em><b>插入面板</b><small>转换、保存</small></a></li><li><a href="#ui-s8"><em>8</em><b>预览</b><small>钱够和钱不够都试一遍</small></a></li></ol></div>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+<section id="opt-s1" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>1</em>开局先发一笔金币，跳到卖东西的段落</h2><p class="goal"><span>做完这步</span>首个段落里有一行「【计算】{金币}=100」，下面多出一个「路边摊」段落。</p>
+<p class="desc-p">示例是发工资那天，读者揣着 100 个金币去买东西。「金币」是书里已经建好的数值变量，你换成自己作品里的变量就行，没有就在变量下拉框里点「新建变量」建一个。把首个段落改名叫「发工资」，写一句旁白。旁白直接写正文，前面不要加「旁白：」，加了会被当成一个名叫「旁白」的角色在说话。另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/a_list.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="330,302,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">计算</span>。紧接着打一个「#」，打开「变量计算」面板。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/a_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="226,84,380,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边的变量选「金币」。</span></li><li><i>2</i><span>等号右边的下拉框选「固定值」，值填 100。选数值变量时面板会多出第二行，先点第二行右边的垃圾桶删掉，再改类型。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，这一行变成「【计算】{金币}=100」。</span></li></ol></figure>
+<p class="desc-p">再另起一行，打「【」选「跳转」，打「#」，在「跳转至」里点「新建段落」，名称填「路边摊」，点确认。</p>
+<p class="desc-p">首个段落写完是这样：一句旁白，发 100 个金币，跳到「路边摊」。下面的「路边摊」段落是自动建好的。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/a_first.png" alt="" loading="lazy" width="432" height="200"></div></figure>
+</div></div></section>
+<section id="opt-s2" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>2</em>每样商品做成一个选项，钱够才能选</h2><p class="goal"><span>做完这步</span>「路边摊」段落里有三个选项，前两个带着「【条件】」。</p>
+<p class="desc-p">在「路边摊」段落里写一句旁白。写到要显示金币的地方，打一个「{」，在弹出的列表里选「金币」，读者就能看到自己还有多少钱。示例写的是「路边摊上摆着两样东西。你现在有{金币}个金币。」</p>
+<p class="desc-p">另起一行，打「【」，把鼠标移到「选项」上。</p>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/b_optmenu.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="330,492,172,26"><b>1</b></div><div class="mk at-r" data-b="507,428,216,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>鼠标移到「选项」，右边弹出子菜单。</span></li><li><i>2</i><span>点子菜单里的 <span class="btn">选项</span>。紧接着打一个「#」，打开「选项设置」。</span></li></ol></figure>
+<p class="desc-p">选项 1 的「选项内容」填「买一杯忘川奶茶（30金币）」，然后点「跳转条件」后面的「添加条件」。</p>
+<figure class="shot"><div class="frame"><img src="img/b_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-bl" data-b="60,127,238,33"><b>1</b></div><div class="mk at-b" data-b="307,127,76,33"><b>2</b></div><div class="mk at-b" data-b="391,127,251,33"><b>3</b></div><div class="mk at-l" data-b="577,416,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「金币」。</span></li><li><i>2</i><span>比较符选「≥」。</span></li><li><i>3</i><span>值填 30，也就是这样商品的价钱。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到「选项设置」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/b_opt1.png" alt="" loading="lazy" width="820" height="744"><div class="mk at-tr" data-b="140,215,380,48"><b>1</b></div><div class="mk at-r" data-b="140,279,380,34"><b>2</b></div><div class="mk at-r" data-b="201,359,400,34"><b>3</b></div><div class="mk at-b" data-b="198,454,200,34"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>选项内容里把价钱写出来，读者一眼能看到。</span></li><li><i>2</i><span>条件加好了：金币大于等于 30 才能选。</span></li><li><i>3</i><span>「不满足跳转条件时」保持「显示」，下面的解锁文案填「金币不够，买不了」。钱不够时选项会上锁，并显示这句话。</span></li><li><i>4</i><span>「选项跳转至」点开，点「新建段落」，名称填「买奶茶」。</span></li></ol></figure>
+<p class="desc-p">把面板往下滚，选项 2 照样做：内容填「买一份灵符便当（50金币）」，条件是金币 ≥ 50，新建段落「买便当」。</p>
+<figure class="shot"><div class="frame"><img src="img/b_opt3.png" alt="" loading="lazy" width="820" height="744"><div class="mk at-tr" data-b="24,618,144,34"><b>1</b></div><div class="mk at-tr" data-b="140,371,380,48"><b>2</b></div><div class="mk at-r" data-b="198,476,200,34"><b>3</b></div><div class="mk at-l" data-b="677,679,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>面板默认只有两个选项，点 <span class="btn">添加空白选项</span> 加出第三个。</span></li><li><i>2</i><span>选项 3 填「不买了，去小卖部看看」，不加条件。一定要留一个不花钱的选项，不然钱花光了读者就走不下去了。</span></li><li><i>3</i><span>「选项跳转至」新建一个往下走的段落。示例建的是「小卖部」，自定义UI版会接着用它。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，三个选项就写进自由文本区了。</span></li></ol></figure>
+<p class="desc-p">三个选项写进了「路边摊」段落，「买奶茶」「买便当」「小卖部」三个段落也自动建好了。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/b_text.png" alt="" loading="lazy" width="432" height="420"></div></figure>
+</div></div></section>
+<section id="opt-s3" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>3</em>在商品的段落里扣金币、加属性，再跳回去</h2><p class="goal"><span>做完这步</span>「买奶茶」「买便当」两个段落都是「扣金币、加属性、跳回路边摊」。</p>
+<p class="desc-p">到「买奶茶」段落，写一句旁白。另起一行，打「【」选「计算」，打「#」。</p>
+<figure class="shot"><div class="frame"><img src="img/c_minus.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="615,84,50,32"><b>2</b></div><div class="mk at-b" data-b="354,130,253,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「金币」，面板自动变成「金币 = 金币 + 固定值」。</span></li><li><i>2</i><span>点开右边的运算符，把「+」改成「−」。</span></li><li><i>3</i><span>第二行的值填 30。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，这一行变成「【计算】{金币}={金币}-30」。</span></li></ol></figure>
+<p class="desc-p">再另起一行加一条计算：变量选「魅力值」，第二行的值填 3，也就是魅力值加 3。最后另起一行，打「【」选「跳转」，打「#」，「跳转至」选「路边摊」。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/c_tea.png" alt="" loading="lazy" width="432" height="160"><div class="mk at-r" data-b="30,73,200,22"><b>1</b></div><div class="mk at-r" data-b="30,97,200,22"><b>2</b></div><div class="mk at-r" data-b="30,121,110,22"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>扣 30 个金币。</span></li><li><i>2</i><span>魅力值加 3。买了东西想给什么好处，就在这里加什么计算。</span></li><li><i>3</i><span>跳回「路边摊」。读者回去以后看到的是扣完以后的金币数，钱还够就能接着买。</span></li></ol></figure>
+<p class="desc-p">「买便当」段落照样做：金币减 50，法力值加 3，跳回「路边摊」。选项版写完是下面这个样子：</p>
+<div class="cmdbox"><div class="cmd">【首个段落】发工资
+第一个月的工资到账了，你揣着金币走到公司楼下。
+【计算】{金币}=100
+【跳转】路边摊
+
+【段落】路边摊
+路边摊上摆着两样东西。你现在有{金币}个金币。
+【选项】买一杯忘川奶茶（30金币）
+【条件】金币>=30，不满足条件显示=1，金币不够，买不了
+【跳转】买奶茶
+【选项】买一份灵符便当（50金币）
+【条件】金币>=50，不满足条件显示=1，金币不够，买不了
+【跳转】买便当
+【选项】不买了，去小卖部看看
+【跳转】小卖部
+
+【段落】买奶茶
+你花30个金币买了一杯忘川奶茶，喝完整个人都精神了。
+【计算】{金币}={金币}-30
+【计算】{魅力值}={魅力值}+3
+【跳转】路边摊
+
+【段落】买便当
+你花50个金币买了一份灵符便当，吃完感觉法力涨了。
+【计算】{金币}={金币}-50
+【计算】{法力值}={法力值}+3
+【跳转】路边摊</div></div>
+<div class="note">这些语句都是面板生成的，不用手敲。</div>
+</div></div></section>
+<section id="opt-s4" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>4</em>加一张背景图，转换，预览</h2><p class="goal"><span>做完这步</span>钱够能买、买完金币当场变少；钱不够时选项上锁。</p>
+<p class="desc-p">先给这一章配一张背景图，读者看到的就不是黑底了。回到自由文本区最上面，在首个段落名下面另起一行，打一个「【」。</p>
+<figure class="shot"><div class="frame"><img src="img/bg_menu.png" alt="" loading="lazy" width="868" height="420"><div class="mk at-r" data-b="46,314,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在列表里点「背景图」，紧接着打一个「#」，打开「添加背景图」。</span></li></ol></figure>
+<p class="desc-p">点 <span class="btn">选择素材</span>，在素材管理里点上面的「官方素材」。</p>
+<figure class="shot"><div class="frame"><img src="img/bg_search.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="1134,111,246,32"><b>1</b></div><div class="mk at-l" data-b="1117,421,124,190"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在右上角的搜索框里输入「街道」，按回车。</span></li><li><i>2</i><span>点一张喜欢的图。</span></li></ol></figure>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/bg_use.png" alt="" loading="lazy" width="900" height="555"><div class="mk at-t" data-b="757,496,120,42"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>图片放进来了，点 <span class="btn">使用</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/bg_line.png" alt="" loading="lazy" width="868" height="420"><div class="mk at-b" data-b="24,92,400,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>首个段落名下面多了一行「【背景图】」。背景图会一直显示，直到下一行背景图把它换掉。</span></li></ol></figure>
+<p class="desc-p">点自由文本区右下角的橙色箭头 <span class="btn">格式转换</span>，没有校验警告就点「知道了」，再点右上角的 <span class="btn">保存</span>。然后点 <span class="btn">预览</span>，选「预览本章」，先点「恢复初始值」再点「确认」。点过开场那一句，就到了路边摊。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_opts.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="46,500,286,36"><b>1</b></div><div class="mk at-br" data-b="46,550,286,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>开局 100 个金币，奶茶买得起。先点它。</span></li><li><i>2</i><span>50 个金币的便当这时候也买得起。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_one.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>买完奶茶回到路边摊，金币变成了 70。再买一份便当。</span></li></ol></figure></div>
+<figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_lock.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="44,460,290,120"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>买完两样只剩 20 个金币，两个选项都上了锁，下面是填的解锁文案。读者还能点第三个选项往下走。</span></li></ol></figure>
+<div class="note good">金币能花、属性能涨、钱不够会上锁，选项版就做好了。</div>
+</div></div></section><section id="opt-video" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：选项版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一套操作。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/变量商城_选项版.mp4"></video></div></div></div></section>
+<section id="ui-s1" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>1</em>先把进面板和出面板的两个段落写好，转换一次</h2><p class="goal"><span>做完这步</span>多出「离开小卖部」段落，并且点过一次格式转换。</p>
+<p class="desc-p">示例接在选项版那一章后面：读者在路边摊点第三个选项，走进「小卖部」段落。只做这一版的话，让首个段落发完金币直接跳到「小卖部」就行。</p>
+<p class="desc-p">面板要放在一个段落里，读者点「离开」以后还要去另一个段落。这两个段落要先有，而且要先转换，面板里的按钮才能选到它们。</p>
+<p class="desc-p">在「小卖部」段落里写一句旁白。再另起一行，打「【」选「段落」，名称填「离开小卖部」。在新段落里写一句旁白，用「{」把几个变量都显示出来，最后打「【」，在事件列表里滚到最下面，点「章节末尾」。</p>
+<div class="cmdbox"><div class="cmd">【段落】小卖部
+你推开小卖部的门，货架上摆着三样东西。
+
+【段落】离开小卖部
+你拎着东西回了公司。现在魅力{魅力值}，法力{法力值}，体力{体力}，还剩{金币}个金币。
+【章节末尾】</div></div>
+<p class="desc-p">点自由文本区右下角的橙色箭头 <span class="btn">格式转换</span>。</p>
+<div class="note">这时「小卖部」段落后面还没有去处，转换结果里会有一条提醒。后面把面板插进去以后它就没有了。</div>
+</div></div></section>
+<section id="ui-s2" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>2</em>把面板要用的图传到个人素材</h2><p class="goal"><span>做完这步</span>个人素材的「物品」里多了五张图。</p>
+<p class="desc-p">示例用了五张图：一张背景、一张画好三样商品的货架面板、「购买」「金币不足」「离开小卖部」三个按钮。图按 1080 × 2370 的屏幕来画，编辑器里的 1 个单位等于图上的 3 个像素。商品的名字、价钱、效果直接画在货架面板上，省得在编辑器里一个一个摆文字。</p>
+<p class="desc-p">点工具栏的 <span class="btn">素材</span>，切到「个人素材」下面的「物品」，点第一格的「上传图片」。</p>
+<figure class="shot"><div class="frame"><img src="img/e_updlg.png" alt="" loading="lazy" width="1084" height="708"><div class="mk at-tr" data-b="91,73,120,34"><b>1</b></div><div class="mk at-r" data-b="39,136,116,206"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「上传到」保持「物品」。</span></li><li><i>2</i><span>点「上传图片」，在电脑里把五张图一次选上。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/e_upfiles.png" alt="" loading="lazy" width="1084" height="708"><div class="mk at-b" data-b="164,136,610,198"><b>1</b></div><div class="mk at-l" data-b="941,644,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>五张图都列出来了。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，等它传完。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/e_uploaded.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="446,209,662,190"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>传好的图出现在「物品」里。点右上角的叉关掉素材管理。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s3" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>3</em>新建一个自定义页面，放上背景和货架面板</h2><p class="goal"><span>做完这步</span>页面叫「小卖部面板」，右边的预览区里能看到背景和货架。</p>
+<p class="desc-p">点工具栏的 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</p>
+<div class="pair"><figure class="shot"><div class="frame"><img src="img/f_mgr.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="16,88,136,28"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一张空白卡片。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/f_card.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="32,464,24,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点卡片左下角的铅笔，进去编辑这个页面。</span></li></ol></figure></div>
+<figure class="shot"><div class="frame"><img src="img/f_editor.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="393,22,18,20"><b>1</b></div><div class="mk at-b" data-b="116,90,40,40"><b>2</b></div><div class="mk at-b" data-b="248,95,376,30"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点名称旁边的铅笔，把名称改成「小卖部面板」，按回车。</span></li><li><i>2</i><span>点「自定义页面背景」的「添加」，放整屏的背景图。</span></li><li><i>3</i><span>这一排是能往页面上放的控件。这一篇用到「图片」和「文本框」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/f_bg.png" alt="" loading="lazy" width="900" height="555"><div class="mk at-l" data-b="748,70,82,27"><b>1</b></div><div class="mk at-l" data-b="757,497,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「选择素材」，在「物品」里点背景那张图。</span></li><li><i>2</i><span>点 <span class="btn">使用</span>，背景就铺满了整个屏幕。</span></li></ol></figure>
+<p class="desc-p">接着放货架面板。</p>
+<figure class="shot"><div class="frame"><img src="img/f_img.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="355,105,60,29"><b>1</b></div><div class="mk at-r" data-b="575,247,61,60"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">图片</span>，页面上多了一个图片控件。</span></li><li><i>2</i><span>点「添加素材」，给这个控件选图。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/f_pick.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="128,112,60,28"><b>1</b></div><div class="mk at-r" data-b="582,209,122,190"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>切到「物品」，找到刚才上传的图。</span></li><li><i>2</i><span>点货架面板这张图。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/f_pos.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="556,391,200,28"><b>1</b></div><div class="mk at-l" data-b="1144,167,303,418"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选好图以后大小会自动填好。「位置」的 X 填 20、Y 填 140。位置指的是控件左上角离屏幕左上角有多远。</span></li><li><i>2</i><span>右边的预览区里，货架摆到了屏幕中间。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s4" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>4</em>加一个文本框，显示读者现在有多少金币</h2><p class="goal"><span>做完这步</span>「我的金币」那一栏的右边有一个金色的数字。</p>
+<p class="desc-p">点「新建控件」里的 <span class="btn">文本框</span>，再点内容框下面的「插入变量/条件显示内容」。</p>
+<figure class="shot"><div class="frame"><img src="img/g_var.png" alt="" loading="lazy" width="790" height="552"><div class="mk at-r" data-b="48,235,220,32"><b>1</b></div><div class="mk at-r" data-b="48,283,92,32"><b>2</b></div><div class="mk at-l" data-b="647,488,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点开变量下拉框，搜「金币」，点一下选中。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>，上面的内容框里出现橙色的「{金币}」。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，回到页面编辑。</span></li></ol></figure>
+<div class="warnbox">变量一定要用这个弹窗插入。直接在内容框里手打「{金币}」不会变成橙色，读者看到的就是这几个字，不是数字。</div>
+<p class="desc-p">然后调位置和样式。点「样式」那一行的色块可以改文字颜色。</p>
+<figure class="shot" style="--w:560px"><div class="frame"><img src="img/g_color.png" alt="" loading="lazy" width="688" height="456"><div class="mk at-tr" data-b="24,331,640,57"><b>1</b></div><div class="mk at-l" data-b="628,420,46,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点一下「颜色值」，把原来的删掉，填「0xffffd95e」，按回车。只填不按回车不会生效。</span></li><li><i>2</i><span>点 <span class="btn">确定</span>，文字就变成金色了。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/g_text.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="494,275,140,31"><b>1</b></div><div class="mk at-r" data-b="556,344,200,62"><b>2</b></div><div class="mk at-r" data-b="550,466,360,96"><b>3</b></div><div class="mk at-l" data-b="1318,535,98,26"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>内容是刚插入的「{金币}」。</span></li><li><i>2</i><span>大小填宽 100、高 24，位置填 X 205、Y 531。</span></li><li><i>3</i><span>对齐选右对齐，字号填 16，点一下加粗。</span></li><li><i>4</i><span>数字出现在「我的金币」那一栏的右边。编辑时显示的是 0，读者看到的是他自己的金币数。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s5" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>5</em>购买按钮：钱够才出现，点了扣金币、加属性</h2><p class="goal"><span>做完这步</span>三件商品右边各有一个「购买」按钮，每个按钮有显示条件和两条计算。</p>
+<p class="desc-p">再点一次 <span class="btn">图片</span>，「添加素材」选「购买」那张图，位置填 X 236、Y 238，摆到第一件商品的右边。然后点属性区最上面「开启显示条件」后面的开关，再点「添加条件」。</p>
+<figure class="shot"><div class="frame"><img src="img/h_cond.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="617,184,40,22"><b>1</b></div><div class="mk at-b" data-b="539,271,539,33"><b>2</b></div><div class="mk at-l" data-b="1346,258,84,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>开关打开以后，这里变成「关闭显示条件」。</span></li><li><i>2</i><span>条件填「金币 ≥ 30」：变量选金币，比较符选「≥」，值填 30。金币够 30，这个按钮才出现。</span></li><li><i>3</i><span>按钮摆在第一件商品的右边。</span></li></ol></figure>
+<p class="desc-p">把属性区往下滚，点「点击事件」下面的 <span class="btn">添加事件</span>。</p>
+<figure class="shot"><div class="frame"><img src="img/h_evtype.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="585,520,125,30"><b>1</b></div><div class="mk at-r" data-b="885,643,56,22"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「事件类型」点开，选「变量计算」。</span></li><li><i>2</i><span>点「数值操作」表格里的 <span class="btn">添加</span>，弹出「变量计算」面板。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/h_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="615,84,50,32"><b>2</b></div><div class="mk at-b" data-b="354,130,253,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「金币」。</span></li><li><i>2</i><span>运算符改成「−」。</span></li><li><i>3</i><span>第二行的值填 30，和价钱一样。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，表格里多出一条「金币 = 金币 − 30」。</span></li></ol></figure>
+<p class="desc-p">再点一次表格里的「添加」，加第二条：变量选「魅力值」，第二行的值填 3。</p>
+<figure class="shot"><div class="frame"><img src="img/h_ev.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="585,600,493,62"><b>1</b></div><div class="mk" data-b="960,739,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一个事件里有两条计算：金币减 30，魅力值加 3。读者点一下按钮，两条一起算。</span></li><li><i>2</i><span>点 <span class="btn">保存</span>。做面板的时候隔一会儿就点一下。</span></li></ol></figure>
+<p class="desc-p">另外两件商品照样各放一个购买按钮：</p>
+<div class="cmdbox"><div class="cmd">第二个：位置 X 236、Y 340，显示条件 金币 ≥ 50，计算 金币 − 50、法力值 + 3
+第三个：位置 X 236、Y 442，显示条件 金币 ≥ 80，计算 金币 − 80、体力 + 3</div></div>
+<figure class="shot"><div class="frame"><img src="img/h_three.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="1346,258,84,232"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>三个购买按钮都摆好了。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s6" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>6</em>钱不够时换成灰色按钮，再放一个离开按钮</h2><p class="goal"><span>做完这步</span>每个购买按钮的位置上还有一个「金币不足」按钮；面板下面有「离开小卖部」。</p>
+<p class="desc-p">购买按钮带着显示条件，钱不够它就不出现了，那个位置会空着，读者不知道为什么少了一个按钮。所以在同一个位置再放一张灰色的「金币不足」，条件反过来，并且告诉读者原因。</p>
+<p class="desc-p">再点 <span class="btn">图片</span>，素材选「金币不足」那张图，位置和第一个购买按钮一样填 X 236、Y 238。打开显示条件，条件填「金币 < 30」。往下滚，点「添加事件」。</p>
+<figure class="shot"><div class="frame"><img src="img/i_tip.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="556,265,200,28"><b>1</b></div><div class="mk at-r" data-b="585,520,125,30"><b>2</b></div><div class="mk at-b" data-b="620,571,458,30"><b>3</b></div><div class="mk at-l" data-b="1346,258,84,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>位置和第一个购买按钮完全一样。上面的显示条件填的是「金币 < 30」，和购买按钮正好相反，读者那边两个按钮同一时间只会出现一个。</span></li><li><i>2</i><span>「事件类型」选「文字提示」。它排在下拉列表的后面，要在列表里往下滚才看得到。</span></li><li><i>3</i><span>提示文案填「金币不够，先去攒攒再来」，最多 30 个字。</span></li><li><i>4</i><span>灰色按钮盖在了购买按钮的位置上。</span></li></ol></figure>
+<p class="desc-p">另外两件商品也各放一个灰色按钮，位置分别和第二、第三个购买按钮一样，条件是「金币 < 50」和「金币 < 80」。</p>
+<p class="desc-p">最后放离开按钮。点 <span class="btn">图片</span>，素材选「离开小卖部」那张图，位置填 X 80、Y 596。它不用显示条件，直接点「添加事件」。</p>
+<figure class="shot"><div class="frame"><img src="img/j_leave.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="585,520,125,30"><b>1</b></div><div class="mk at-b" data-b="807,520,200,30"><b>2</b></div><div class="mk at-l" data-b="1200,598,192,46"><b>3</b></div><div class="mk" data-b="816,739,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>「事件类型」保持「剧情跳转」。</span></li><li><i>2</i><span>「跳转至」选「离开小卖部」。这里只能选到已经转换过的段落。</span></li><li><i>3</i><span>离开按钮在货架下面。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，保存并回到页面管理。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/j_saved.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-l" data-b="893,744,120,40"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>卡片上能看到做好的面板。点 <span class="btn">确认</span> 关掉页面管理。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s7" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>7</em>把面板插进「小卖部」段落，转换、保存</h2><p class="goal"><span>做完这步</span>「小卖部」段落里有一行「【插入UI】小卖部面板」，转换没有警告。</p>
+<p class="desc-p">回到自由文本区，在「小卖部」那句旁白的后面另起一行，打「【」。</p>
+<figure class="shot" style="--w:760px"><div class="frame"><img src="img/k_menu.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="330,406,172,26"><b>1</b></div><div class="mk at-r" data-b="507,287,216,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>鼠标移到「自定义UI」。</span></li><li><i>2</i><span>点子菜单里的 <span class="btn">插入UI</span>。紧接着打一个「#」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/k_use.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="26,464,24,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的窗口里，点「小卖部面板」卡片左下角的第一个图标。</span></li></ol></figure>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/k_line.png" alt="" loading="lazy" width="432" height="100"><div class="mk at-b" data-b="30,63,150,22"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这一行写好了。读者读到这里，画面会切到小卖部面板，直到他点「离开小卖部」。</span></li></ol></figure>
+<p class="desc-p">再点一次 <span class="btn">格式转换</span>。</p>
+<figure class="shot"><div class="frame"><img src="img/k_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="390,395,700,54"><b>1</b></div><div class="mk at-l" data-b="1180,265,260,355"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>6 段 30 行，没有警告。</span></li><li><i>2</i><span>右边的画面预览区里能看到面板。</span></li></ol></figure>
+<p class="desc-p">点「知道了」，再点右上角的 <span class="btn">保存</span>。</p>
+</div></div></section>
+<section id="ui-s8" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>8</em>预览：钱够和钱不够都试一遍</h2><p class="goal"><span>做完这步</span>钱够能买、买完金币和按钮当场变；钱不够时按钮是灰的，点了有提示。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」，先点「恢复初始值」再点「确认」。在路边摊什么都不买，点「不买了，去小卖部看看」，带着 100 个金币进小卖部。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_shop.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-l" data-b="246,246,86,244"><b>1</b></div><div class="mk" data-b="46,532,290,42"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>三个购买按钮都亮着。点第一个。</span></li><li><i>2</i><span>金币数是 100。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_mix.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-l" data-b="246,450,86,40"><b>1</b></div><div class="mk" data-b="285,537,56,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>买了奶茶，80 金币的咖啡买不起了，按钮当场变灰。</span></li><li><i>2</i><span>金币数当场变成 70，人还留在面板里，可以接着买。</span></li></ol></figure></div>
+<figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_end.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="20,522,344,118"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再买一份便当，点「离开小卖部」。结尾显示魅力 3、法力 3、体力 0，还剩 20 个金币，都对得上。</span></li></ol></figure>
+<p class="desc-p">再试一次钱不够的情况：重新预览，先在路边摊把奶茶和便当都买了，带着 20 个金币进小卖部。</p>
+<figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_grey.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="246,246,86,40"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>三个按钮都是灰的。点一下，屏幕中间弹出填好的提示。</span></li></ol></figure>
+<div class="note good">金币能花、属性能涨、钱不够有提示，变量商城就做好了。</div>
+</div></div></section><section id="ui-video" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：自定义UI版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一套操作。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/变量商城_自定义UI版.mp4"></video></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>选项版和自定义UI版选哪个？</summary><div class="ans">商品只有两三样、买一次就走，用选项版，几分钟就能写完。商品多、想让读者看着货架连着买，用自定义UI版。两种可以放在同一本书里。</div></details><details><summary>想加第四件商品，要做哪些事？</summary><div class="ans">选项版：多加一个带条件的选项和一个扣钱的段落。自定义UI版：货架图上多画一件，再各加一个购买按钮和一个灰色按钮，改好位置、条件里的价钱和计算里的数。</div></details><details><summary>想让一样东西只能买一次，怎么做？</summary><div class="ans">再建一个变量记「买过没有」，买的时候把它设成 1，条件里多加一条「买过没有 = 0」。</div></details><details><summary>面板的上沿被书里的属性栏挡住了，怎么办？</summary><div class="ans">书里设了顶部属性栏的话，它会盖在面板上面。把面板上的控件整体往下放一些，避开屏幕最上面那一块。预览的时候也可以点右上角的小箭头把属性栏收起来。</div></details><details><summary>换一章还想开这个小卖部，要重做吗？</summary><div class="ans">自定义页面是跟着章节走的。在「自定义页面管理」里点「批量复制」，到新的一章里粘贴，再把「离开」按钮的跳转重新选一下。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，先用选项版摆一个小摊试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+(function(){var ks=["opt","ui"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
