@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>控火候：把一个数控制在范围里（以炼丹为例） · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 控数值玩法</small></div><nav class="topnav" data-ver="opt"><a href="#opt-s1"><span>1</span>规则</a><a href="#opt-s2"><span>2</span>建变量</a><a href="#opt-s3"><span>3</span>起火</a><a href="#opt-s4"><span>4</span>丹炉前</a><a href="#opt-s5"><span>5</span>加火撤火</a><a href="#opt-s6"><span>6</span>看火候</a><a href="#opt-s7"><span>7</span>开炉</a><a href="#opt-s8"><span>8</span>转换预览</a><a href="#opt-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav><nav class="topnav" data-ver="ui"><a href="#ui-s1"><span>1</span>准备段落</a><a href="#ui-s2"><span>2</span>上传素材</a><a href="#ui-s3"><span>3</span>背景和面板</a><a href="#ui-s4"><span>4</span>炉温和轮数</a><a href="#ui-s5"><span>5</span>温度条</a><a href="#ui-s6"><span>6</span>加猛火按钮</a><a href="#ui-s7"><span>7</span>另外两个按钮</a><a href="#ui-s8"><span>8</span>插入面板</a><a href="#ui-s9"><span>9</span>面板预览</a><a href="#ui-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>控火候：把一个数控制在范围里<em>（以炼丹为例）</em></h1>
+<p class="sub">这类玩法的本质是四样东西：一个要控制的数，几个让它升或降的操作（升降多少带随机），固定的轮数，最后按这个数落在哪个范围给结果，中途过线直接失败。示例用炼丹来演示：炉温是那个数，加猛火、加文火、撤火是三个操作，一共五轮，80 到 100 度出上品丹，超过 120 度炸炉。把炉温换成别的数、把三个操作换成别的动作，就是烤肉看火候、钓鱼收线、赛车过弯、谈判时控制对方的怒气。这一篇有两种做法，挑一种照着做就行，在下面点一下切换：选项版，每轮在三个选项里选，写几行就能用；自定义UI版，做一个带温度条和按钮的界面。全程用面板点选，不用记格式。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_选项版.mp4" poster="img/fx_opt.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>选项版：每一轮先看到现在的炉温，再从三个选项里挑一个。五轮炼完，炉温停在 97 度，出上品丹。</figcaption></figure><figure class="fxv"><video src="video/fx_自定义UI版.mp4" poster="img/fx_panel.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>自定义UI版：点按钮加火撤火，炉温数字和温度条当场变。五轮炼完停在 81 度，同样出上品丹。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<div class="verswitch"><button type="button" data-setver="opt" class="on">选项版<small>只写文字，每轮在三个选项里选</small></button><button type="button" data-setver="ui">自定义UI版<small>带温度条和按钮的面板，点按钮当场变</small></button></div>
+<div data-ver="opt"><p class="verintro">不用做图，全靠段落、选项和跳转。适合想快点做出来，或者手头没有界面图的时候。示例在《从临时工到三界CEO》第 35 章「教程示例：炼丹控火候」。</p><ol class="route" style="--n:7"><li><a href="#opt-s1"><em>1</em><b>想清楚规则</b><small>几轮、几度、怎么算</small></a></li><li><a href="#opt-s2"><em>2</em><b>建变量</b><small>批量建三个</small></a></li><li><a href="#opt-s3"><em>3</em><b>起火</b><small>炉温 50、轮数清零</small></a></li><li><a href="#opt-s4"><em>4</em><b>丹炉前</b><small>三个火候选项</small></a></li><li><a href="#opt-s5"><em>5</em><b>加火撤火</b><small>随机升降炉温</small></a></li><li><a href="#opt-s6"><em>6</em><b>看火候</b><small>炸炉、开炉还是继续</small></a></li><li><a href="#opt-s7"><em>7</em><b>开炉</b><small>按炉温分三种丹</small></a></li><li><a href="#opt-s8"><em>8</em><b>转换预览</b><small>四种结局都试一遍</small></a></li></ol></div><div data-ver="ui"><p class="verintro">用自定义UI 做一个炼丹炉界面：炉温数字、会跟着涨落的温度条、三个按钮。读者不用离开这个界面，点一下按钮炉温就变一次。示例在第 36 章「教程示例：炼丹面板版」。</p><ol class="route" style="--n:7"><li><a href="#ui-s1"><em>1</em><b>准备段落</b><small>先转换一次</small></a></li><li><a href="#ui-s2"><em>2</em><b>上传素材</b><small>七张图</small></a></li><li><a href="#ui-s3"><em>3</em><b>背景和面板</b><small>新建自定义页面</small></a></li><li><a href="#ui-s4"><em>4</em><b>炉温和轮数</b><small>文本框插入变量</small></a></li><li><a href="#ui-s5"><em>5</em><b>温度条</b><small>数值条绑炉温</small></a></li><li><a href="#ui-s6"><em>6</em><b>加猛火按钮</b><small>计算 + 两个带条件的跳转</small></a></li><li><a href="#ui-s7"><em>7</em><b>另外两个按钮</b><small>复制图层改数字</small></a></li><li><a href="#ui-s8"><em>8</em><b>插入面板</b><small>转换、保存</small></a></li><li><a href="#ui-s9"><em>9</em><b>面板预览</b><small>在面板里炼五轮</small></a></li></ol></div>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+<section id="opt-s1" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>1</em>先想清楚规则</h2><p class="goal"><span>做完这步</span>知道一共几轮、每个选项让炉温变多少、最后按什么分结果。</p>
+<p class="desc-p">这个玩法的乐趣在于「差一点」：读者能看到现在的炉温，但每次加火升多少度不固定，要自己判断下一步是加还是撤。动手之前先把数定下来。</p>
+<div class="cmdbox"><div class="cmd">开局：炉温 50 度，一共炼 5 轮
+加猛火：炉温升 15 到 25 度
+加文火：炉温升 3 到 8 度
+撤火：炉温降 10 到 20 度
+任何一轮之后炉温超过 120 度 → 炸炉
+5 轮炼完：80 到 100 度 → 上品丹；60 度以上 → 中品丹；其余 → 废丹</div></div>
+<div class="note">数可以随便改，但要自己算一遍：从 50 度出发，五轮里能不能到 80 到 100 度，会不会一不小心就过 120 度。示例里连加四把猛火一定炸炉，全程加文火多半只到中品，要猛火文火搭着用才能出上品。</div>
+</div></div></section>
+<section id="opt-s2" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>2</em>批量建三个变量</h2><p class="goal"><span>做完这步</span>变量管理的「APP不显示」里多了三个数值变量。</p>
+<p class="desc-p">「炉温」记现在多少度；「炼丹轮数」记炼到第几轮；「火力」记这一把火让炉温变了多少度，用来在旁白里告诉读者。</p>
+<figure class="shot" style="--w:700px"><div class="frame"><img src="img/a_entry.png" alt="" loading="lazy" width="700" height="120"><div class="mk at-b" data-b="116,12,78,34"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点工具栏的 <span class="btn">数值</span>，在下拉里点「变量」，打开变量管理。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/a_tab.png" alt="" loading="lazy" width="1184" height="330"><div class="mk at-b" data-b="78,136,76,30"><b>1</b></div><div class="mk at-r" data-b="14,220,208,28"><b>2</b></div><div class="mk at-b" data-b="973,80,106,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点「APP不显示」页签。</span></li><li><i>2</i><span>点左边的「无分类」。</span></li><li><i>3</i><span>点 <span class="btn">批量创建变量</span>。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/a_batch.png" alt="" loading="lazy" width="962" height="726"><div class="mk at-tr" data-b="31,140,900,90"><b>1</b></div><div class="mk at-l" data-b="819,662,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一行写一个变量，格式是「变量名 变量类型 初始值」。把下面三行填进去。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，提示「变量创建成功」。</span></li></ol></figure>
+<div class="cmdbox"><div class="cmd">炉温 数值 0
+炼丹轮数 数值 0
+火力 数值 0</div></div>
+<figure class="shot"><div class="frame"><img src="img/a_done.png" alt="" loading="lazy" width="1184" height="740"><div class="mk" data-b="228,574,944,150"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>三个变量建好了。点右上角的叉关掉变量管理。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s3" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>3</em>起火：炉温设成 50，轮数清零</h2><p class="goal"><span>做完这步</span>首个段落里有两条计算和一行跳转，「丹炉前」段落自动建好。</p>
+<p class="desc-p">把首个段落改名叫「丹房」，写一句旁白。旁白直接写正文，前面不要加「旁白：」，加了会被当成一个名叫「旁白」的角色在说话。示例里还在旁白前面加了一张背景图：另起一行打「【」，点「背景图」，打「#」，点「选择素材」挑一张，再点「使用」。有了背景图，预览出来的画面才不是一片白。</p>
+<p class="desc-p">旁白下面另起一行，打一个「【」。</p>
+<figure class="shot"><div class="frame"><img src="img/b_list.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="332,302,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的列表里点「计算」，紧接着打一个「#」，打开变量计算面板。</span></li></ol></figure>
+<p class="desc-p">变量选「炉温」。选好以后面板会自动带出第二行，先点第二行右边的垃圾桶把它删掉，再把等号右边的下拉框改成「固定值」。</p>
+<figure class="shot"><div class="frame"><img src="img/b_fix.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="226,84,382,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边的变量是「炉温」。</span></li><li><i>2</i><span>等号右边选「固定值」，值填 50。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，得到「【计算】{炉温}=50」。</span></li></ol></figure>
+<p class="desc-p">再加一条计算，照同样的办法把「炼丹轮数」设成固定值 0。然后另起一行打「【」，点「跳转」，打「#」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/b_jumpnew.png" alt="" loading="lazy" width="716" height="410"><div class="mk at-tr" data-b="150,166,292,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在「跳转至」里点「新建段落」，段落名填「丹炉前」，点确认，再点跳转面板的确认。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/b_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="310,238,406,72"><b>1</b></div><div class="mk at-b" data-b="310,368,406,24"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>首个段落写完了：炉温设成 50，轮数设成 0，跳到「丹炉前」。</span></li><li><i>2</i><span>「丹炉前」段落自动建好了。</span></li></ol></figure>
+<div class="note">这两条计算不能省。读者炼完一炉想再炼一炉，会跳回「丹房」重新开始，炉温和轮数在这里被重新设好，上一炉的数就不会带过来。</div>
+</div></div></section>
+<section id="opt-s4" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>4</em>丹炉前：显示炉温，给三个火候选项</h2><p class="goal"><span>做完这步</span>「丹炉前」里有两句旁白和三个选项，三个新段落自动建好。</p>
+<p class="desc-p">点到「丹炉前」段落，写旁白「已经炼了几轮，现在炉温多少度」。写到要显示数字的地方打一个「{」，会弹出变量列表。</p>
+<figure class="shot"><div class="frame"><img src="img/c_var.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="432,424,278,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>接着打变量名能搜索，点搜出来的「炼丹轮数」，它就以花括号的样子插进旁白里。炉温也这样插。</span></li></ol></figure>
+<p class="desc-p">再写一句旁白把规则告诉读者：「炉温要稳在80到100度之间，超过120度就会炸炉。一共炼5轮。」然后另起一行打「【」。</p>
+<figure class="shot"><div class="frame"><img src="img/c_optmenu.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="332,564,172,26"><b>1</b></div><div class="mk at-r" data-b="508,500,214,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的列表里点「选项」，右边会展开一个小菜单。</span></li><li><i>2</i><span>在右边展开的小菜单里再点「选项」，然后打一个「#」，打开选项设置。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_opt1.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,214,380,48"><b>1</b></div><div class="mk at-r" data-b="208,359,180,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选项一的内容填「加猛火（炉温升15到25度）」，把效果直接写在选项上，读者才好判断。</span></li><li><i>2</i><span>点开「选项跳转至」，点「新建段落」，段落名填「加猛火」。</span></li></ol></figure>
+<p class="desc-p">选项二照样配：内容「加文火（炉温升3到8度）」，跳到新建段落「加文火」。面板默认只有两个选项，点左下角的「添加空白选项」再加一个。</p>
+<figure class="shot"><div class="frame"><img src="img/c_opt3.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,370,380,48"><b>1</b></div><div class="mk at-r" data-b="198,476,200,32"><b>2</b></div><div class="mk at-l" data-b="677,678,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>选项三的内容填「撤火（炉温降10到20度）」。</span></li><li><i>2</i><span>跳到新建段落「撤火」。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，三个选项写进文本区。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/c_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="310,470,406,142"><b>1</b></div><div class="mk at-l" data-b="731,347,414,180"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>三个选项和各自的跳转都写好了。</span></li><li><i>2</i><span>三个新段落也自动建好了。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s5" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>5</em>加火撤火：用随机值改炉温</h2><p class="goal"><span>做完这步</span>「加猛火」里有两条计算、一句旁白和一行跳转；「加文火」「撤火」照样写好。</p>
+<p class="desc-p">点到「加猛火」段落，另起一行打「【」，点「计算」，打「#」。第一条计算先抽出这把火升多少度。变量选「火力」，点垃圾桶删掉第二行，再点开等号右边的下拉框选「随机值」。</p>
+<figure class="shot"><div class="frame"><img src="img/d_rand.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="226,84,120,32"><b>2</b></div><div class="mk at-b" data-b="354,84,254,32"><b>3</b></div><div class="mk at-l" data-b="592,388,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>左边的变量是「火力」。</span></li><li><i>2</i><span>等号右边选「随机值」。</span></li><li><i>3</i><span>最小值填 15，最大值填 25。每次走到这里，都会在 15 到 25 之间随机取一个整数。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，得到「【计算】{火力}=RANDOM(15,25)」。</span></li></ol></figure>
+<p class="desc-p">第二条计算把这个数加到炉温上。再打「【」点「计算」，打「#」，变量选「炉温」。这回不删第二行，点开第二行的下拉框。</p>
+<figure class="shot"><div class="frame"><img src="img/d_type.png" alt="" loading="lazy" width="736" height="470"><div class="mk at-l" data-b="226,130,120,32"><b>1</b></div><div class="mk at-r" data-b="228,170,116,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>第二行默认是「固定值」，点开这个下拉框。</span></li><li><i>2</i><span>在展开的列表里选「变量」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/d_var.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="226,130,382,32"><b>1</b></div><div class="mk at-tr" data-b="616,84,50,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>第二行右边选「火力」。</span></li><li><i>2</i><span>运算符保持加号。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，得到「【计算】{炉温}={炉温}+{火力}」。</span></li></ol></figure>
+<p class="desc-p">接着写一句旁白「你添了一把猛火，炉温升了几度。」，中间用「{」把「火力」插进去。最后打「【」点「跳转」，打「#」，新建一个段落「看火候」。</p>
+<figure class="shot"><div class="frame"><img src="img/d_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="310,500,406,96"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「加猛火」写完了：抽一个数，加到炉温上，告诉读者升了多少，再去「看火候」。</span></li></ol></figure>
+<p class="desc-p">「加文火」「撤火」做法一模一样，只改数字，撤火把加号换成减号。</p>
+<figure class="shot"><div class="frame"><img src="img/e_copy.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="310,358,406,92"><b>1</b></div><div class="mk at-r" data-b="310,540,406,92"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「加文火」：随机值是 3 到 8，同样是加。</span></li><li><i>2</i><span>「撤火」：随机值是 10 到 20，炉温那一条是减。</span></li></ol></figure>
+<div class="note">也可以不要「火力」这个变量，直接在炉温那条计算的第二行选「随机值」，一条计算就够了。多用一个变量的好处是旁白里能写出「升了几度」。</div>
+</div></div></section>
+<section id="opt-s6" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>6</em>看火候：炸炉、开炉，还是接着炼</h2><p class="goal"><span>做完这步</span>「看火候」里有一条计算、两行条件跳转和一行兜底的跳转。</p>
+<p class="desc-p">三个火候段落最后都跳到「看火候」，每一轮的判断统一放在这里。点到「看火候」段落，先加一条计算，把轮数加 1。</p>
+<figure class="shot"><div class="frame"><img src="img/e_round.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,584,32"><b>1</b></div><div class="mk at-b" data-b="226,130,382,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>变量选「炼丹轮数」，面板自动带出「炼丹轮数 = 炼丹轮数 +」。</span></li><li><i>2</i><span>第二行保持固定值，填 1。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，得到「【计算】{炼丹轮数}={炼丹轮数}+1」。</span></li></ol></figure>
+<p class="desc-p">另起一行打「【」点「跳转」，打「#」，打开跳转面板。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/e_jump.png" alt="" loading="lazy" width="716" height="518"><div class="mk at-r" data-b="24,257,144,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">添加空白条件跳转</span>，上面多出「跳转1」。</span></li></ol></figure>
+<p class="desc-p">「跳转1」的「跳转至」新建段落「炸炉」，再点「添加条件」，变量选「炉温」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/e_cmp.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-tr" data-b="308,128,74,30"><b>1</b></div><div class="mk at-r" data-b="310,194,70,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>中间的比较符默认是「=」，点开它。</span></li><li><i>2</i><span>在展开的列表里选「>」。</span></li></ol></figure>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/e_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,128,582,30"><b>1</b></div><div class="mk at-l" data-b="577,417,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>右边填 120，条件就是「炉温 > 120」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到跳转面板。</span></li></ol></figure>
+<p class="desc-p">再点一次「添加空白条件跳转」，「跳转2」新建段落「开炉」，条件是「炼丹轮数 ≥ 5」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/e_jumps.png" alt="" loading="lazy" width="716" height="678"><div class="mk at-r" data-b="24,84,626,138"><b>1</b></div><div class="mk at-r" data-b="24,235,626,138"><b>2</b></div><div class="mk at-r" data-b="24,471,626,90"><b>3</b></div><div class="mk at-l" data-b="572,614,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>跳转 1：炉温超过 120，去「炸炉」。</span></li><li><i>2</i><span>跳转 2：炼够 5 轮，去「开炉」。</span></li><li><i>3</i><span>两条都不满足，选已有的「丹炉前」，回去炼下一轮。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，三行跳转写进文本区。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/e_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="310,672,406,96"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「看火候」写完了。条件跳转是从上往下一条一条判断的，先满足哪条就走哪条。</span></li></ol></figure>
+<div class="warnbox">「炸炉」那一条一定要放在「开炉」上面。如果第 5 轮正好把炉温加过了 120 度，两个条件同时满足，放在上面的那条说了算，应该算炸炉。</div>
+</div></div></section>
+<section id="opt-s7" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>7</em>开炉：按炉温分三种丹</h2><p class="goal"><span>做完这步</span>「开炉」里有两行条件跳转和一行兜底的跳转；四个结果段落和「炼丹收尾」都写好。</p>
+<p class="desc-p">点到「开炉」段落，写一句旁白。另起一行打「【」点「跳转」，打「#」，点「添加空白条件跳转」，「跳转至」新建段落「上品丹」，点「添加条件」。上品丹要同时满足两个条件：炉温不低于 80，并且不高于 100。</p>
+<p class="desc-p">先填条件 1「炉温 ≥ 80」，点下面的「+添加条件」多出条件 2，填「炉温 ≤ 100」。然后点开最上面「满足下方条件中的」后面的下拉框。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/f_logic.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-r" data-b="140,85,160,30"><b>1</b></div><div class="mk at-r" data-b="142,152,156,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>这里默认是「或(其中一个)」，意思是两个条件满足一个就算。点开它。</span></li><li><i>2</i><span>选「且(全部)」，两个条件都满足才算。</span></li></ol></figure>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/f_and.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-r" data-b="140,85,160,30"><b>1</b></div><div class="mk at-r" data-b="60,128,582,30"><b>2</b></div><div class="mk at-r" data-b="60,173,582,30"><b>3</b></div><div class="mk at-l" data-b="577,417,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>已经改成「且(全部)」。</span></li><li><i>2</i><span>条件 1：炉温 ≥ 80。</span></li><li><i>3</i><span>条件 2：炉温 ≤ 100。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到跳转面板。</span></li></ol></figure>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/f_jumps.png" alt="" loading="lazy" width="716" height="678"><div class="mk at-r" data-b="24,84,626,138"><b>1</b></div><div class="mk at-r" data-b="24,235,626,138"><b>2</b></div><div class="mk at-r" data-b="24,471,626,90"><b>3</b></div><div class="mk at-l" data-b="572,614,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>跳转 1：炉温在 80 到 100 之间，去「上品丹」。</span></li><li><i>2</i><span>跳转 2：再加一条，炉温 ≥ 60，去新建段落「中品丹」。</span></li><li><i>3</i><span>两条都不满足，去新建段落「废丹」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，三行跳转写进文本区。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/f_done.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="310,514,406,72"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「开炉」写完了。文本区里「且」写成一个「&」。</span></li></ol></figure>
+<div class="note">超过 100 度的也会走到「中品丹」，因为它不满足第一条，但满足「炉温 ≥ 60」。想让烧过头的单独算一种结果，就在中间再插一条「炉温 > 100」的条件跳转。</div>
+<p class="desc-p">四个结果段落各写一句旁白，用「{」把最后的炉温显示出来，再加一条计算给奖励或惩罚，最后都跳到新建段落「炼丹收尾」。</p>
+<figure class="shot"><div class="frame"><img src="img/g_results.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="310,348,406,124"><b>1</b></div><div class="mk at-r" data-b="310,530,406,100"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「中品丹」：法力值加 4，跳到「炼丹收尾」。「上品丹」是法力值加 10，「炸炉」是体力减 5。</span></li><li><i>2</i><span>「废丹」：只有一句旁白，跳到「炼丹收尾」。</span></li></ol></figure>
+<p class="desc-p">「炼丹收尾」里写一句旁白，再加两个选项，让读者决定要不要再来一炉。</p>
+<figure class="shot"><div class="frame"><img src="img/g_opt.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,214,380,48"><b>1</b></div><div class="mk at-r" data-b="200,361,196,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选项一的内容填「再炼一炉」。</span></li><li><i>2</i><span>「选项跳转至」里打字能搜索，选已有的首个段落「丹房」，炉温和轮数会在那里重新设好。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/g_end.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="310,600,406,96"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>选项二「离开丹房」跳到新建段落「离开丹房」，「炼丹收尾」写完了。</span></li></ol></figure>
+<p class="desc-p">「离开丹房」写一句旁白，再另起一行打「【」点「跳转」，打「#」。</p>
+<figure class="shot" style="--w:620px"><div class="frame"><img src="img/g_next.png" alt="" loading="lazy" width="716" height="410"><div class="mk at-r" data-b="144,202,300,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「跳转至」选「下一章」。每个段落的末尾都要有去处，不然转换时会提示「此段落缺少兜底跳转」。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s8" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>8</em>转换、保存，预览时把四种结局都试一遍</h2><p class="goal"><span>做完这步</span>转换没有校验警告；预览里上品丹、中品丹、废丹、炸炉都能走到。</p>
+<p class="desc-p">点文本区右下角的橙色箭头做格式转换。</p>
+<figure class="shot"><div class="frame"><img src="img/h_conv.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="390,395,700,54"><b>1</b></div><div class="mk at-b" data-b="786,150,70,20"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>提示「成功转换 13 段 66 行」。点「知道了」，再点右上角的「保存」。</span></li><li><i>2</i><span>上面显示「0 校验警告」。</span></li></ol></figure>
+<p class="desc-p">点 <span class="btn">预览</span>，选「预览本章」，先点「恢复初始值」再点「确认」。点过开场的旁白，就到了丹炉前。</p>
+<p class="desc-p">开局炉温 50 度，离 80 度还远，第一轮点「加猛火」。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_fire.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="14,516,352,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这一把火升了 17 度。每次升多少都不一样。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_r1.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="14,516,352,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>回到丹炉前，轮数变成 1，炉温变成 67 度。</span></li></ol></figure></div>
+<p class="desc-p">第二轮再加一把猛火，到了 92 度，进了范围但是偏高；第三轮撤火，降到 80 度；后两轮都选「加文火」，一点一点往上靠。五轮炼完，炉温停在 92 度，出的是上品丹，法力值加 10。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_r5.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="46,551,288,36"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>炉温已经进了范围，最后一轮还是选「加文火」，稳一手。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_end.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="46,551,288,36"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>出丹以后点「再炼一炉」重新开始。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_reset.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="14,516,352,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>炉温回到 50 度，轮数回到 0。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_115.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="14,516,352,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这回连加三把猛火，炉温到了 109 度，再加一把。</span></li></ol></figure></div>
+<p class="desc-p">第四把猛火下去，炉温冲到 125 度，没等炼完五轮就炸炉了，体力减 5。再重新预览两次，把另外两种结局也试出来。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_mid.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="14,516,352,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>全程只加文火，最后停在 73 度，出的是中品丹。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_bad.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="14,516,352,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>前两轮都撤火，后面怎么加文火也只到 35 度，出的是废丹。</span></li></ol></figure></div>
+<div class="note good">上品丹、中品丹、废丹、炸炉都能走到，再炼一炉会从头开始，控火候就做通了。</div>
+</div></div></section><section id="opt-video" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：选项版从头到尾做一遍</h2><p class="goal"><span>视频</span>选项版从头到尾做一遍，和上面的图文是同一遍操作。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/炼丹控火候_选项版.mp4"></video></div></div></div></section>
+<section id="ui-s1" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>1</em>先把开头和结果的段落写好，转换一次</h2><p class="goal"><span>做完这步</span>章节里有「炼丹房」「炉前」和几个结果段落，并且点过一次格式转换。</p>
+<p class="desc-p">自定义UI版不需要「加猛火」「加文火」「撤火」「看火候」这四个段落，加火和判断都交给面板上的按钮。自定义UI版要用的三个变量「炉温」「炼丹轮数」「火力」，建法和选项版一样（点上面的「选项版」，看第 2 步）。剩下的段落也和选项版写法一样：开头设好炉温和轮数，后面是炸炉、开炉和三种丹的结果。示例放在新的一章里，同一本书里段落名不能重复，所以名字和选项版略有不同。</p>
+<div class="cmdbox"><div class="cmd">【首个段落】炼丹房
+你走进丹房，炉里的火已经生好了。
+【计算】{炉温}=50
+【计算】{炼丹轮数}=0
+【跳转】炉前
+
+【段落】炉前
+你在丹炉前坐下，盯着炉火。
+
+【段落】炉炸了
+轰的一声，炉温冲到了{炉温}度，丹炉炸了，你被熏得满脸黑灰。
+【计算】{体力}={体力}-5
+体力减少5点。
+【跳转】炼完收尾
+
+【段落】开炉取丹
+五轮炼完，你深吸一口气，掀开炉盖。
+【条件跳转】得上品丹，{炉温}>=80&{炉温}<=100
+【条件跳转】得中品丹，{炉温}>=60
+【跳转】得废丹</div></div>
+<p class="desc-p">「得上品丹」「得中品丹」「得废丹」「炼完收尾」「走出丹房」照选项版第 7 步写。</p>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/k_text.png" alt="" loading="lazy" width="430" height="470"><div class="mk at-r" data-b="9,2,400,54"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「炉前」现在只有一句旁白，面板做好以后插在这句旁白下面。</span></li></ol></figure>
+<p class="desc-p">点自由文本区右下角的橙色箭头 <span class="btn">格式转换</span>，再点「保存」。面板上的按钮只能跳到已经转换过的段落，所以要先转换。</p>
+<div class="note">这时「炉前」段落后面还没有去处，转换结果里会有一条提醒。第十六步把面板插进去以后它就没有了。</div>
+</div></div></section>
+<section id="ui-s2" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>2</em>把面板要用的图传到个人素材</h2><p class="goal"><span>做完这步</span>个人素材的「物品」里多了七张图。</p>
+<p class="desc-p">示例用了七张图：一张整屏背景、一张画好丹炉和刻度的面板、三个按钮、温度条的底图和温度条的滚动图。图按 1080 × 2370 的屏幕来画，编辑器里的 1 个单位等于图上的 3 个像素。「上品」「中品」「炸炉」这些刻度直接画在面板图上，温度条的两张图要一样大。</p>
+<p class="desc-p">点工具栏的 <span class="btn">素材</span>，切到「个人素材」下面的「物品」，点第一格的「上传图片」。</p>
+<figure class="shot"><div class="frame"><img src="img/l_updlg.png" alt="" loading="lazy" width="1084" height="708"><div class="mk at-r" data-b="39,136,116,207"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「上传图片」，在电脑里把七张图一次选上。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/l_upfiles.png" alt="" loading="lazy" width="1084" height="708"><div class="mk at-b" data-b="164,136,612,400"><b>1</b></div><div class="mk at-l" data-b="941,644,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>七张图都列出来了。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，等它传完。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/l_uploaded.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="300,199,1080,420"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>提示「上传完毕」，图出现在「物品」里。点右上角的叉关掉素材管理。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s3" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>3</em>新建一个自定义页面，放上背景和面板</h2><p class="goal"><span>做完这步</span>页面叫「丹炉面板」，右边的预览区里能看到背景和炼丹炉。</p>
+<p class="desc-p">点工具栏的 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</p>
+<div class="pair"><figure class="shot"><div class="frame"><img src="img/m_mgr.png" alt="" loading="lazy" width="1400" height="760"><div class="mk at-r" data-b="210,52,112,30"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一张空白卡片。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/m_card.png" alt="" loading="lazy" width="1400" height="760"><div class="mk at-r" data-b="212,427,30,28"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点卡片左下角的铅笔，进去编辑这个页面。</span></li></ol></figure></div>
+<figure class="shot"><div class="frame"><img src="img/m_editor.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="388,20,28,26"><b>1</b></div><div class="mk at-b" data-b="116,89,40,40"><b>2</b></div><div class="mk at-b" data-b="248,95,376,30"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点名称旁边的铅笔，把名称改成「丹炉面板」，按回车。</span></li><li><i>2</i><span>点「自定义页面背景」的「添加」，放整屏的背景图。</span></li><li><i>3</i><span>这一排是能往页面上放的控件。这一篇用到「文本框」「图片」「数值条」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/m_bg.png" alt="" loading="lazy" width="900" height="555"><div class="mk at-l" data-b="748,70,80,26"><b>1</b></div><div class="mk at-l" data-b="757,497,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「选择素材」，在「物品」里点背景那张图。</span></li><li><i>2</i><span>点 <span class="btn">使用</span>，背景就铺满了整个屏幕。</span></li></ol></figure>
+<p class="desc-p">接着放面板。点「新建控件」里的 <span class="btn">图片</span>，再点「添加素材」，在「物品」里点面板那张图。</p>
+<figure class="shot"><div class="frame"><img src="img/n_pos.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="500,390,260,30"><b>1</b></div><div class="mk at-l" data-b="1126,36,338,745"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>选好图以后大小会自动填好。「位置」的 X 填 20、Y 填 170。位置指的是控件左上角离屏幕左上角有多远。</span></li><li><i>2</i><span>右边的预览区里，炼丹炉摆到了屏幕中间。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s4" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>4</em>加两个文本框，显示炉温和轮数</h2><p class="goal"><span>做完这步</span>面板上「当前炉温」「已炼轮数」的右边各有一个金色的数字。</p>
+<p class="desc-p">点「新建控件」里的 <span class="btn">文本框</span>，再点内容框下面的「插入变量/条件显示内容」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/o_var.png" alt="" loading="lazy" width="790" height="552"><div class="mk at-r" data-b="48,236,220,30"><b>1</b></div><div class="mk at-r" data-b="48,283,92,32"><b>2</b></div><div class="mk at-b" data-b="71,84,673,48"><b>3</b></div><div class="mk at-l" data-b="647,488,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>点开变量下拉框，搜「炉温」，点一下选中。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>。</span></li><li><i>3</i><span>内容框里出现橙色的「{炉温}」，在它后面再打一个「度」字。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到页面编辑。</span></li></ol></figure>
+<div class="warnbox">变量一定要用这个弹窗插入。直接在内容框里手打「{炉温}」不会变成橙色，读者看到的就是这几个字，不是数字。</div>
+<figure class="shot"><div class="frame"><img src="img/o_text.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="494,218,585,48"><b>1</b></div><div class="mk at-r" data-b="500,344,260,62"><b>2</b></div><div class="mk at-r" data-b="500,464,410,100"><b>3</b></div><div class="mk at-l" data-b="1300,388,130,42"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>内容是「{炉温}度」。</span></li><li><i>2</i><span>大小填宽 130、高 36，位置填 X 190、Y 378。</span></li><li><i>3</i><span>对齐选右对齐，字号填 24，点一下加粗。点色块，把「颜色值」改成「0xffffd27a」，按回车，再点确定，文字变成金色。</span></li><li><i>4</i><span>数字出现在「当前炉温」的右边。编辑时显示的是变量现在的测试值，读者看到的是他自己的炉温。</span></li></ol></figure>
+<p class="desc-p">再加一个文本框显示轮数：插入变量「炼丹轮数」，后面打「/5轮」。</p>
+<figure class="shot"><div class="frame"><img src="img/o_round.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="494,218,585,48"><b>1</b></div><div class="mk at-l" data-b="1300,500,130,34"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>内容是「{炼丹轮数}/5轮」，大小填宽 130、高 30，位置填 X 190、Y 496，右对齐、字号 20、加粗、同一个金色。</span></li><li><i>2</i><span>轮数出现在「已炼轮数」的右边。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s5" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>5</em>加一根数值条，让炉温看得见</h2><p class="goal"><span>做完这步</span>面板上有一根橙色的温度条，长短跟着炉温变。</p>
+<p class="desc-p">数值条由两张一样大的图叠成：底图一直完整显示，滚动图按数值露出一截。把它的「当前值」绑到炉温上，炉温一变，条就跟着伸缩。</p>
+<figure class="shot"><div class="frame"><img src="img/p_bar.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="567,105,76,30"><b>1</b></div><div class="mk at-r" data-b="590,247,62,60"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「新建控件」里的 <span class="btn">数值条</span>。</span></li><li><i>2</i><span>点「数值条底图」的「添加素材」，选黑色的那张底图；再点右边「数值条滚动图」的「添加素材」，选橙色的那张。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/p_bind.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="494,247,585,60"><b>1</b></div><div class="mk at-r" data-b="500,385,260,30"><b>2</b></div><div class="mk at-r" data-b="500,538,440,108"><b>3</b></div><div class="mk at-l" data-b="1160,436,270,26"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>底图和滚动图都选好了。</span></li><li><i>2</i><span>位置填 X 40、Y 428，正好盖在面板图留出来的黑槽上。</span></li><li><i>3</i><span>最大值填固定值 140，最小值保持 0；「当前值」的类型改成「变量」，搜「炉温」选上。</span></li><li><i>4</i><span>温度条出现了。下面的刻度是按 0 到 140 度画的，所以最大值填 140，条的右端才能和「上品」「炸炉」这些刻度对上。</span></li></ol></figure>
+<p class="desc-p">点右下角的 <span class="btn">保存</span>。做面板的时候隔一会儿就点一下。</p>
+</div></div></section>
+<section id="ui-s6" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>6</em>加猛火按钮：点一下算一轮，炸了、够五轮了就跳走</h2><p class="goal"><span>做完这步</span>「加猛火」按钮上有三个事件：一个变量计算，两个带条件的剧情跳转。</p>
+<p class="desc-p">再点一次 <span class="btn">图片</span>，「添加素材」选「加猛火」那张图。</p>
+<figure class="shot"><div class="frame"><img src="img/q_btn.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="494,247,150,70"><b>1</b></div><div class="mk at-r" data-b="500,390,260,30"><b>2</b></div><div class="mk at-l" data-b="1143,596,96,58"><b>3</b></div><div class="mk at-r" data-b="499,550,122,32"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图选的是「加猛火」。</span></li><li><i>2</i><span>位置填 X 20、Y 596。</span></li><li><i>3</i><span>按钮摆在面板的左下角。</span></li><li><i>4</i><span>点「点击事件」下面的 <span class="btn">添加事件</span>。</span></li></ol></figure>
+<p class="desc-p">把属性区往下滚，能看到新加出来的「事件1」。</p>
+<figure class="shot"><div class="frame"><img src="img/q_evtype.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="585,520,125,30"><b>1</b></div><div class="mk at-r" data-b="588,623,120,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点开「事件类型」。</span></li><li><i>2</i><span>选「变量计算」，然后点「数值操作」表格里的「添加」，弹出变量计算面板。</span></li></ol></figure>
+<p class="desc-p">这个面板和选项版里用的计算面板是同一个。第一条：变量选「火力」，点垃圾桶删掉第二行，等号右边选「随机值」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/q_calc1.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,166,32"><b>1</b></div><div class="mk at-b" data-b="226,84,380,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边的变量是「火力」。</span></li><li><i>2</i><span>右边选「随机值」，填 15 至 25。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，表格里多出一条「火力 = 随机数:[15 , 25]」。</span></li></ol></figure>
+<p class="desc-p">再点表格里的「添加」加第二条：变量选「炉温」，第二行的类型改成「变量」，选「火力」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/q_calc2.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="24,84,642,32"><b>1</b></div><div class="mk at-b" data-b="226,130,380,32"><b>2</b></div><div class="mk at-l" data-b="592,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>第一行是「炉温 = 炉温 +」。</span></li><li><i>2</i><span>第二行选变量「火力」。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，表格里多出一条「炉温 = 炉温 + 火力」。</span></li></ol></figure>
+<p class="desc-p">第三条：变量选「炼丹轮数」，第二行保持固定值，填 1。</p>
+<figure class="shot"><div class="frame"><img src="img/q_ev1.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="585,394,494,156"><b>1</b></div><div class="mk at-r" data-b="499,672,122,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>一个事件里有三条计算，读者点一下按钮，从上到下依次算：抽一个数，加到炉温上，轮数加 1。</span></li><li><i>2</i><span>点 <span class="btn">添加事件</span>，加出「事件2」。</span></li></ol></figure>
+<p class="desc-p">「事件2」的类型保持「剧情跳转」，「跳转至」里搜「炉炸了」选上，再点下面的「添加执行条件」。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/r_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,127,583,32"><b>1</b></div><div class="mk at-l" data-b="577,416,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「炉温」，比较符选「>」，值填 120。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到页面编辑。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/r_ev2.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="843,520,200,30"><b>1</b></div><div class="mk at-b" data-b="553,572,345,32"><b>2</b></div><div class="mk at-r" data-b="499,672,122,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>跳转到「炉炸了」。</span></li><li><i>2</i><span>执行条件是「炉温 > 120」，不满足就不跳。</span></li><li><i>3</i><span>再点 <span class="btn">添加事件</span>，加出「事件3」。</span></li></ol></figure>
+<p class="desc-p">「事件3」也是剧情跳转，跳到「开炉取丹」，执行条件是「炼丹轮数 ≥ 5」。</p>
+<figure class="shot"><div class="frame"><img src="img/r_ev3.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="537,265,542,180"><b>1</b></div><div class="mk at-tr" data-b="537,456,542,200"><b>2</b></div><div class="mk" data-b="960,739,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>事件 2：炉温超过 120，跳到「炉炸了」。</span></li><li><i>2</i><span>事件 3：炼够 5 轮，跳到「开炉取丹」。上面那行橙色的字是提醒：前面的跳转如果跳走了，这个事件就不会再执行。</span></li><li><i>3</i><span>三个事件都配好了，点 <span class="btn">保存</span>。</span></li></ol></figure>
+<div class="note">三个事件从上到下依次执行。先算数，再看炸没炸，最后看够没够五轮；两个跳转的条件都不满足，读者就留在面板里，接着点下一轮。这三个事件做的事，就是选项版里「加猛火」和「看火候」两个段落做的事。</div>
+</div></div></section>
+<section id="ui-s7" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>7</em>复制出「加文火」和「撤火」，只改图和数字</h2><p class="goal"><span>做完这步</span>面板下面并排三个按钮，各自的随机范围不一样，撤火是减。</p>
+<p class="desc-p">另外两个按钮的事件和「加猛火」几乎一样，不用重新配，直接复制图层。</p>
+<figure class="shot" style="--w:260px"><div class="frame"><img src="img/s_copy.png" alt="" loading="lazy" width="220" height="340"><div class="mk at-r" data-b="153,55,20,22"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>鼠标移到「加猛火」这个图层上，点中间的「复制图层」，点击事件会一起复制过来。</span></li></ol></figure>
+<p class="desc-p">新图层点一下上面的图，换成「加文火」那张，位置的 X 改成 130。然后往下滚到「事件1」的表格。</p>
+<figure class="shot"><div class="frame"><img src="img/s_edit.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-tr" data-b="545,700,430,18"><b>1</b></div><div class="mk at-l" data-b="1040,310,36,22"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>表格比较宽，拖动属性区最下面的横向滚动条，把表格右边露出来。</span></li><li><i>2</i><span>点第一条计算后面的「编辑」。</span></li></ol></figure>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/s_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="354,84,252,32"><b>1</b></div><div class="mk at-l" data-b="592,388,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>把随机值改成 3 至 8。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，其他两条计算和两个跳转不用动。</span></li></ol></figure>
+<p class="desc-p">「撤火」再复制一次：图换成「撤火」，位置的 X 改成 240，第一条计算的随机值改成 10 至 20。它还要多改一处，点第二条计算后面的「编辑」。</p>
+<figure class="shot"><div class="frame"><img src="img/t_three.png" alt="" loading="lazy" width="1480" height="820"><div class="mk" data-b="1143,596,304,60"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>三个按钮并排摆好了。</span></li></ol></figure>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/t_minus.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="616,84,50,32"><b>1</b></div><div class="mk at-l" data-b="592,388,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点开第一行最右边的运算符，把「+」改成「−」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，这一条变成「炉温 = 炉温 − 火力」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/t_rows.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="530,306,548,90"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「撤火」的三条计算：火力取 10 到 20，炉温减火力，轮数加 1。</span></li></ol></figure>
+<p class="desc-p">点 <span class="btn">保存</span>，再点旁边的 <span class="btn">确认</span> 回到页面管理。</p>
+<figure class="shot"><div class="frame"><img src="img/u_saved.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="21,153,151,338"><b>1</b></div><div class="mk at-l" data-b="893,744,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>卡片上能看到做好的面板。</span></li><li><i>2</i><span>点 <span class="btn">确认</span> 关掉页面管理。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s8" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>8</em>把面板插进「炉前」段落，转换、保存</h2><p class="goal"><span>做完这步</span>「炉前」段落里有一行「【插入UI】丹炉面板」，转换没有警告。</p>
+<p class="desc-p">点到「炉前」那句旁白的末尾，另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/v_menu.png" alt="" loading="lazy" width="440" height="400"><div class="mk at-l" data-b="43,222,172,28"><b>1</b></div><div class="mk at-r" data-b="223,96,210,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的列表里点「自定义UI」，右边会展开一个小菜单。</span></li><li><i>2</i><span>在右边展开的小菜单里点「插入UI」，然后打一个「#」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/v_pick.png" alt="" loading="lazy" width="1036" height="808"><div class="mk at-r" data-b="24,462,28,28"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>在弹出的窗口里，点「丹炉面板」卡片左下角的第一个图标。</span></li></ol></figure>
+<figure class="shot" style="--w:520px"><div class="frame"><img src="img/v_line.png" alt="" loading="lazy" width="440" height="110"><div class="mk at-b" data-b="23,65,400,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这一行写好了。读者读到这里，画面会切到丹炉面板，直到按钮把他带到「炉炸了」或者「开炉取丹」。</span></li></ol></figure>
+<p class="desc-p">再点一次橙色箭头做格式转换，然后点「保存」。</p>
+<figure class="shot"><div class="frame"><img src="img/w_conv.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-b" data-b="735,150,120,22"><b>1</b></div><div class="mk at-b" data-b="742,428,392,40"><b>2</b></div><div class="mk at-l" data-b="1164,153,290,636"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>上面显示「0 校验警告」，之前那条提醒没有了。</span></li><li><i>2</i><span>「炉前」段落里多了一行「插入UI 丹炉面板」。</span></li><li><i>3</i><span>右边的画面预览区里能看到面板。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s9" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>9</em>预览：在面板里连着炼五轮</h2><p class="goal"><span>做完这步</span>点按钮炉温当场变；上品丹、中品丹、废丹、炸炉都能走到。</p>
+<p class="desc-p">点 <span class="btn">预览</span>，选「预览本章」，点「确认」。书里设了顶部属性栏的话，它会挡住面板上沿，点右上角的小箭头把它收起来。点过两句旁白，画面切到丹炉面板。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_start.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="50,383,286,80"><b>1</b></div><div class="mk at-t" data-b="32,604,320,62"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>开局炉温 50 度，轮数 0，温度条停在「废丹」那一段。</span></li><li><i>2</i><span>三个按钮在面板下面。先点「加猛火」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_r1.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="50,383,286,80"><b>1</b></div><div class="mk at-l" data-b="240,500,96,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>人还留在面板里，炉温当场变成 73 度，温度条也跟着长了一截。</span></li><li><i>2</i><span>轮数从 0 变成了 1。</span></li></ol></figure></div>
+<p class="desc-p">再加一把猛火到 92 度，有点高了，第三轮撤火退到七十多度，第四轮加文火到 77 度。</p>
+<p class="desc-p">这时候温度条的右端离「上品」那一格还差一点。最后一轮再点一次「加文火」。点「再炼一炉」，炉温回到 50 度、轮数回到 0，接着试炸炉。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_top.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,508,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第五轮一点完，画面自动回到剧情：炉温停在 85 度，出的是上品丹。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_boom.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,508,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>连加四把猛火，第四把冲到 123 度，没等炼完五轮就炸炉了。</span></li></ol></figure></div>
+<p class="desc-p">再炼两炉，把另外两种结局也试出来。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_mid.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,508,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>五轮全加文火，停在 71 度，出的是中品丹。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/y_bad.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="12,508,356,130"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>先撤两次火再加三轮文火，只到 40 度，出的是废丹。</span></li></ol></figure></div>
+<div class="note good">点按钮炉温当场变，四种结局都能走到，再炼一炉会从头开始，自定义UI版就做通了。</div>
+</div></div></section><section id="ui-video" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：自定义UI版从头到尾做一遍</h2><p class="goal"><span>视频</span>自定义UI版从头到尾做一遍，和上面的图文是同一遍操作。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/炼丹控火候_自定义UI版.mp4"></video></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>选项版和自定义UI版选哪个？</summary><div class="ans">想快点做出来、或者没有界面图，用选项版，全程只写文字。想让读者盯着温度条一下一下点、更像在玩一个小游戏，用自定义UI版，要先准备几张图。两种的数值规则一样，可以先用选项版把数调顺，再换成面板。</div></details><details><summary>自定义UI版里换一章还想炼丹，要重做吗？</summary><div class="ans">自定义页面是跟着章节走的。在「自定义页面管理」里点「批量复制」，到新的一章里粘贴，再把三个按钮里两个剧情跳转的「跳转至」重新选一下。</div></details><details><summary>想改成炼 8 轮、或者换一个温度范围，要改哪里？</summary><div class="ans">选项版：轮数改「看火候」里「炼丹轮数 ≥ 5」的 5；炸炉的温度改同一个面板里「炉温 > 120」的 120；出丹的范围改「开炉」里的几条条件。记得把「丹炉前」那句说明规则的旁白一起改掉。自定义UI版：这两个数在三个按钮各自的事件 2、事件 3 的执行条件里，三个按钮都要改，面板图上的刻度和文字也要重画。</div></details><details><summary>想让每炼一炉消耗药材，怎么做？</summary><div class="ans">建一个记药材数量的变量，在「丹房」开头加一条计算减 1。「再炼一炉」这个选项加上「药材 ≥ 1」的条件，药材用完就上锁。条件选项的配法见《做饭合成》那一篇。</div></details><details><summary>别的题材能不能照这个做？</summary><div class="ans">能。烤肉看火候、钓鱼收线、赛车过弯、谈判时控制对方的怒气，都是「几轮操作 + 一个要控制在范围里的数」。把炉温换成对应的数，把三个选项换成对应的动作就行。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，先把「丹炉前」「加猛火」「看火候」三个段落搭出来跑通，再补其他的。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+(function(){var ks=["opt","ui"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+})();
+
+</script>
+</body>
+</html>
