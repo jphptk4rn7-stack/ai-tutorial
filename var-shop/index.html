@@ -39,6 +39,14 @@ img{display:block; max-width:100%}
 .brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
 .topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
 .topnav::-webkit-scrollbar{display:none}
+.topnav{min-width:0}
+.navarr{display:none; flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:16px; line-height:1; font-weight:700; cursor:pointer; place-items:center; padding:0; font-family:inherit}
+.navarr:hover{background:var(--accent)}
+.navarr[disabled]{background:#f1f2f6; color:#b9bdcc; cursor:default}
+.topbar.ovf .navarr{display:grid}
+.topbar.ovf .navarr.l{margin-left:auto; margin-right:-8px}
+.topbar.ovf .navarr.r{margin-left:-8px}
+.topbar.ovf .topnav{margin-left:0}
 .topnav a{
   display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
   color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
@@ -483,6 +491,34 @@ code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;
       links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // 顶部导航放不下时：两头出箭头，点一次挪一项
+  var bar = document.querySelector('.topbar'), wrap = bar && bar.querySelector('.wrap');
+  if (wrap && wrap.querySelector('.topnav')) {
+    var mk = function (c, t, lab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'navarr ' + c; b.textContent = t; b.setAttribute('aria-label', lab); return b; };
+    var bl = mk('l', '‹', '往前翻'), br = mk('r', '›', '往后翻');
+    wrap.insertBefore(bl, wrap.querySelector('.topnav')); wrap.appendChild(br);
+    var cur = function () { var ns = wrap.querySelectorAll('.topnav'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; };
+    var ends = function () { var n = cur(); if (!n) return; bl.disabled = n.scrollLeft <= 1; br.disabled = n.scrollLeft >= n.scrollWidth - n.clientWidth - 1; };
+    var fit = function () { var n = cur(); if (!n) return; bar.classList.remove('ovf'); var o = n.scrollWidth > n.clientWidth + 1; bar.classList.toggle('ovf', o); ends(); };
+    var step = function (d) {
+      var n = cur(); if (!n) return; var r = n.getBoundingClientRect(), as = [].slice.call(n.querySelectorAll('a')), i, a;
+      if (d > 0) { for (i = 0; i < as.length; i++) { a = as[i].getBoundingClientRect(); if (a.right > r.right + 1) { n.scrollBy({ left: a.right - r.right, behavior: 'smooth' }); break; } } }
+      else { for (i = as.length - 1; i >= 0; i--) { a = as[i].getBoundingClientRect(); if (a.left < r.left - 1) { n.scrollBy({ left: a.left - r.left, behavior: 'smooth' }); break; } } }
+    };
+    bl.addEventListener('click', function () { step(-1); }); br.addEventListener('click', function () { step(1); });
+    [].forEach.call(wrap.querySelectorAll('.topnav'), function (n) { n.addEventListener('scroll', ends, { passive: true }); });
+    // 当前所在的那一步自动露出来
+    var lastOn = null;
+    addEventListener('scroll', function () {
+      var n = cur(); if (!n) return; var a = n.querySelector('a.on'); if (!a || a === lastOn) { if (!a) lastOn = null; return; } lastOn = a;
+      var r = n.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.right > r.right) n.scrollLeft += b.right - r.right; else if (b.left < r.left) n.scrollLeft -= r.left - b.left;
+    }, { passive: true });
+    addEventListener('resize', fit); addEventListener('load', fit);
+    [].forEach.call(document.querySelectorAll('[data-setver]'), function (b) { b.addEventListener('click', function () { setTimeout(fit, 0); }); });
+    fit();
   }
 })();
 
