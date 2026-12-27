@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>强化装备：每点一次都赌一把成功率 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav{min-width:0}
+.navarr{display:none; flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:16px; line-height:1; font-weight:700; cursor:pointer; place-items:center; padding:0; font-family:inherit}
+.navarr:hover{background:var(--accent)}
+.navarr[disabled]{background:#f1f2f6; color:#b9bdcc; cursor:default}
+.topbar.ovf .navarr{display:grid}
+.topbar.ovf .navarr.l{margin-left:auto; margin-right:-8px}
+.topbar.ovf .navarr.r{margin-left:-8px}
+.topbar.ovf .topnav{margin-left:0}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 强化装备</small></div><nav class="topnav" data-ver="opt"><a href="#opt-s1"><span>1</span>发强化石</a><a href="#opt-s2"><span>2</span>强化台</a><a href="#opt-s3"><span>3</span>开炉</a><a href="#opt-s4"><span>4</span>成败和收工</a><a href="#opt-s5"><span>5</span>预览</a><a href="#opt-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav><nav class="topnav" data-ver="ui"><a href="#ui-s1"><span>1</span>准备段落</a><a href="#ui-s2"><span>2</span>上传素材</a><a href="#ui-s3"><span>3</span>面板</a><a href="#ui-s4"><span>4</span>两个数字</a><a href="#ui-s5"><span>5</span>强化按钮</a><a href="#ui-s6"><span>6</span>用完了按钮</a><a href="#ui-s7"><span>7</span>收工按钮</a><a href="#ui-s8"><span>8</span>插入面板</a><a href="#ui-s9"><span>9</span>预览</a><a href="#ui-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>强化装备：每点一次都赌一把成功率，成了升一级，不成白扔材料<em>（以强化勾魂链为例）</em></h1>
+<p class="sub">玩过网游的都懂那种心情：就差这一下了，再来一次，万一成了呢。强化说穿了就三步：点一次，收一份材料；摇一个随机数；数落在成功的范围里就升级，落在外面就啥也没有。材料越点越少，要不要再搏一把，让读者自己纠结去。示例是在地府铁匠铺强化勾魂链，换成给法宝淬火、给丹炉升阶、去月老庙抽签，做法一模一样。下面有两种做法：选项版只用写字，自定义UI版多做一个强化台界面。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_强化.mp4" poster="video/fx_强化.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>选项版：带着五颗强化石进铁匠铺，第一次成了，勾魂链 +1；第二次炉子冒黑烟，石头白扔。</figcaption></figure><figure class="fxv"><video src="video/fx_面板.mp4" poster="video/fx_面板.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>自定义UI版：点「强化」按钮，石头少一颗，成了等级加一，面板上的数字当场跟着变。</figcaption></figure><figure class="fxv"><video src="video/fx_面板用完.mp4" poster="video/fx_面板用完.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>自定义UI版：最后一颗也丢进去了，按钮变成灰色的「石头用完了」，只剩「收工」能点。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<div class="verswitch"><button type="button" data-setver="opt" class="on">选项版<small>只用写字，在选项里点「强化一次」</small></button><button type="button" data-setver="ui">自定义UI版<small>做一个强化台界面，点按钮强化，数字写在面板上</small></button></div>
+<div data-ver="opt"><p class="verintro">不用做图，段落、选项、计算、跳转四样就够了，全程在三个面板里点点选选，不用背格式。照着做一遍大约二十分钟。示例在《从临时工到三界CEO》第 40 章「教程示例：强化装备」。</p><ol class="route" style="--n:5"><li><a href="#opt-s1"><em>1</em><b>发强化石</b><small>建两个变量，发家当</small></a></li><li><a href="#opt-s2"><em>2</em><b>强化台</b><small>要石头的选项，加一个跑路的</small></a></li><li><a href="#opt-s3"><em>3</em><b>开炉</b><small>收钱、摇骰子、看脸</small></a></li><li><a href="#opt-s4"><em>4</em><b>成败和收工</b><small>成败都回强化台</small></a></li><li><a href="#opt-s5"><em>5</em><b>预览</b><small>自己先赌一把</small></a></li></ol></div><div data-ver="ui"><p class="verintro">给强化台做一张脸：链子 + 几、石头还剩几颗都写在面板上，点「强化」按钮开炉，石头用完按钮当场变灰。要自己准备四张图。扣石头、摇骰子的写法和选项版一样，没做过的话先看一眼选项版的第 1、3 步。示例在《从临时工到三界CEO》第 41 章「教程示例：强化面板版」。</p><ol class="route" style="--n:7"><li><a href="#ui-s1"><em>1</em><b>准备段落</b><small>开炉、成败、收工先写好</small></a></li><li><a href="#ui-s2"><em>2</em><b>上传素材</b><small>一张面板三个按钮</small></a></li><li><a href="#ui-s3"><em>3</em><b>面板</b><small>新建自定义页面</small></a></li><li><a href="#ui-s4"><em>4</em><b>两个数字</b><small>等级和石头数</small></a></li><li><a href="#ui-s5"><em>5</em><b>强化按钮</b><small>有石头才露面</small></a></li><li><a href="#ui-s6"><em>6</em><b>用完了按钮</b><small>灰色的，点了只给提示</small></a></li><li><a href="#ui-s7"><em>7</em><b>收工按钮</b><small>跑路的出口</small></a></li><li><a href="#ui-s8"><em>8</em><b>插入面板</b><small>放进段落，转换保存</small></a></li><li><a href="#ui-s9"><em>9</em><b>预览</b><small>把五颗石头点完</small></a></li></ol></div>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+<section id="opt-s1" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>1</em>开局先发家当：五颗石头，一条 +0 的链子</h2><p class="goal"><span>做完这步</span>章节开头有两行【计算】，强化石是 5，强化等级是 0。</p>
+<p class="desc-p">先交代一下示例的剧情：主角揣着五颗强化石进了地府铁匠铺，想给自己的勾魂链升升级。丢一颗石头进炉子，六成的可能成，链子 +1；四成的可能炉子冒一股黑烟，石头没了，链子纹丝不动。石头丢完就没得玩，中途也可以揣着剩下的跑路。</p>
+<p class="desc-p">所以要记的就两个数：兜里还剩几颗石头、链子现在 + 几。在第一个段落里写一句开场白，另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/a_list.png" alt="" loading="lazy" width="440" height="400"><div class="mk at-r" data-b="44,146,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>事件列表冒出来了，点 <span class="btn">计算</span>，这一行变成「【计算】」。别停，紧接着敲一个「#」，「变量计算」面板就开了。</span></li></ol></figure>
+<p class="desc-p">面板最左边是变量下拉框，点开它，里面有个 <span class="btn">新建变量</span>，点它。</p>
+<figure class="shot" style="--w:560px"><div class="frame"><img src="img/v_new.png" alt="" loading="lazy" width="720" height="748"><div class="mk at-tr" data-b="158,72,542,52"><b>1</b></div><div class="mk at-r" data-b="158,327,371,49"><b>2</b></div><div class="mk at-br" data-b="242,398,170,30"><b>3</b></div><div class="mk at-tr" data-b="158,449,542,52"><b>4</b></div><div class="mk at-l" data-b="577,684,120,40"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>「变量名」填「强化石」。想好再填，这个名字建完就改不了了。</span></li><li><i>2</i><span>「变量种类」示例选的是「无分类」，选它的话 APP 的属性页里不会多出一行「强化石」。</span></li><li><i>3</i><span>「变化时提示」选「变量显示名+-变化值」。以后石头每少一颗，屏幕上都会飘一句「强化石-1」，肉疼的感觉就有了。</span></li><li><i>4</i><span>既然要提示，「变量显示名」就必须填，示例还是填「强化石」。</span></li><li><i>5</i><span>点 <span class="btn">确认</span>，它会再问一句「是否确认创建」，再点一次确认。</span></li></ol></figure>
+<p class="desc-p">回到「变量计算」面板。这里有个小坑：刚建的变量不会自动选上，得自己在下拉框里搜「强化石」点一下。选中以后，右边默认摆着「强化石 + 0」两行。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_add.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,167,32"><b>1</b></div><div class="mk at-b" data-b="226,84,121,32"><b>2</b></div><div class="mk at-b" data-b="354,84,254,32"><b>3</b></div><div class="mk at-l" data-b="592,388,121,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>左边选中「强化石」。</span></li><li><i>2</i><span>等号右边第一个下拉框，从「变量」改成「固定值」；第二行用不上，点它最右边的垃圾桶删掉。</span></li><li><i>3</i><span>输入框里填 5，开局发五颗。想大方点填 10 也行。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，这一行变成「【计算】{强化石}=5」。</span></li></ol></figure>
+<div class="warnbox">开局发石头，一定写成「等于 5」，别写成「强化石 + 5」。我第一遍就写成了加 5，结果第二次预览一进门兜里有 8 颗：上回剩的 3 颗还在，又领了 5 颗。读者要是发现重进一章能白嫖石头，那可就热闹了。</div>
+<p class="desc-p">再另起一行，用同样的办法加第二行【计算】：新建变量「强化等级」，变化时提示也选「变量显示名+-变化值」，等号右边改成固定值，填 0。两行都有了，再另起一行，打「【」选「跳转」、敲「#」，在「跳转至」的下拉框里点「新建段落」，起名「强化台」。</p>
+<div class="note">段落名在整本书里不能撞车。示例后面的段落叫「强化开炉」「强化成功」「强化失败」「强化收工」，名字这么啰嗦，是因为「开炉」已经被这本书的炼丹那一章占了。</div>
+</div></div></section>
+<section id="opt-s2" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>2</em>强化台：一个要石头才能点的选项，一个跑路的选项</h2><p class="goal"><span>做完这步</span>「强化台」里有两个选项，第一个要求强化石至少有 1 颗。</p>
+<p class="desc-p">「强化台」是读者一遍遍回来的地方，每次回来先报个账。想在旁白里显示变量的数，就敲一个「{」，在弹出的列表里点变量：</p>
+<div class="cmdbox"><div class="cmd">你的勾魂链现在是 +{强化等级}，手里还有{强化石}颗强化石。</div></div>
+<p class="desc-p">另起一行，打「【」，鼠标挪到「选项」上，右边会滑出一个小菜单，点里面的「选项」，接着敲「#」，「选项设置」就开了。「选项1」的内容填「强化一次（六成把握）」，然后点「跳转条件」后面的「添加条件」。</p>
+<figure class="shot"><div class="frame"><img src="img/o_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,126,584,34"><b>1</b></div><div class="mk at-l" data-b="577,416,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「强化石」，中间选「≥」，右边保持「固定值」填 1。翻译成人话：兜里起码得有一颗石头，才让你点。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到选项设置。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/o_opt1.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="140,214,380,48"><b>1</b></div><div class="mk at-r" data-b="140,278,380,35"><b>2</b></div><div class="mk at-r" data-b="310,327,62,24"><b>3</b></div><div class="mk at-br" data-b="201,359,400,32"><b>4</b></div><div class="mk at-r" data-b="198,453,200,32"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>选项内容。把成功率直接写在选项上，读者点之前心里有数，输了也怪不到你头上。</span></li><li><i>2</i><span>刚才填的条件显示在这里，可以再核对一眼。</span></li><li><i>3</i><span>「不满足跳转条件时，APP是否显示该选项」选「显示」。石头用完以后，这个选项会变灰留在原地，不会突然人间蒸发。</span></li><li><i>4</i><span>「解锁选项自定义文案」填「强化石用完了」。它会出现在变灰的选项下面，告诉读者为什么点不动。</span></li><li><i>5</i><span>「选项跳转至」点「新建段落」，起名「强化开炉」。</span></li></ol></figure>
+<p class="desc-p">面板往下滚，「选项2」的内容填「见好就收」，不加条件，「选项跳转至」新建段落「强化收工」。这是留给读者的台阶，一定要有。两个选项都填好，点 <span class="btn">确认</span>。</p>
+</div></div></section>
+<section id="opt-s3" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>3</em>开炉：先收钱，再摇骰子，最后看脸</h2><p class="goal"><span>做完这步</span>「强化开炉」里有两行【计算】、一条条件跳转和一条兜底跳转。</p>
+<p class="desc-p">「强化开炉」这个段落要干三件事，顺序别乱：先把石头扣了，再摇一个骰子，最后看点数决定去「成功」还是「失败」。先写一句旁白烘托下气氛，然后另起一行，打「【」选「计算」、敲「#」。</p>
+<h3>先收钱：扣一颗强化石</h3>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_sub.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="616,84,50,32"><b>1</b></div><div class="mk at-b" data-b="354,130,254,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>左边选「强化石」以后，把第一行最右边的「+」改成「−」。</span></li><li><i>2</i><span>第二行保持「固定值」，填 1。点确认，这一行变成「【计算】{强化石}={强化石}-1」。</span></li></ol></figure>
+<h3>再摇骰子：1 到 100 随便出一个数</h3>
+<p class="desc-p">再另起一行加一行【计算】。这次在变量下拉框里新建一个变量「强化骰子」，种类选「无分类」，「变化时提示」就让它保持「无提示」。骰子摇出几点是后台的事，读者不用知道。建好以后选中它。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_rand.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="226,84,121,32"><b>1</b></div><div class="mk at-b" data-b="354,84,254,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>等号右边第一个下拉框改成「随机值」，第二行照旧删掉。</span></li><li><i>2</i><span>最小值填 1，最大值填 100。点确认，这一行变成「【计算】{强化骰子}=RANDOM(1,100)」。</span></li></ol></figure>
+<h3>最后看脸：点数不超过 60 就算成</h3>
+<p class="desc-p">另起一行，打「【」选「跳转」、敲「#」，在「跳转设置」里点「添加空白条件跳转」。「跳转1」的「跳转至」新建段落「强化成功」，再点「跳转条件」后面的「添加条件」。</p>
+<figure class="shot"><div class="frame"><img src="img/j_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-b" data-b="60,126,584,34"><b>1</b></div><div class="mk at-l" data-b="577,416,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>变量选「强化骰子」，中间选「≤」，右边填 60。1 到 100 里随便出一个数，落在 1 到 60 的可能正好是六成。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，回到跳转设置。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/j_panel.png" alt="" loading="lazy" width="716" height="518"><div class="mk at-tr" data-b="140,120,313,33"><b>1</b></div><div class="mk at-r" data-b="140,168,381,35"><b>2</b></div><div class="mk at-tr" data-b="140,354,313,33"><b>3</b></div><div class="mk at-l" data-b="572,454,121,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>条件满足，去「强化成功」。</span></li><li><i>2</i><span>条件就是刚填的：强化骰子 ≤ 60。</span></li><li><i>3</i><span>「若不满足上方跳转条件则」这一块管脸黑的时候去哪，示例新建段落「强化失败」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，文本区多出一行【条件跳转】和一行【跳转】。</span></li></ol></figure>
+<div class="note">成功率全在这一个数上。想当良心作者，填 90；想让读者咬牙切齿，填 30。</div>
+</div></div></section>
+<section id="opt-s4" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>4</em>把成功、失败、收工三个段落填上</h2><p class="goal"><span>做完这步</span>成功和失败都跳回「强化台」，转换没有警告，已经保存。</p>
+<p class="desc-p">这三个段落前面在面板里已经顺手建好了，就排在自由文本区下面，往里填内容就行。</p>
+<p class="desc-p">「强化成功」：写一句让人爽到的旁白，加一行【计算】让强化等级加 1（选中「强化等级」以后右边默认就是「强化等级 + 0」，把 0 改成 1），最后加一行【跳转】回「强化台」。「强化失败」更省事，写一句扎心的旁白，同样跳回「强化台」。回到强化台，读者又看到那两个选项：接着赌，还是收手，自己掂量。</p>
+<p class="desc-p">「强化收工」是出口。写一句收尾的旁白，再打「【」选「跳转」、敲「#」，「跳转至」选「下一章」，转换以后这一行会变成「【章节末尾】」。整章写完长这样：</p>
+<div class="cmdbox"><div class="cmd">【首个段落】铁匠铺
+【背景图】商铺白天25031.webp
+你攥着五颗强化石，走进了地府铁匠铺。
+【计算】{强化石}=5
+【计算】{强化等级}=0
+【跳转】强化台
+
+【段落】强化台
+你的勾魂链现在是 +{强化等级}，手里还有{强化石}颗强化石。
+【选项】强化一次（六成把握）
+【条件】{强化石}>=1，不满足条件显示=1，强化石用完了
+【跳转】强化开炉
+【选项】见好就收
+【跳转】强化收工
+
+【段落】强化开炉
+铁匠把一颗强化石丢进炉子，火星四溅。
+【计算】{强化石}={强化石}-1
+【计算】{强化骰子}=RANDOM(1,100)
+【条件跳转】强化成功，{强化骰子}<=60
+【跳转】强化失败
+
+【段落】强化收工
+你把 +{强化等级}的勾魂链挂回腰间，走出了铁匠铺。
+【章节末尾】
+
+【段落】强化成功
+一道金光闪过，勾魂链沉了几分，成了！
+【计算】{强化等级}={强化等级}+1
+【跳转】强化台
+
+【段落】强化失败
+炉子里“噗”地冒出一股黑烟，强化石没了，勾魂链纹丝不动。
+【跳转】强化台</div></div>
+<figure class="shot"><div class="frame"><img src="img/t_all.png" alt="" loading="lazy" width="864" height="680"><div class="mk at-r" data-b="24,330,400,122"><b>1</b></div><div class="mk at-r" data-b="24,560,300,98"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「强化台」的两个选项。第一个选项下面多了一行【条件】，就是「要有石头才能点」那条。</span></li><li><i>2</i><span>「强化开炉」的四行：扣石头、摇骰子、成了去哪、没成去哪。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/t_ok.png" alt="" loading="lazy" width="864" height="680"><div class="mk at-b" data-b="104,281,700,54"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点自由文本区右下角的橙色箭头做格式转换。转换完成、一条警告都没有，点 <span class="btn">知道了</span>，再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+<div class="note">要是冒出一句「此段落缺少兜底跳转」，八成是「强化收工」最后那一行跳转忘加了，读者走到那儿没路可走。</div>
+</div></div></section>
+<section id="opt-s5" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>5</em>预览：自己先上手赌一把</h2><p class="goal"><span>做完这步</span>成功、失败、石头用完三种情况都亲眼看到了。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」。变量数值那一页先点「恢复初始值」，再点「确认」，开玩。成败是随机的，你试出来的结果和下面的图大概率不一样，脸好脸黑各安天命。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_opts.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="10,420,336,28"><b>1</b></div><div class="mk at-tr" data-b="34,540,286,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>强化台先报账：+0，还有 5 颗强化石。</span></li><li><i>2</i><span>点「强化一次（六成把握）」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_cost.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="122,372,110,42"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>先收钱：屏幕上飘出一句「强化石-1」。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_win.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="113,371,128,43"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这一把骰子没超过 60，走进「强化成功」，飘出「强化等级+1」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_lose.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="10,518,336,64"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>回到强化台再来一次，这把骰子超过了 60，走进「强化失败」：石头少了一颗，等级原地踏步。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_grey.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="10,404,336,28"><b>1</b></div><div class="mk at-br" data-b="28,524,292,52"><b>2</b></div><div class="mk at-tr" data-b="108,374,130,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>五颗石头全丢进去了，这一次最后停在 +2。</span></li><li><i>2</i><span>「强化一次」变灰了，还挂了一把小锁，下面写着「强化石用完了」。</span></li><li><i>3</i><span>不死心硬点它，也只会飘出同一句提示，哪儿都去不了。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_end.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="10,516,336,64"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「见好就收」，走到「强化收工」。旁白里的等级是这一次实际强化到的数。</span></li></ol></figure></div>
+<div class="note good">成了升级，没成白扔石头，石头用完选项变灰，中途还能跑路。四样都对上，强化装备就做成了。</div>
+</div></div></section><section id="opt-video" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：选项版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一套操作，从空白章节做到预览。配音是机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/强化装备_选项版.mp4"></video></div></div></div></section>
+<section id="ui-s1" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>1</em>先把段落写好：开炉、成功、失败、收工</h2><p class="goal"><span>做完这步</span>章节里有六个段落，已经做过一次格式转换并保存。</p>
+<p class="desc-p">面板版和选项版其实是同一道菜，换了个盘子。变量是那三个，算法还是「收钱、摇骰子、看脸」，只有「强化台」这一处不一样：选项版在这儿摆两个选项，面板版在这儿摆一个界面，让读者点界面上的按钮。所以开炉、成功、失败、收工这几个段落照写不误，三个面板怎么点，选项版里讲过了，这里就不啰嗦了。</p>
+<p class="desc-p">示例新开了一章。段落名在整本书里不能撞车，「强化台」「强化开炉」这些名字被选项版那一章占了，这一章就改叫「淬火台」「淬火开炉」「淬火成功」「淬火失败」「淬火收工」。先写成这样：</p>
+<div class="cmdbox"><div class="cmd">【首个段落】铁匠铺后院
+【背景图】商铺白天27544.webp
+你攥着五颗强化石，绕到了地府铁匠铺的后院。
+【计算】{强化石}=5
+【计算】{强化等级}=0
+【跳转】淬火台
+
+【段落】淬火台
+铁匠把你的勾魂链架上了淬火台。
+
+【段落】淬火开炉
+你把一颗强化石丢进炉子，火苗“呼”地窜了起来。
+【计算】{强化石}={强化石}-1
+【计算】{强化骰子}=RANDOM(1,100)
+【条件跳转】淬火成功，{强化骰子}<=60
+【跳转】淬火失败
+
+【段落】淬火成功
+一道金光闪过，勾魂链沉了几分，成了！
+【计算】{强化等级}={强化等级}+1
+【跳转】淬火台
+
+【段落】淬火失败
+炉子里“噗”地冒出一股黑烟，强化石没了，勾魂链纹丝不动。
+【跳转】淬火台
+
+【段落】淬火收工
+你把 +{强化等级}的勾魂链挂回腰间，走出了铁匠铺。
+【章节末尾】</div></div>
+<p class="desc-p">「淬火台」现在只有孤零零一句旁白，界面等后面做好了再请进来。写到这儿先点自由文本区右下角的橙色箭头做一次格式转换，再点右上角的 <span class="btn">保存</span>。等会儿按钮要跳去「淬火开炉」「淬火收工」，段落先转换好，到时候才搜得到。</p>
+<div class="note">这一次转换会报一条警告「此段落缺少兜底跳转」，说的是「淬火台」。别慌，它现在确实没出口，等界面放进去，这条警告自己就没了。</div>
+</div></div></section>
+<section id="ui-s2" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>2</em>准备四张图，传进素材库</h2><p class="goal"><span>做完这步</span>「物品」分类里有面板和三个按钮一共四张图。</p>
+<p class="desc-p">面板版得自己备图。示例用了四张：一张面板，三个按钮。面板上给两个数字留好空位就行，数字千万别画死在图上，后面要用文本框盖上去，它才会变。</p>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/s_assets.png" alt="" loading="lazy" width="800" height="450"><div class="mk at-b" data-b="2,2,478,446"><b>1</b></div><div class="mk at-b" data-b="500,22,282,404"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>面板图。右边两个黑色的槽，是留给「强化等级」和「强化石」两个数字的座位。</span></li><li><i>2</i><span>三个按钮各一张图：能强化时的橙色按钮、石头用完时的灰色按钮、收工按钮。灰色那张要和橙色那张一样大，后面要叠在一起用。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_bar.png" alt="" loading="lazy" width="1200" height="48"><div class="mk at-b" data-b="29,8,78,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点工具栏上的 <span class="btn">素材</span>，打开素材管理。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_mat.png" alt="" loading="lazy" width="1400" height="440"><div class="mk at-b" data-b="136,112,44,28"><b>1</b></div><div class="mk at-b" data-b="311,209,125,200"><b>2</b></div><div class="mk at-b" data-b="446,209,526,192"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在「个人素材」的「图片素材」下面，点「物品」这个分类。</span></li><li><i>2</i><span>点「上传图片」，在弹出的窗口里把四张图一口气选上，点确认。</span></li><li><i>3</i><span>等它提示「上传完毕」，四张图就排在这里了。别心急，没传完就关窗口，图会丢。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s3" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>3</em>新建一个自定义页面，先把面板摆上去</h2><p class="goal"><span>做完这步</span>自定义页面「强化面板」里有一张面板图，位置在 X 20、Y 150。</p>
+<figure class="shot"><div class="frame"><img src="img/u_bar2.png" alt="" loading="lazy" width="1200" height="48"><div class="mk at-b" data-b="577,8,103,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>关掉素材管理，点工具栏上的 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_new.png" alt="" loading="lazy" width="1036" height="540"><div class="mk at-r" data-b="16,88,136,28"><b>1</b></div><div class="mk at-r" data-b="32,465,24,22"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一张白板一样的卡片。</span></li><li><i>2</i><span>点卡片左下角的铅笔，进到这个页面里面去装修。</span></li></ol></figure>
+<p class="desc-p">进去以后先办件小事：点顶上「名称」后面的小铅笔，把名字改成「强化面板」，按回车。等会儿往段落里放界面要靠名字认，叫「自定义页面1」的话，过两天你自己都不认识它。</p>
+<figure class="shot"><div class="frame"><img src="img/u_panel.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-b" data-b="335,96,61,27"><b>1</b></div><div class="mk at-b" data-b="556,372,200,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「新建控件」里的 <span class="btn">图片</span>，再点属性区的「添加素材」，在「物品」里选面板图。</span></li><li><i>2</i><span>图进来以后，把「位置」的 X 改成 20、Y 改成 150。右边的手机预览里，面板挪到了屏幕中间偏上的位置。</span></li></ol></figure>
+<div class="note">示例没给这个页面加背景，所以面板后面透出来的就是章节自己的背景图，铁匠铺还在。Y 给到 150 是有讲究的：书的顶上有一排属性栏，面板贴太高会被它压住脑袋。</div>
+</div></div></section>
+<section id="ui-s4" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>4</em>放两个文本框，把等级和石头数亮出来</h2><p class="goal"><span>做完这步</span>面板的两个槽里各有一个数字，显示的是变量的值。</p>
+<p class="desc-p">点「新建控件」里的 <span class="btn">文本框</span>，中间的图层列表多出一个文本图层。接着点属性区的 <span class="btn">插入变量/条件显示内容</span>，弹出「可变内容设置」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_text.png" alt="" loading="lazy" width="790" height="552"><div class="mk at-b" data-b="71,84,673,48"><b>1</b></div><div class="mk at-r" data-b="48,235,220,32"><b>2</b></div><div class="mk at-r" data-b="48,283,92,32"><b>3</b></div><div class="mk at-l" data-b="647,488,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>「内容」框里先敲一个「+」号，强化等级前面带个加号才像回事。</span></li><li><i>2</i><span>「变量」下拉框里搜「强化等级」，点一下选中。</span></li><li><i>3</i><span>点 <span class="btn">插入到内容</span>，内容变成「+{强化等级}」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到属性区，接着调它的大小、位置和样式。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_style.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-r" data-b="556,326,200,60"><b>1</b></div><div class="mk at-r" data-b="550,446,80,24"><b>2</b></div><div class="mk at-b" data-b="660,518,240,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>「大小」宽填 150、高填 30，「位置」X 填 156、Y 填 226，文本框正好坐进第一个槽的右半边。</span></li><li><i>2</i><span>「对齐」点最右边的右对齐。以后数字变成两位数，是往左边长，不会一头顶出槽外。</span></li><li><i>3</i><span>字号填 18，点色块把文字改成浅金色（颜色值填 0xffffd98a），再点「B」加粗。黑底配金字，贵气就上来了。</span></li></ol></figure>
+<p class="desc-p">第二个数字如法炮制，再加一个文本框：在「可变内容设置」里先选变量「强化石」插进去，再在内容的最后补一个「颗」字，内容是「{强化石}颗」。大小还是宽 150、高 30，位置 X 156、Y 286，右对齐、18 号、浅金色、加粗。</p>
+<div class="note">右边预览里那几个数是编辑器随手填的测试值，别被它吓到。读者看到的是变量当时真正的值。</div>
+</div></div></section>
+<section id="ui-s5" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>5</em>强化按钮：有石头才露面，点了就去开炉</h2><p class="goal"><span>做完这步</span>橙色按钮带一条显示条件和一个剧情跳转事件。</p>
+<p class="desc-p">再点一次「新建控件」里的 <span class="btn">图片</span>，素材选橙色的「强化」按钮，位置 X 填 34、Y 填 376。然后把属性区最上面的「开启显示条件」开关拨开，点 <span class="btn">添加条件</span>。</p>
+<figure class="shot"><div class="frame"><img src="img/u_cond.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-b" data-b="494,162,165,26"><b>1</b></div><div class="mk at-b" data-b="497,250,582,34"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>开关拨开以后，这里的字会变成「关闭显示条件」，说明已经开着了。</span></li><li><i>2</i><span>变量选「强化石」，中间选「≥」，右边保持「固定值」填 1。兜里起码有一颗石头，这个按钮才出来见人。</span></li></ol></figure>
+<p class="desc-p">属性区往下滚，在「点击事件」下面点 <span class="btn">添加事件</span>，多出一块「事件1」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_event.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-b" data-b="517,520,193,30"><b>1</b></div><div class="mk at-b" data-b="750,520,257,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「事件类型」默认就是「剧情跳转」，正合我意，不用动。</span></li><li><i>2</i><span>「跳转至」里搜「淬火开炉」，点一下选中。读者一点这个按钮，就被送去扣石头、摇骰子的那个段落。</span></li></ol></figure>
+<p class="desc-p">弄完点右下角的 <span class="btn">保存</span>。后面每加完一个控件都顺手存一下，手滑关掉了哭都来不及。</p>
+</div></div></section>
+<section id="ui-s6" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>6</em>灰色按钮：石头用完才出来，点了只回你一句话</h2><p class="goal"><span>做完这步</span>灰色按钮和橙色按钮叠在同一个位置，显示条件正好相反。</p>
+<p class="desc-p">石头用完以后，橙色按钮躲起来了，原来的位置总不能空一个洞。得有个灰色的按钮顶上去，告诉读者为什么不能再强化了。办法是在同一个位置再放一张图，显示条件反着写。</p>
+<p class="desc-p">再加一个 <span class="btn">图片</span> 控件，素材选灰色的「石头用完了」，位置和橙色按钮一模一样，X 34、Y 376。打开显示条件，添加一条：变量「强化石」，中间选「<」，右边填 1。</p>
+<p class="desc-p">往下滚，点 <span class="btn">添加事件</span>。这回「事件类型」得换一个。</p>
+<figure class="shot"><div class="frame"><img src="img/u_tip.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-b" data-b="517,520,193,30"><b>1</b></div><div class="mk at-b" data-b="517,570,560,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点开「事件类型」下拉框，往下滚一滚，选「文字提示」。</span></li><li><i>2</i><span>「点击提示文案」填「强化石用完了」。读者点灰色按钮，屏幕上飘出这句话，然后什么都不会发生。</span></li></ol></figure>
+<div class="warnbox">两个按钮的条件要严丝合缝：一个「≥ 1」，一个「< 1」。要是写成「≥ 1」和「< 0」，石头正好是 0 的时候两个按钮谁都不出来，读者会对着一个空位发呆。</div>
+</div></div></section>
+<section id="ui-s7" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>7</em>收工按钮，然后把整个页面存好</h2><p class="goal"><span>做完这步</span>页面里一共六个图层，已经保存并回到章节。</p>
+<p class="desc-p">最后加一个 <span class="btn">图片</span> 控件，素材选「收工」按钮，位置 X 填 190、Y 填 376。跑路这件事什么时候都得允许，所以它不加显示条件。直接在「点击事件」下面点 <span class="btn">添加事件</span>，「事件类型」保持「剧情跳转」，「跳转至」选「淬火收工」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_done.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-r" data-b="242,182,217,340"><b>1</b></div><div class="mk at-l" data-b="1143,176,304,286"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>清点一下，一共六个图层：面板、两个数字、强化、用完了、收工。列表里排在上面的图层，盖在下面的图层上。</span></li><li><i>2</i><span>预览里是按测试值显示的。现在测试值里的强化石是 0，所以露面的是灰色按钮，没毛病。</span></li></ol></figure>
+<p class="desc-p">点右下角的 <span class="btn">确认</span>，页面保存好并退回「自定义页面管理」，再点管理窗口右下角的 <span class="btn">确认</span> 把它关掉。</p>
+</div></div></section>
+<section id="ui-s8" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>8</em>把面板请进「淬火台」段落</h2><p class="goal"><span>做完这步</span>「淬火台」里多了一行「【插入UI】强化面板」，转换没有警告。</p>
+<p class="desc-p">回到自由文本区，在「淬火台」那句旁白的后面另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:450px"><div class="frame"><img src="img/a_ui.png" alt="" loading="lazy" width="450" height="370"><div class="mk at-b" data-b="42,211,172,28"><b>1</b></div><div class="mk at-b" data-b="219,91,216,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在事件列表里点「自定义UI」，右边滑出一个小菜单。</span></li><li><i>2</i><span>点 <span class="btn">插入UI</span>，这一行变成「【插入UI】」。紧接着敲一个「#」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_pick.png" alt="" loading="lazy" width="1036" height="540"><div class="mk at-r" data-b="26,465,24,22"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>弹出「选择自定义UI」，点「强化面板」卡片左下角的第一个图标，就选它了。</span></li></ol></figure>
+<figure class="shot" style="--w:430px"><div class="frame"><img src="img/t_ui.png" alt="" loading="lazy" width="430" height="380"><div class="mk at-b" data-b="24,142,400,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>文本区里长出了一行「【插入UI】强化面板」。</span></li></ol></figure>
+<div class="warnbox">这一行别偷懒自己手打。手打的「【插入UI】强化面板」长得一模一样，转换的时候却会报「引用的自定义UI不存在」，老老实实用上面的面板选。</div>
+<figure class="shot"><div class="frame"><img src="img/t_ok2.png" alt="" loading="lazy" width="748" height="184"><div class="mk at-b" data-b="24,77,700,54"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再点一次橙色箭头做格式转换，这回一条警告都没有了。点 <span class="btn">知道了</span>，再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s9" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>9</em>预览：把五颗石头点完</h2><p class="goal"><span>做完这步</span>数字会变，石头用完按钮变灰，收工能走到章节结尾。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」，变量数值那一页先点「恢复初始值」再点「确认」。点两下对话，走到「淬火台」，面板就蹦出来了。预览里书的属性栏会压住面板的上沿，点右上角的小箭头把它收起来就清爽了。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_panel.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="156,212,174,114"><b>1</b></div><div class="mk at-br" data-b="32,374,140,48"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>两个数字是变量的值：+0，5 颗。</span></li><li><i>2</i><span>兜里有石头，露面的是橙色的「强化」。点它。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_fire.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="125,372,106,42"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>跳到了「淬火开炉」，先收钱，飘出「强化石-1」。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_win.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="10,518,336,60"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>这一把骰子没超过 60，走进「淬火成功」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_back.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="156,212,174,114"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>剧情走回「淬火台」，面板又蹦出来，上面的数字已经换成新的：+1，3 颗。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_grey.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="156,272,174,54"><b>1</b></div><div class="mk at-br" data-b="108,372,136,46"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>五颗全丢进去了，石头是 0 颗。</span></li><li><i>2</i><span>橙色按钮换成了灰色的「石头用完了」，点它只飘出一句「强化石用完了」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_end.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="10,514,336,64"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「收工」，跳到「淬火收工」。旁白里的等级是这一次实际强化到的数。</span></li></ol></figure></div>
+<div class="note good">数字跟着变，石头用完按钮变灰，收工能走人。三样都对上，面板版的强化就做成了。</div>
+</div></div></section><section id="ui-video" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：自定义UI版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一套操作，从传素材做到预览。配音是机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/强化装备_自定义UI版.mp4"></video></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>想让等级越高越难成，怎么做？</summary><div class="ans">在「强化开炉」的跳转设置里，往最上面加一条条件跳转：条件填两条，「强化等级 ≥ 3」和「强化骰子 > 30」，最上面选「且(全部)」，跳转至「强化失败」。原来那条「强化骰子 ≤ 60 去强化成功」排第二，兜底还是失败。条件是从上往下一条条看的，等级到了 3 以后，骰子超过 30 就先被第一条拦走，成功率掉到三成。</div></details><details><summary>失败了想让等级掉一级，够狠吗？</summary><div class="ans">够狠，也好做。在「强化失败」里加一行【计算】，强化等级减 1。怕减成负数，就在前面加一条条件跳转：强化等级 ≤ 0 的时候跳去另一个不扣等级的段落。</div></details><details><summary>石头用完了，想让读者去商城补货？</summary><div class="ans">在「选项设置」里把「置灰时可点击打开」选成「商城」，读者点变灰的选项会直接弹出商城。商城里得先上架能补强化石的商品，做法见《变量商城》那一篇。</div></details><details><summary>读者会不会看到骰子摇了几点？</summary><div class="ans">看不到。「强化骰子」建的时候「变化时提示」选的是「无提示」，种类是「无分类」，它从头到尾都躲在后台。</div></details><details><summary>为什么每次预览结果都不一样？</summary><div class="ans">【计算】里的随机值每执行一次都重新摇，所以同一颗石头这回成了、下回可能就不成。想固定测某一种结果，可以临时把条件里的 60 改成 100（必成）或 0（必败），测完记得改回来，不然读者就躺赢了。</div></details><details><summary>选项版和自定义UI版，选哪个？</summary><div class="ans">想快点做出来、手头没有界面图，用选项版。想让读者一直盯着等级和石头数、点起来像在玩小游戏，用自定义UI版。两版用的变量和算法一模一样，以后想换，只用动「强化台」那一个段落。</div></details><details><summary>自定义UI版里，为什么不把扣石头、摇骰子直接挂在按钮上？</summary><div class="ans">也能挂。示例放在段落里，是因为成了和没成各有一句旁白要讲，走段落顺手；而且成功率只在「淬火开炉」一个地方改，不用到处找。按钮就干一件事：把读者送到那个段落。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，做一个三颗石头、五成把握的强化试试手气。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+(function(){var ks=["opt","ui"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // 顶部导航放不下时：两头出箭头，点一次挪一项
+  var bar = document.querySelector('.topbar'), wrap = bar && bar.querySelector('.wrap');
+  if (wrap && wrap.querySelector('.topnav')) {
+    var mk = function (c, t, lab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'navarr ' + c; b.textContent = t; b.setAttribute('aria-label', lab); return b; };
+    var bl = mk('l', '‹', '往前翻'), br = mk('r', '›', '往后翻');
+    wrap.insertBefore(bl, wrap.querySelector('.topnav')); wrap.appendChild(br);
+    var cur = function () { var ns = wrap.querySelectorAll('.topnav'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; };
+    var ends = function () { var n = cur(); if (!n) return; bl.disabled = n.scrollLeft <= 1; br.disabled = n.scrollLeft >= n.scrollWidth - n.clientWidth - 1; };
+    var fit = function () { var n = cur(); if (!n) return; bar.classList.remove('ovf'); var o = n.scrollWidth > n.clientWidth + 1; bar.classList.toggle('ovf', o); ends(); };
+    var step = function (d) {
+      var n = cur(); if (!n) return; var r = n.getBoundingClientRect(), as = [].slice.call(n.querySelectorAll('a')), i, a;
+      if (d > 0) { for (i = 0; i < as.length; i++) { a = as[i].getBoundingClientRect(); if (a.right > r.right + 1) { n.scrollBy({ left: a.right - r.right, behavior: 'smooth' }); break; } } }
+      else { for (i = as.length - 1; i >= 0; i--) { a = as[i].getBoundingClientRect(); if (a.left < r.left - 1) { n.scrollBy({ left: a.left - r.left, behavior: 'smooth' }); break; } } }
+    };
+    bl.addEventListener('click', function () { step(-1); }); br.addEventListener('click', function () { step(1); });
+    [].forEach.call(wrap.querySelectorAll('.topnav'), function (n) { n.addEventListener('scroll', ends, { passive: true }); });
+    // 当前所在的那一步自动露出来
+    var lastOn = null;
+    addEventListener('scroll', function () {
+      var n = cur(); if (!n) return; var a = n.querySelector('a.on'); if (!a || a === lastOn) { if (!a) lastOn = null; return; } lastOn = a;
+      var r = n.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.right > r.right) n.scrollLeft += b.right - r.right; else if (b.left < r.left) n.scrollLeft -= r.left - b.left;
+    }, { passive: true });
+    addEventListener('resize', fit); addEventListener('load', fit);
+    [].forEach.call(document.querySelectorAll('[data-setver]'), function (b) { b.addEventListener('click', function () { setTimeout(fit, 0); }); });
+    fit();
+  }
+})();
+
+</script>
+</body>
+</html>
