@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>条件支线：按条件自动走到不同的支线 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav{min-width:0}
+.navarr{display:none; flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:16px; line-height:1; font-weight:700; cursor:pointer; place-items:center; padding:0; font-family:inherit}
+.navarr:hover{background:var(--accent)}
+.navarr[disabled]{background:#f1f2f6; color:#b9bdcc; cursor:default}
+.topbar.ovf .navarr{display:grid}
+.topbar.ovf .navarr.l{margin-left:auto; margin-right:-8px}
+.topbar.ovf .navarr.r{margin-left:-8px}
+.topbar.ovf .topnav{margin-left:0}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 条件支线</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>记下选择</a><a href="#s2"><span>2</span>呼出跳转面板</a><a href="#s3"><span>3</span>填条件和去向</a><a href="#s4"><span>4</span>写支线、汇合</a><a href="#s5"><span>5</span>预览</a><a href="#video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>条件支线：按读者之前的选择和数值，自动走到不同的支线<em>（以争出差名额为例）</em></h1>
+<p class="sub">条件支线的本质是一组「条件跳转」：到了分支的地方不用读者再选，编辑器按变量的数值从上往下判断，满足哪一条就走哪条支线，走完再回到同一段主线。示例用争出差名额来演示，换成好感度够了走表白线、声望够了走进宫线，做法一样。读者前面帮过谁、攒了多少金币，后面的剧情可以跟着变：帮过老范的走一条支线，金币够的走另一条，两样都没有的走第三条，最后再回到同一段主线。做法是在分支的地方放一组「条件跳转」：一条支线配一个条件，最后留一个兜底。全程在「跳转设置」面板里点选，不用记格式。照着做一遍大约十五分钟。图文看完，下面还有一段完整操作的视频。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_顶班.mp4" poster="img/fx_a.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>帮老范顶了班：老范好感加 2，第二天老范在会上推荐你去出差。</figcaption></figure><figure class="fxv"><video src="video/fx_留守.mp4" poster="img/fx_c.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>没帮老范，金币也不够 100：名额给了别人，留在公司看家。</figcaption></figure><figure class="fxv"><video src="video/fx_自费.mp4" poster="img/fx_d.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>没帮老范，但是金币有 200：自己垫路费，把名额争了下来。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<ol class="route" style="--n:5"><li><a href="#s1"><em>1</em><b>记下选择</b><small>用计算给变量加数值</small></a></li><li><a href="#s2"><em>2</em><b>呼出跳转面板</b><small>打【选跳转，再打 #</small></a></li><li><a href="#s3"><em>3</em><b>填条件和去向</b><small>一条支线一条，留兜底</small></a></li><li><a href="#s4"><em>4</em><b>写支线、汇合</b><small>都跳回同一个段落</small></a></li><li><a href="#s5"><em>5</em><b>预览</b><small>每条支线走一遍</small></a></li></ol>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>先把读者的选择记到一个变量里</h2><p class="goal"><span>做完这步</span>读者选了「帮老范顶班」，变量「老范好感」会加 2。</p>
+<p class="desc-p">示例是这样一段剧情：老范想找人替他值夜班，读者可以帮，也可以假装没看见。第二天公司派人出差：帮过老范的，老范会推荐你去；没帮过但是金币够 100 的，可以自己垫路费去；两样都没有的，留在公司。示例章节开头还用【背景图】加了一张茶水间的图，预览里才不是黑底。</p>
+<p class="desc-p">后面要按「帮没帮过老范」来分支线，所以要先把这个选择记下来。做法是在「帮老范顶班」去的那个段落里，给一个变量加数值。在这个段落里写一句旁白，另起一行，打「【」选「计算」，紧接着打「#」，打开「变量计算」面板。</p>
+<p class="desc-p">点开最左边的变量下拉框，书里还没有合适的变量，就点下拉框里的 <span class="btn">新建变量</span>。</p>
+<figure class="shot" style="--w:560px"><div class="frame"><img src="img/v_new.png" alt="" loading="lazy" width="720" height="748"><div class="mk at-tr" data-b="158,72,542,52"><b>1</b></div><div class="mk at-r" data-b="158,327,371,49"><b>2</b></div><div class="mk at-tr" data-b="158,449,542,52"><b>3</b></div><div class="mk at-l" data-b="577,684,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>「变量名」填「老范好感」。变量名创建以后不能改。</span></li><li><i>2</i><span>「变量种类」选一个分类，示例选的是「好感度」。</span></li><li><i>3</i><span>选了带「APP显示」的种类，「变量显示名」必须填，示例也填「老范好感」。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，弹出「是否确认创建」，再点一次确认。</span></li></ol></figure>
+<p class="desc-p">变量建好以后回到「变量计算」面板。新变量不会自动选上，要在变量下拉框里搜「老范好感」，点一下选中。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/v_calc.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="25,84,166,32"><b>1</b></div><div class="mk at-b" data-b="226,130,381,33"><b>2</b></div><div class="mk at-l" data-b="593,388,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边选中「老范好感」，右边自动变成「老范好感 +」。</span></li><li><i>2</i><span>第二行保持「固定值」，填 2，意思是老范好感加 2。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，这一行变成「【计算】{老范好感}={老范好感}+2」。</span></li></ol></figure>
+<div class="note">如果要按书里已有的数值来分支线，比如金币、魅力值，这一步可以跳过，直接看下一步。</div>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>在要分支线的地方，呼出跳转设置</h2><p class="goal"><span>做完这步</span>「跳转设置」面板打开，并且点出了条件跳转。</p>
+<p class="desc-p">到要分支线的那个段落（示例是「第二天」），先写好分支前面的那句话，然后另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/j_menu.png" alt="" loading="lazy" width="440" height="480"><div class="mk at-r" data-b="26,446,60,24"><b>1</b></div><div class="mk at-r" data-b="44,330,172,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在新的一行打「【」，事件列表弹出来。</span></li><li><i>2</i><span>点 <span class="btn">跳转</span>，这一行变成「【跳转】」。紧接着打一个「#」。</span></li></ol></figure>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/j_empty.png" alt="" loading="lazy" width="716" height="368"><div class="mk at-r" data-b="24,210,144,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「跳转设置」刚打开的时候只有一个「跳转至」，这是不带条件的跳转。要按条件分支线，点下面的 <span class="btn">添加空白条件跳转</span>。</span></li></ol></figure>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>一条支线一条条件跳转，最后留一个兜底</h2><p class="goal"><span>做完这步</span>两条条件跳转加一条兜底都填好了。</p>
+<p class="desc-p">点了「添加空白条件跳转」以后，面板里出现「跳转1」。先选「跳转至」：支线的段落还没有建，就在下拉框里点「新建段落」，示例起名「老范推荐」。再点「跳转条件」后面的「添加条件」，弹出「条件设置」。</p>
+<figure class="shot"><div class="frame"><img src="img/j_cond.png" alt="" loading="lazy" width="720" height="480"><div class="mk at-bl" data-b="61,127,238,33"><b>1</b></div><div class="mk at-b" data-b="307,127,76,33"><b>2</b></div><div class="mk at-b" data-b="391,127,252,33"><b>3</b></div><div class="mk at-l" data-b="577,416,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选「老范好感」，可以直接打字搜。</span></li><li><i>2</i><span>中间选「≥」，读者的数值刚好等于 2 也算满足。</span></li><li><i>3</i><span>右边保持「固定值」，填 2。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到跳转设置。</span></li></ol></figure>
+<p class="desc-p">第一条支线填好了。再点一次「添加空白条件跳转」，多出「跳转2」，照样填：跳转至新建段落「自掏腰包」，条件是金币 ≥ 100。最下面「若不满足上方跳转条件则」那一块，选上面的条件都不满足的时候去哪里，示例新建段落「留守公司」。</p>
+<figure class="shot"><div class="frame"><img src="img/j_full.png" alt="" loading="lazy" width="716" height="678"><div class="mk at-tr" data-b="24,84,626,138"><b>1</b></div><div class="mk at-tr" data-b="24,235,626,138"><b>2</b></div><div class="mk at-bl" data-b="24,416,144,32"><b>3</b></div><div class="mk at-tr" data-b="24,471,626,92"><b>4</b></div><div class="mk at-l" data-b="573,615,120,40"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>跳转 1：老范好感 ≥ 2，去「老范推荐」。</span></li><li><i>2</i><span>跳转 2：金币 ≥ 100，去「自掏腰包」。</span></li><li><i>3</i><span>还要更多支线，就继续点「添加空白条件跳转」。</span></li><li><i>4</i><span>兜底：上面两条都不满足，去「留守公司」。这一块必须填。</span></li><li><i>5</i><span>都填好了，点 <span class="btn">确认</span>。</span></li></ol></figure>
+<div class="warnbox">条件是从上往下一条一条判断的，满足了哪一条就走哪一条，后面的不再看。示例里读者如果老范好感有 2、金币也有 100，会走排在前面的「老范推荐」。所以更想让读者走的支线要排在上面。</div>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/j_gen.png" alt="" loading="lazy" width="440" height="140"><div class="mk at-r" data-b="26,58,250,23"><b>1</b></div><div class="mk at-r" data-b="26,82,240,23"><b>2</b></div><div class="mk at-r" data-b="26,106,122,23"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>第一条条件跳转：【条件跳转】后面是去的段落和条件。</span></li><li><i>2</i><span>第二条条件跳转。</span></li><li><i>3</i><span>最后一行【跳转】是兜底，没有条件。</span></li></ol></figure>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>把每条支线写完，再汇到同一个段落</h2><p class="goal"><span>做完这步</span>三条支线最后都跳到「出发」，转换没有警告，已经保存。</p>
+<p class="desc-p">三条支线的段落已经在面板里建好了，排在自由文本区的下面。每个段落里写这条支线自己的剧情。支线走完要回到主线：在支线的最后另起一行，打「【」选「跳转」，打「#」，「跳转至」选同一个段落。示例在第一条支线里新建了段落「出发」，另外两条支线直接在下拉框里打字搜「出发」选上。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/c_merge.png" alt="" loading="lazy" width="440" height="370"><div class="mk at-r" data-b="26,67,96,23"><b>1</b></div><div class="mk at-r" data-b="26,201,96,23"><b>2</b></div><div class="mk at-r" data-b="26,335,96,23"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>「老范推荐」的最后，跳转到「出发」。</span></li><li><i>2</i><span>「自掏腰包」的最后，也跳转到「出发」。</span></li><li><i>3</i><span>「留守公司」的最后，同样跳转到「出发」。</span></li></ol></figure>
+<p class="desc-p">汇合的段落「出发」里接着写后面的剧情；示例只写了一句旁白，然后打「【」，在事件列表最下面选「章节末尾」。全部写完，从分支到汇合是下面这个样子：</p>
+<div class="cmdbox"><div class="cmd">【段落】第二天
+第二天一早，公司要派一个人去天庭出差。
+【条件跳转】老范推荐，{老范好感}>=2
+【条件跳转】自掏腰包，{金币}>=100
+【跳转】留守公司
+
+【段落】老范推荐
+老范在会上替你说了话，出差的名额落到了你头上。
+【跳转】出发
+
+【段落】自掏腰包
+你自己垫了路费，硬是把出差的名额争了下来。
+【跳转】出发
+
+【段落】留守公司
+名额给了别人，你留在公司看家。
+【跳转】出发
+
+【段落】出发
+三天以后，去天庭的班车从公司门口开走了。
+【章节末尾】</div></div>
+<div class="note">示例章在这一段前面还有「茶水间」和「顶班」两个段落：读者选「帮老范顶班」会先到「顶班」，老范好感加 2，再跳到「第二天」；选「假装没看见」直接到「第二天」。这组选项也是用【】和 # 呼出面板做的，视频里有完整过程。</div>
+<figure class="shot"><div class="frame"><img src="img/c_ok.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="660,725,44,44"><b>1</b></div><div class="mk at-tr" data-b="390,395,700,55"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点自由文本区右下角的橙色箭头做格式转换。</span></li><li><i>2</i><span>转换完成，没有警告。点 <span class="btn">知道了</span>，再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/c_fmt.png" alt="" loading="lazy" width="430" height="235"><div class="mk at-tr" data-b="17,130,394,88"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>转换以后，右边格式化区域里「第二天」这个段落的最后，就是两条条件跳转和一条兜底跳转。</span></li></ol></figure>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>预览：每条支线都走一遍</h2><p class="goal"><span>做完这步</span>三种情况分别走到了三条支线，最后都回到「出发」。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」。变量数值那一页先点「恢复初始值」，再点「确认」，开始试玩。有几条支线就试几次。</p>
+<h3>第一次：帮老范顶班</h3>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_opts.png" alt="" loading="lazy" width="356" height="788"><div class="mk at-tr" data-b="34,541,288,36"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第一组选项选「帮老范顶班」，老范好感加 2。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_a.png" alt="" loading="lazy" width="356" height="788"><div class="mk at-tr" data-b="8,513,344,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>到第二天，老范好感满足第一条条件，走进了「老范推荐」。</span></li></ol></figure></div>
+<h3>第二次：假装没看见，金币是 0</h3>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_c.png" alt="" loading="lazy" width="356" height="788"><div class="mk at-tr" data-b="8,513,344,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>关掉预览再打开一次，这次选「假装没看见」。老范好感是 0，金币也是 0，两条条件都不满足，走到了兜底的「留守公司」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_var.png" alt="" loading="lazy" width="356" height="788"><div class="mk at-bl" data-b="10,221,335,33"><b>1</b></div><div class="mk" data-b="188,723,157,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>再试第三次。打开预览以后，在变量数值这一页的搜索框里搜「金币」，把它改成 200。</span></li><li><i>2</i><span>改好以后点 <span class="btn">确认</span>，开始试玩。</span></li></ol></figure></div>
+<h3>第三次：假装没看见，金币是 200</h3>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_b.png" alt="" loading="lazy" width="356" height="788"><div class="mk at-tr" data-b="8,513,344,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>还是选「假装没看见」。第一条条件不满足，第二条金币 ≥ 100 满足，走进了「自掏腰包」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_merge.png" alt="" loading="lazy" width="356" height="788"><div class="mk at-tr" data-b="8,513,344,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再点一下，来到汇合的段落「出发」。另外两条支线走完，到的也是这里。</span></li></ol></figure></div>
+<div class="note">截图顶上那一排属性栏是这本示例书自己设置的，和这一篇讲的条件跳转没有关系。</div>
+<div class="note good">三条支线都走通了，也都回到了主线，条件支线就做好了。</div>
+</div></div></section>
+<section id="video"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作，多了前面「茶水间」那组选项的做法。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/条件支线.mp4"></video></div></div></div></section>
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>条件跳转和带条件的选项有什么区别？</summary><div class="ans">带条件的选项是让读者自己选，数值不够的选项带锁或者不出现。条件跳转不需要读者选，读到这里自动判断，直接走到对应的支线，读者感觉不到这里有分支。</div></details><details><summary>读者同时满足好几条条件，会走哪一条？</summary><div class="ans">走排在最上面的那一条。条件从上往下判断，满足一条就跳走，后面的不再看。</div></details><details><summary>想按「选过某个选项」来分支线，但这个选项不加数值怎么办？</summary><div class="ans">专门建一个变量当记号。在那个选项去的段落里用【计算】把它加 1，分支的时候条件写这个变量 ≥ 1。</div></details><details><summary>一条支线要同时满足两个条件？</summary><div class="ans">在「条件设置」里点「+添加条件」再加一条，最上面选「且(全部)」，两条都满足才走这条支线；选「或」的话，满足一条就走。</div></details><details><summary>支线一定要汇合吗？</summary><div class="ans">不一定。支线的最后可以跳回同一个段落接着写主线，也可以各自写到「章节末尾」，变成这一章的不同结尾。</div></details><details><summary>预览的时候想直接试某一条支线？</summary><div class="ans">预览本章会先出现变量数值那一页，在搜索框里搜变量名，把数值改成满足那条支线的，再点确认开始试玩。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，做一个两条支线的分支试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // 顶部导航放不下时：两头出箭头，点一次挪一项
+  var bar = document.querySelector('.topbar'), wrap = bar && bar.querySelector('.wrap');
+  if (wrap && wrap.querySelector('.topnav')) {
+    var mk = function (c, t, lab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'navarr ' + c; b.textContent = t; b.setAttribute('aria-label', lab); return b; };
+    var bl = mk('l', '‹', '往前翻'), br = mk('r', '›', '往后翻');
+    wrap.insertBefore(bl, wrap.querySelector('.topnav')); wrap.appendChild(br);
+    var cur = function () { var ns = wrap.querySelectorAll('.topnav'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; };
+    var ends = function () { var n = cur(); if (!n) return; bl.disabled = n.scrollLeft <= 1; br.disabled = n.scrollLeft >= n.scrollWidth - n.clientWidth - 1; };
+    var fit = function () { var n = cur(); if (!n) return; bar.classList.remove('ovf'); var o = n.scrollWidth > n.clientWidth + 1; bar.classList.toggle('ovf', o); ends(); };
+    var step = function (d) {
+      var n = cur(); if (!n) return; var r = n.getBoundingClientRect(), as = [].slice.call(n.querySelectorAll('a')), i, a;
+      if (d > 0) { for (i = 0; i < as.length; i++) { a = as[i].getBoundingClientRect(); if (a.right > r.right + 1) { n.scrollBy({ left: a.right - r.right, behavior: 'smooth' }); break; } } }
+      else { for (i = as.length - 1; i >= 0; i--) { a = as[i].getBoundingClientRect(); if (a.left < r.left - 1) { n.scrollBy({ left: a.left - r.left, behavior: 'smooth' }); break; } } }
+    };
+    bl.addEventListener('click', function () { step(-1); }); br.addEventListener('click', function () { step(1); });
+    [].forEach.call(wrap.querySelectorAll('.topnav'), function (n) { n.addEventListener('scroll', ends, { passive: true }); });
+    // 当前所在的那一步自动露出来
+    var lastOn = null;
+    addEventListener('scroll', function () {
+      var n = cur(); if (!n) return; var a = n.querySelector('a.on'); if (!a || a === lastOn) { if (!a) lastOn = null; return; } lastOn = a;
+      var r = n.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.right > r.right) n.scrollLeft += b.right - r.right; else if (b.left < r.left) n.scrollLeft -= r.left - b.left;
+    }, { passive: true });
+    addEventListener('resize', fit); addEventListener('load', fit);
+    [].forEach.call(document.querySelectorAll('[data-setver]'), function (b) { b.addEventListener('click', function () { setTimeout(fit, 0); }); });
+    fit();
+  }
+})();
+
+</script>
+</body>
+</html>
