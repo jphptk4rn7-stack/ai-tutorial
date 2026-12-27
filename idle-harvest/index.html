@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挂机收菜：离开多久就攒多少，回来一把收 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav{min-width:0}
+.navarr{display:none; flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:16px; line-height:1; font-weight:700; cursor:pointer; place-items:center; padding:0; font-family:inherit}
+.navarr:hover{background:var(--accent)}
+.navarr[disabled]{background:#f1f2f6; color:#b9bdcc; cursor:default}
+.topbar.ovf .navarr{display:grid}
+.topbar.ovf .navarr.l{margin-left:auto; margin-right:-8px}
+.topbar.ovf .navarr.r{margin-left:-8px}
+.topbar.ovf .topnav{margin-left:0}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 挂机收菜</small></div><nav class="topnav" data-ver="opt"><a href="#opt-s1"><span>1</span>备变量</a><a href="#opt-s2"><span>2</span>记开始时间</a><a href="#opt-s3"><span>3</span>田埂</a><a href="#opt-s4"><span>4</span>算收成</a><a href="#opt-s5"><span>5</span>收工</a><a href="#opt-s6"><span>6</span>预览</a><a href="#opt-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav><nav class="topnav" data-ver="ui"><a href="#ui-s1"><span>1</span>准备段落</a><a href="#ui-s2"><span>2</span>上传素材</a><a href="#ui-s3"><span>3</span>面板</a><a href="#ui-s4"><span>4</span>两个数字</a><a href="#ui-s5"><span>5</span>两个按钮</a><a href="#ui-s6"><span>6</span>插入面板</a><a href="#ui-s7"><span>7</span>预览</a><a href="#ui-video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>挂机收菜：离开多久就攒多少，回来一把收<em>（以地府灵田种灵米为例）</em></h1>
+<p class="sub">养成游戏里最让人惦记的就是这个：人不在，东西照样长，回来点一下，哗啦啦全进兜里。做法其实就四步：记下现在几点；回来的时候再看一眼几点，两个数一减，就知道离开了多久；按离开的时间换算成收成，再封个顶；最后把时间重新记一遍。靠的是「计算」里一个叫「服务器时间」的类型。示例是在地府后山种灵米，换成挂机攒金币、打坐涨修为、体力慢慢回满，都是这一套。下面有两种做法：选项版只用写字，自定义UI版多做一块灵田面板。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_收菜.mp4" poster="video/fx_收菜.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>晾了 92 秒回来点「去田里收一波」，收到 9 斤灵米，仓库从 0 斤变成 9 斤。</figcaption></figure><figure class="fxv"><video src="video/fx_封顶.mp4" poster="video/fx_封顶.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>这回晾了 254 秒，封顶生效，只给 20 斤。最后扛着 35 斤下山。</figcaption></figure><figure class="fxv"><video src="video/fx_面板收菜.mp4" poster="video/fx_面板收菜.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>自定义UI版：点面板上的「收菜」，108 秒收到 10 斤，面板上的数字当场跟着变。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<div class="verswitch"><button type="button" data-setver="opt" class="on">选项版<small>只用写字，在选项里点「去田里收一波」</small></button><button type="button" data-setver="ui">自定义UI版<small>做一块灵田面板，点按钮收菜，存粮写在面板上</small></button></div>
+<div data-ver="opt"><p class="verintro">不用做图，段落、选项、计算、跳转四样就够了，全程在面板里点点选选，不用背格式。照着做一遍大约二十分钟。示例在《从临时工到三界CEO》第 42 章「教程示例：挂机收菜」。</p><ol class="route" style="--n:6"><li><a href="#opt-s1"><em>1</em><b>备变量</b><small>四个后台账本</small></a></li><li><a href="#opt-s2"><em>2</em><b>记开始时间</b><small>按下沙漏</small></a></li><li><a href="#opt-s3"><em>3</em><b>田埂</b><small>报账，给两个选项</small></a></li><li><a href="#opt-s4"><em>4</em><b>算收成</b><small>六行计算</small></a></li><li><a href="#opt-s5"><em>5</em><b>收工</b><small>转换保存</small></a></li><li><a href="#opt-s6"><em>6</em><b>预览</b><small>晾一会儿再收</small></a></li></ol></div><div data-ver="ui"><p class="verintro">给灵田做一张脸：仓库存了多少、上回收了多少都写在面板上，点「收菜」按钮下田。要自己准备三张图。四个变量和六行计算跟选项版一模一样，没做过的话先看选项版的第 1、2、4 步。示例在《从临时工到三界CEO》第 43 章「教程示例：灵田面板版」。</p><ol class="route" style="--n:7"><li><a href="#ui-s1"><em>1</em><b>准备段落</b><small>六行计算原样搬来</small></a></li><li><a href="#ui-s2"><em>2</em><b>上传素材</b><small>一张面板两个按钮</small></a></li><li><a href="#ui-s3"><em>3</em><b>面板</b><small>新建自定义页面</small></a></li><li><a href="#ui-s4"><em>4</em><b>两个数字</b><small>存粮和上回收成</small></a></li><li><a href="#ui-s5"><em>5</em><b>两个按钮</b><small>收菜和回家</small></a></li><li><a href="#ui-s6"><em>6</em><b>插入面板</b><small>放进段落，转换保存</small></a></li><li><a href="#ui-s7"><em>7</em><b>预览</b><small>晾一会儿再点收菜</small></a></li></ol></div>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+<section id="opt-s1" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>1</em>先备四个变量，都是躲在后台算账用的</h2><p class="goal"><span>做完这步</span>变量管理里有「上次收菜时间」「挂机秒数」「本次收成」「灵田存粮」四个变量。</p>
+<p class="desc-p">先说示例的剧情：主角在地府后山包了块灵田种灵米。灵米自己会长，每十秒一斤，最多囤二十斤。读者随时可以回来收，离开得越久收得越多，囤满了就不再长。</p>
+<p class="desc-p">算这笔账要四个数。「上次收菜时间」记上回是几点收的；「挂机秒数」是这回离开了多久；「本次收成」是这回能收几斤；「灵田存粮」是仓库里一共有多少。四个都提前建好，后面写计算的时候直接挑，省得来回跑。</p>
+<figure class="shot" style="--w:420px"><div class="frame"><img src="img/v_menu.png" alt="" loading="lazy" width="420" height="110"><div class="mk at-b" data-b="97,4,76,30"><b>1</b></div><div class="mk at-r" data-b="98,42,84,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>鼠标挪到顶栏的 <span class="btn">数值</span> 上。</span></li><li><i>2</i><span>下面掉出一个小菜单，点 <span class="btn">变量</span>，变量管理就开了。</span></li></ol></figure>
+<figure class="shot" style="--w:560px"><div class="frame"><img src="img/v_new.png" alt="" loading="lazy" width="720" height="748"><div class="mk at-tr" data-b="158,72,542,52"><b>1</b></div><div class="mk at-r" data-b="158,327,371,49"><b>2</b></div><div class="mk at-r" data-b="158,399,76,30"><b>3</b></div><div class="mk at-l" data-b="577,684,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>「变量名」填「上次收菜时间」。想好再填，建完就改不了了。</span></li><li><i>2</i><span>「变量种类」示例选的是「无分类」。选它的话，APP 的属性页里不会冒出一行「上次收菜时间：17 亿多」，把读者吓一跳。</span></li><li><i>3</i><span>「变化时提示」保持「无提示」。这几个数都是后台的账本，不用往屏幕上飘。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，它会再问一句「是否确认创建」，再点一次确认。</span></li></ol></figure>
+<p class="desc-p">另外三个「挂机秒数」「本次收成」「灵田存粮」照这个样子再建三遍，初始值都留 0。建完切到「APP不显示」那一页，四个都躺在里面：</p>
+<figure class="shot"><div class="frame"><img src="img/v_list.png" alt="" loading="lazy" width="1184" height="732"><div class="mk at-l" data-b="1088,80,76,32"><b>1</b></div><div class="mk at-t" data-b="227,520,946,208"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>每建一个，都是点右上角这个 <span class="btn">新建变量</span>。</span></li><li><i>2</i><span>四个变量到齐了。</span></li></ol></figure>
+<div class="note">想让读者在属性页里随时看到存粮，就把「灵田存粮」的种类换成一个会显示的分类。另外三个老老实实待在后台就好。</div>
+</div></div></section>
+<section id="opt-s2" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>2</em>按下沙漏：把「现在几点」记进变量</h2><p class="goal"><span>做完这步</span>首段里有一行「【计算】{上次收菜时间}=FUNC:服务器时间(当前时间戳)」，后面跟着跳去「田埂」。</p>
+<p class="desc-p">回到自由文本区。首个段落起名「灵田边」，先给它配张背景图：另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:440px"><div class="frame"><img src="img/a_list.png" alt="" loading="lazy" width="440" height="400"><div class="mk at-r" data-b="44,238,172,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>事件列表里点 <span class="btn">背景图</span>，这一行变成「【背景图】」。别停，紧接着敲一个「#」，选图的面板就开了。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/b_lib.png" alt="" loading="lazy" width="1400" height="738"><div class="mk at-b" data-b="110,20,58,24"><b>1</b></div><div class="mk at-l" data-b="1134,110,244,32"><b>2</b></div><div class="mk at-r" data-b="22,414,130,196"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>面板里点「选择素材」，进了素材管理，切到「官方素材」。</span></li><li><i>2</i><span>搜索框里搜一个「田」字。</span></li><li><i>3</i><span>示例挑的是这张「郊外白天」，点它。</span></li></ol></figure>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/b_use.png" alt="" loading="lazy" width="900" height="555"><div class="mk at-b" data-b="680,71,80,26"><b>1</b></div><div class="mk at-l" data-b="757,497,120,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>回到面板，刚才点的「选择素材」在这儿，挑好的图显示在左边，看一眼是不是那张。</span></li><li><i>2</i><span>没挑错的话，点 <span class="btn">使用</span>，这一行就带上了图片的名字。</span></li></ol></figure>
+<p class="desc-p">接着写两句开场白。2.0 里旁白直接写正文，前面什么都不用加：</p>
+<div class="cmdbox"><div class="cmd">你在地府后山包了一块灵田，种的是灵米。
+撒完种子，你顺手按下了田头的计时沙漏。</div></div>
+<p class="desc-p">「按下沙漏」这个动作，就是全篇的第一行计算。另起一行，打「【」选「计算」、敲「#」，「变量计算」面板出来了。最左边的变量选「上次收菜时间」，然后点等号右边第一个下拉框。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_type.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-t" data-b="226,84,121,32"><b>1</b></div><div class="mk at-r" data-b="227,284,119,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>这个下拉框默认是「变量」，点开它。</span></li><li><i>2</i><span>往下找，点 <span class="btn">服务器时间</span>。</span></li></ol></figure>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_stamp.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-b" data-b="355,124,252,28"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>右边多出一个下拉框，点开选第一个 <span class="btn">当前时间戳</span>。下面还有当前年、月、星期几、时、分、秒，这次用不上，做「周末限定」「半夜才开门」那类玩法的时候再来找它们。</span></li></ol></figure>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_time.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,167,32"><b>1</b></div><div class="mk at-b" data-b="226,84,121,32"><b>2</b></div><div class="mk at-b" data-b="354,84,254,32"><b>3</b></div><div class="mk at-l" data-b="592,388,121,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>左边是「上次收菜时间」。</span></li><li><i>2</i><span>类型是「服务器时间」。</span></li><li><i>3</i><span>取的是「当前时间戳」。第二行用不上，点它最右边的垃圾桶删掉。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，这一行变成「【计算】{上次收菜时间}=FUNC:服务器时间(当前时间戳)」。</span></li></ol></figure>
+<div class="note">时间戳是个啥？就是一个一直在涨的大数，每过一秒加 1，我预览那会儿它是 1798355789。数本身没人看得懂，也不用看懂：过一会儿再取一次，两个数一减，就是中间过了多少秒。</div>
+<p class="desc-p">记完时间，另起一行，打「【」选「跳转」、敲「#」。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/j_new.png" alt="" loading="lazy" width="716" height="368"><div class="mk at-r" data-b="146,127,300,32"><b>1</b></div><div class="mk at-l" data-b="572,304,121,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「跳转至」点开，选「新建段落」，弹出来的小框里起名「田埂」。顶上飘了一句「段落已创建」。</span></li><li><i>2</i><span>点 <span class="btn">确认</span>，文本区多出一行「【跳转】田埂」。</span></li></ol></figure>
+<div class="warnbox">示例为了省事，把「按下沙漏」放在了章节开头，所以每次重进这一章，时间都会重新开始算。正式作品里，这一行要放在读者只会走一次的地方，比如「第一次拿到田」的那段剧情。放在天天路过的段落里，读者攒了一晚上的菜，一进门就被你清零了。</div>
+</div></div></section>
+<section id="opt-s3" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>3</em>田埂：报个账，给两个选项</h2><p class="goal"><span>做完这步</span>「田埂」里有一句带存粮的旁白和两个选项，第一个选项没有变成【能量选项】。</p>
+<p class="desc-p">「田埂」是读者一遍遍回来的地方。先把规矩讲明白，再报一下仓库。想在旁白里显示变量的数，敲一个「{」，在弹出的列表里点变量：</p>
+<div class="cmdbox"><div class="cmd">灵米自己会长，每十秒一斤，最多囤二十斤。仓库现在有{灵田存粮}斤。</div></div>
+<p class="desc-p">另起一行，打「【」，鼠标挪到「选项」上，右边滑出小菜单，点里面的「选项」，接着敲「#」，「选项设置」就开了。「选项1」的内容填「去田里收一波」。</p>
+<figure class="shot"><div class="frame"><img src="img/o_opts.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="198,215,200,32"><b>1</b></div><div class="mk at-tr" data-b="24,618,144,32"><b>2</b></div><div class="mk at-r" data-b="140,370,380,48"><b>3</b></div><div class="mk at-r" data-b="198,476,200,32"><b>4</b></div><div class="mk at-l" data-b="677,678,120,40"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>选项1 的「选项跳转至」点「新建段落」，起名「收菜」。</span></li><li><i>2</i><span>点左下角的 <span class="btn">添加空白选项</span>，多出一个「选项2」。</span></li><li><i>3</i><span>选项2 的内容填「不种了，回家」。这是留给读者的出口，一定要有。</span></li><li><i>4</i><span>选项2 的「选项跳转至」新建段落「收工回家」。</span></li><li><i>5</i><span>两个选项都填好了，点 <span class="btn">确认</span>。</span></li></ol></figure>
+<p class="desc-p">这里我踩了个坑：点完确认，文本区里第一个选项写的是「【能量选项】」。读者收个菜还得掏能量，这也太黑心了。原因是选项1 默认勾着「设置能量」。把光标放到那一行的末尾，敲一个「#」，面板会重新打开：</p>
+<figure class="shot"><div class="frame"><img src="img/o_eng.png" alt="" loading="lazy" width="820" height="742"><div class="mk at-r" data-b="50,361,150,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>「设置能量」后面的「启用」，把勾去掉，再点确认。文本区里那一行就变回「【选项】」了。</span></li></ol></figure>
+<div class="note">当然，要是你就想做「花能量加速收菜」，这个勾留着正合适。</div>
+</div></div></section>
+<section id="opt-s4" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>4</em>收菜：六行计算，把账算明白</h2><p class="goal"><span>做完这步</span>「收菜」里有六行【计算】，最后跳回「田埂」。</p>
+<p class="desc-p">「收菜」是全篇的账房。先写一句「你卷起裤腿下了田。」，然后一口气加六行计算。每一行都是老三样：另起一行，打「【」选「计算」，敲「#」。</p>
+<h3>第一行：离开了多少秒</h3>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_diff.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-bl" data-b="24,84,167,32"><b>1</b></div><div class="mk at-t" data-b="226,84,382,32"><b>2</b></div><div class="mk at-r" data-b="616,84,50,32"><b>3</b></div><div class="mk at-b" data-b="226,130,382,32"><b>4</b></div><div class="mk at-l" data-b="592,388,121,40"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>左边选「挂机秒数」。</span></li><li><i>2</i><span>第一行和刚才一样：类型选「服务器时间」，取「当前时间戳」。</span></li><li><i>3</i><span>运算符从「+」改成「−」。</span></li><li><i>4</i><span>第二行的类型改成「变量」，选「上次收菜时间」。</span></li><li><i>5</i><span>点 <span class="btn">确认</span>。现在的时间减去上回的时间，就是中间过了多少秒。</span></li></ol></figure>
+<h3>第二行：十秒长一斤</h3>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_div.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-t" data-b="226,84,382,32"><b>1</b></div><div class="mk at-r" data-b="616,84,50,32"><b>2</b></div><div class="mk at-b" data-b="226,130,382,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边选「本次收成」，右边第一行选变量「挂机秒数」。</span></li><li><i>2</i><span>运算符改成「÷」。</span></li><li><i>3</i><span>第二行保持「固定值」，填 10。想让菜长慢点，一分钟一斤就填 60，一小时一斤就填 3600。</span></li></ol></figure>
+<h3>第三行：把零头抹掉</h3>
+<p class="desc-p">92 秒除以 10 是 9.2。「你收获了 9.2 斤灵米」听着像在菜市场跟大妈较劲，抹掉。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_int.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-t" data-b="226,84,121,32"><b>1</b></div><div class="mk at-b" data-b="354,84,254,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>左边还是「本次收成」，类型选「向零取整」。</span></li><li><i>2</i><span>后面选变量「本次收成」。自己取整完再存回自己，9.2 就成了 9。</span></li></ol></figure>
+<h3>第四行：封顶二十斤</h3>
+<p class="desc-p">不封顶的话，读者挂一个月回来，一口气收二十多万斤，你的数值就崩了。类型选「最小值」，让它在「本次收成」和「20」里挑小的那个：收成不到 20 就按实际给，超过 20 就只给 20。</p>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_min.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-t" data-b="226,84,121,32"><b>1</b></div><div class="mk at-r" data-b="354,84,254,32"><b>2</b></div><div class="mk at-r" data-b="354,126,254,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>左边「本次收成」，类型选「最小值」。</span></li><li><i>2</i><span>第一个参数：变量「本次收成」。</span></li><li><i>3</i><span>第二个参数：固定值 20。</span></li></ol></figure>
+<div class="warnbox">这个面板有点小脾气：改第二个参数的类型时，它会把第一个参数清空，变成「固定值 null」。我来回填了两遍才摸清顺序：先把第二个参数改成「固定值」，再回头把第一个参数改成「变量」、选上「本次收成」，最后填 20。点确认之前瞄一眼，两个参数都在才算数。</div>
+<h3>第五行：倒进仓库</h3>
+<figure class="shot" style="--w:600px"><div class="frame"><img src="img/c_add.png" alt="" loading="lazy" width="736" height="452"><div class="mk at-t" data-b="226,84,440,32"><b>1</b></div><div class="mk at-b" data-b="226,130,382,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>左边选「灵田存粮」，右边第一行默认就是「灵田存粮 +」。</span></li><li><i>2</i><span>第二行的类型改成「变量」，选「本次收成」。</span></li></ol></figure>
+<h3>第六行：把沙漏翻过来重新计时</h3>
+<p class="desc-p">和第 2 步那一行一模一样：「上次收菜时间」= 服务器时间的「当前时间戳」。</p>
+<div class="warnbox">这一行千万别漏。漏了的话，「上次收菜时间」永远停在最开始，读者每点一次「收一波」，都能把同一茬菜再收一遍。恭喜，你做出了一台印钞机。</div>
+<p class="desc-p">账算完了，告诉读者一声，再跳回田埂。最后一行还是打「【」选「跳转」、敲「#」，「跳转至」这次不用新建，直接在列表里选「田埂」：</p>
+<div class="cmdbox"><div class="cmd">你离开了{挂机秒数}秒，田里长出{本次收成}斤灵米，全部收进仓库。
+【跳转】田埂</div></div>
+</div></div></section>
+<section id="opt-s5" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>5</em>补上收工回家，转换保存</h2><p class="goal"><span>做完这步</span>转换完成是 4 个段落，没有警告，已经保存。</p>
+<p class="desc-p">「收工回家」前面建选项的时候已经顺手建好了，就排在文本区下面。写一句收尾的旁白，再打「【」选「跳转」、敲「#」，「跳转至」选「下一章」，转换以后这一行会变成「【章节末尾】」。整章写完长这样：</p>
+<div class="cmdbox"><div class="cmd">【首个段落】灵田边
+【背景图】郊外白天11361.webp
+你在地府后山包了一块灵田，种的是灵米。
+撒完种子，你顺手按下了田头的计时沙漏。
+【计算】{上次收菜时间}=FUNC:服务器时间(当前时间戳)
+【跳转】田埂
+
+【段落】田埂
+灵米自己会长，每十秒一斤，最多囤二十斤。仓库现在有{灵田存粮}斤。
+【选项】去田里收一波
+【跳转】收菜
+【选项】不种了，回家
+【跳转】收工回家
+
+【段落】收菜
+你卷起裤腿下了田。
+【计算】{挂机秒数}=FUNC:服务器时间(当前时间戳)-{上次收菜时间}
+【计算】{本次收成}={挂机秒数}/10
+【计算】{本次收成}=FUNC:向零取整({本次收成})
+【计算】{本次收成}=MIN({本次收成},20)
+【计算】{灵田存粮}={灵田存粮}+{本次收成}
+【计算】{上次收菜时间}=FUNC:服务器时间(当前时间戳)
+你离开了{挂机秒数}秒，田里长出{本次收成}斤灵米，全部收进仓库。
+【跳转】田埂
+
+【段落】收工回家
+你扛着{灵田存粮}斤灵米下了山，今晚加餐。
+【章节末尾】</div></div>
+<figure class="shot" style="--w:640px"><div class="frame"><img src="img/t_ok.png" alt="" loading="lazy" width="748" height="183"><div class="mk at-b" data-b="24,76,700,54"><b>1</b></div><div class="mk at-l" data-b="672,140,58,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点自由文本区右下角的橙色箭头做格式转换。成功转换 4 段 25 行，一条警告都没有。</span></li><li><i>2</i><span>点 <span class="btn">知道了</span>，再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+</div></div></section>
+<section id="opt-s6" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>6</em>预览：晾它一会儿，再回来收</h2><p class="goal"><span>做完这步</span>收到的斤数对得上离开的秒数，超过二百秒只给二十斤。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」，先到变量数值那一页。这一页会记住你上次填的数，我第一遍预览，一进门仓库里就躺着上回收的 6 斤。想从零开始，手动改一下：</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_form.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="52,160,238,34"><b>1</b></div><div class="mk at-br" data-b="220,221,120,32"><b>2</b></div><div class="mk at-tr" data-b="188,722,158,42"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>搜索框里搜「灵田存粮」，点搜出来的那一条。</span></li><li><i>2</i><span>把它的值改成 0，仓库清空重来。</span></li><li><i>3</i><span>点 <span class="btn">确认</span>，开玩。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_field.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="1,394,354,58"><b>1</b></div><div class="mk at-tr" data-b="35,541,288,36"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>田埂报账：仓库现在有 0 斤。</span></li><li><i>2</i><span>先别急着点。去倒杯水，晾它一分半钟，再点「去田里收一波」。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_got.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="8,512,346,116"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>离开了 92 秒，长出 9 斤。92 除以 10 是 9.2，零头抹掉，正好 9。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_back.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="1,394,354,58"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>回到田埂，仓库变成 9 斤。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_soon.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="8,512,346,116"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再等一分钟多收第二次：68 秒，6 斤。只算了这一回离开的时间，说明沙漏确实翻过来重新计时了。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_cap.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="8,512,346,116"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第三次故意晾了四分多钟：254 秒，按理该给 25 斤，封顶拦住了，只给 20 斤。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_store.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="1,394,354,58"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>9 + 6 + 20，仓库 35 斤，一斤不差。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/p_home.png" alt="" loading="lazy" width="356" height="786"><div class="mk at-tr" data-b="8,512,346,116"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「不种了，回家」，扛着 35 斤灵米下山。</span></li></ol></figure></div>
+<div class="note good">离开得久就收得多，零头抹掉，超了封顶，收完重新计时。四样都对上，挂机收菜就做成了。</div>
+</div></div></section><section id="opt-video" data-ver="opt"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：选项版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一套操作，从空白章节做到预览。配音是机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/挂机收菜_选项版.mp4"></video></div></div></div></section>
+<section id="ui-s1" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>1</em>先把段落写好：算账的那六行原样搬过来</h2><p class="goal"><span>做完这步</span>章节里有四个段落，已经做过一次格式转换并保存。</p>
+<p class="desc-p">面板版和选项版是同一锅饭，换了个碗。四个变量还是那四个，「收菜」里的六行计算一个字都不用改，只有读者一遍遍回来的那个段落不一样：选项版在那儿摆两个选项，面板版在那儿摆一块面板，让读者点面板上的按钮。计算面板怎么点，选项版的第 2、4 步讲过了，这里不再啰嗦。</p>
+<p class="desc-p">示例新开了一章。段落名在整本书里不能撞车，「田埂」「收菜」被选项版那一章占了，这一章改叫「田头木牌」「下田收菜」「扛米回家」。先写成这样：</p>
+<div class="cmdbox"><div class="cmd">【首个段落】后山田头
+【背景图】郊外白天10887.webp
+你在地府后山又包了一块灵田，这回田头立了块木牌。
+【计算】{灵田存粮}=0
+【计算】{本次收成}=0
+【计算】{上次收菜时间}=FUNC:服务器时间(当前时间戳)
+【跳转】田头木牌
+
+【段落】田头木牌
+木牌上记着这块灵田的账。
+
+【段落】下田收菜
+你卷起裤腿下了田。
+【计算】{挂机秒数}=FUNC:服务器时间(当前时间戳)-{上次收菜时间}
+【计算】{本次收成}={挂机秒数}/10
+【计算】{本次收成}=FUNC:向零取整({本次收成})
+【计算】{本次收成}=MIN({本次收成},20)
+【计算】{灵田存粮}={灵田存粮}+{本次收成}
+【计算】{上次收菜时间}=FUNC:服务器时间(当前时间戳)
+你离开了{挂机秒数}秒，田里长出{本次收成}斤灵米，全部收进仓库。
+【跳转】田头木牌
+
+【段落】扛米回家
+你扛着{灵田存粮}斤灵米下了山，今晚加餐。
+【章节末尾】</div></div>
+<p class="desc-p">开头多了两行清零：存粮和收成都先归 0。这是为了示例能反复预览，每次进来面板上都从 0 斤开始。正式作品里可别这么干，读者辛辛苦苦攒的粮，换一章就没了，会来找你算账的。</p>
+<p class="desc-p">「田头木牌」现在只有孤零零一句旁白，面板等后面做好了再请进来。写到这儿先点自由文本区右下角的橙色箭头做一次格式转换，再点右上角的 <span class="btn">保存</span>。等会儿按钮要跳去「下田收菜」「扛米回家」，段落先转换好，到时候才搜得到。</p>
+<div class="note">这一次转换会报一条警告「此段落缺少兜底跳转」，说的是「田头木牌」。别慌，它现在确实没出口，等面板放进去，这条警告自己就没了。</div>
+</div></div></section>
+<section id="ui-s2" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>2</em>准备三张图，传进素材库</h2><p class="goal"><span>做完这步</span>「物品」分类里有面板和两个按钮一共三张图。</p>
+<p class="desc-p">面板版得自己备图。示例用了三张：一张面板，一个「收菜」按钮，一个「回家」按钮。面板上给数字留好空位就行，数字千万别画死在图上，后面要用文本框盖上去，它才会变。</p>
+<p class="desc-p">点工具栏上的 <span class="btn">素材</span>，打开素材管理。</p>
+<figure class="shot"><div class="frame"><img src="img/u_mat.png" alt="" loading="lazy" width="1400" height="440"><div class="mk at-b" data-b="136,112,44,28"><b>1</b></div><div class="mk at-b" data-b="311,209,125,200"><b>2</b></div><div class="mk at-b" data-b="446,209,392,192"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在「个人素材」的「图片素材」下面，点「物品」这个分类。</span></li><li><i>2</i><span>点「上传图片」，在弹出的窗口里把三张图一口气选上，点确认。</span></li><li><i>3</i><span>等它提示「上传完毕」，三张图就排在这里了。面板右边两个深绿色的槽，是留给「仓库存粮」和「上回收成」两个数字的座位。别心急，没传完就关窗口，图会丢。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s3" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>3</em>新建一个自定义页面，先把面板摆上去</h2><p class="goal"><span>做完这步</span>自定义页面「灵田面板」里有一张面板图，位置在 X 20、Y 150。</p>
+<figure class="shot"><div class="frame"><img src="img/u_bar2.png" alt="" loading="lazy" width="1200" height="48"><div class="mk at-b" data-b="577,8,103,32"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>关掉素材管理，点工具栏上的 <span class="btn">自定义UI</span>，打开「自定义页面管理」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_new.png" alt="" loading="lazy" width="1036" height="540"><div class="mk at-r" data-b="16,88,136,28"><b>1</b></div><div class="mk at-r" data-b="32,465,24,22"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点 <span class="btn">新增自定义页面</span>，下面多出一张白板一样的卡片。</span></li><li><i>2</i><span>点卡片左下角的铅笔，进到这个页面里面去装修。</span></li></ol></figure>
+<p class="desc-p">进去以后先办件小事：点顶上「名称」后面的小铅笔，把名字改成「灵田面板」，按回车。等会儿往段落里放界面要靠名字认，叫「自定义页面1」的话，过两天你自己都不认识它。</p>
+<figure class="shot"><div class="frame"><img src="img/u_panel.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-b" data-b="335,96,61,27"><b>1</b></div><div class="mk at-b" data-b="556,372,200,26"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「新建控件」里的 <span class="btn">图片</span>，再点属性区的「添加素材」，在「物品」里选面板图。</span></li><li><i>2</i><span>图进来以后，把「位置」的 X 改成 20、Y 改成 150。右边的手机预览里，面板挪到了屏幕中间偏上的位置。</span></li></ol></figure>
+<div class="note">示例没给这个页面加背景，所以面板后面透出来的就是章节自己的背景图，灵田还在。Y 给到 150 是有讲究的：书的顶上有一排属性栏，面板贴太高会被它压住脑袋。</div>
+</div></div></section>
+<section id="ui-s4" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>4</em>放两个文本框，把存粮和收成亮出来</h2><p class="goal"><span>做完这步</span>面板的两个槽里各有一个数字，显示的是变量的值。</p>
+<p class="desc-p">点「新建控件」里的 <span class="btn">文本框</span>，中间的图层列表多出一个文本图层。接着点属性区的 <span class="btn">插入变量/条件显示内容</span>，弹出「可变内容设置」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_text.png" alt="" loading="lazy" width="790" height="552"><div class="mk at-r" data-b="48,235,220,32"><b>1</b></div><div class="mk at-r" data-b="48,283,92,32"><b>2</b></div><div class="mk at-b" data-b="71,84,673,48"><b>3</b></div><div class="mk at-l" data-b="647,488,120,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>「变量」下拉框里搜「灵田存粮」，点一下选中。</span></li><li><i>2</i><span>点 <span class="btn">插入到内容</span>，上面的内容框里出现「{灵田存粮}」。</span></li><li><i>3</i><span>在内容的最后补一个「斤」字，变成「{灵田存粮}斤」。光秃秃一个数字，读者不知道是斤还是吨。</span></li><li><i>4</i><span>点 <span class="btn">确认</span>，回到属性区，接着调它的大小、位置和样式。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_style.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-r" data-b="556,326,200,60"><b>1</b></div><div class="mk at-r" data-b="550,446,80,24"><b>2</b></div><div class="mk at-b" data-b="660,518,240,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>「大小」宽填 150、高填 30，「位置」X 填 156、Y 填 226，文本框正好坐进第一个槽。</span></li><li><i>2</i><span>「对齐」点最右边的右对齐。以后数字变成三位数，是往左边长，不会一头顶出槽外。</span></li><li><i>3</i><span>字号填 18，点色块把文字改成浅金色（颜色值填 0xffffd98a），再点「B」加粗。深绿底配金字，丰收的味道就有了。</span></li></ol></figure>
+<p class="desc-p">第二个数字如法炮制，再加一个文本框：变量选「本次收成」，后面同样补一个「斤」字，内容是「{本次收成}斤」。大小还是宽 150、高 30，位置 X 156、Y 286，右对齐、18 号、浅金色、加粗。</p>
+<div class="note">右边预览里的「35斤」「20斤」是编辑器随手填的测试值，别被它吓到。读者看到的是变量当时真正的值。</div>
+</div></div></section>
+<section id="ui-s5" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>5</em>收菜按钮和回家按钮：点了就把读者送去对应的段落</h2><p class="goal"><span>做完这步</span>两个按钮各带一个剧情跳转事件，页面已经保存。</p>
+<p class="desc-p">再点一次「新建控件」里的 <span class="btn">图片</span>，素材选橙色的「收菜」按钮，位置 X 填 34、Y 填 376。属性区往下滚，在「点击事件」下面点 <span class="btn">添加事件</span>，多出一块「事件1」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_event.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-b" data-b="517,520,193,30"><b>1</b></div><div class="mk at-b" data-b="750,520,257,30"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>「事件类型」默认就是「剧情跳转」，正合我意，不用动。</span></li><li><i>2</i><span>「跳转至」里搜「下田收菜」，点一下选中。读者一点这个按钮，就被送去算账的那个段落，六行计算跑完再自己走回来。</span></li></ol></figure>
+<p class="desc-p">「回家」按钮一样的做法：加一个 <span class="btn">图片</span> 控件，素材选蓝色的「回家」，位置 X 填 190、Y 填 376，添加事件，「跳转至」选「扛米回家」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_done.png" alt="" loading="lazy" width="1480" height="800"><div class="mk at-r" data-b="242,182,217,300"><b>1</b></div><div class="mk at-l" data-b="1143,176,304,286"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>清点一下，一共五个图层：面板、两个数字、收菜、回家。列表里排在上面的图层，盖在下面的图层上。</span></li><li><i>2</i><span>预览里面板、数字、按钮都到齐了。</span></li></ol></figure>
+<p class="desc-p">点右下角的 <span class="btn">确认</span>，页面保存好并退回「自定义页面管理」，再点管理窗口右下角的 <span class="btn">确认</span> 把它关掉。</p>
+<div class="note">为什么不把六行计算直接挂在按钮上？也能挂。示例放在段落里，是因为收完菜要讲一句「你离开了多少秒、长出多少斤」，走段落顺手；而且算法只在「下田收菜」一个地方改，不用到处找。</div>
+</div></div></section>
+<section id="ui-s6" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>6</em>把面板请进「田头木牌」段落</h2><p class="goal"><span>做完这步</span>「田头木牌」里多了一行「【插入UI】灵田面板」，转换没有警告。</p>
+<p class="desc-p">回到自由文本区，在「田头木牌」那句旁白的后面另起一行，打一个「【」。</p>
+<figure class="shot" style="--w:450px"><div class="frame"><img src="img/a_ui.png" alt="" loading="lazy" width="450" height="370"><div class="mk at-b" data-b="42,217,172,28"><b>1</b></div><div class="mk at-b" data-b="219,89,216,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在事件列表里点「自定义UI」，右边滑出一个小菜单。</span></li><li><i>2</i><span>点 <span class="btn">插入UI</span>，这一行变成「【插入UI】」。紧接着敲一个「#」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_pick.png" alt="" loading="lazy" width="1036" height="540"><div class="mk at-r" data-b="26,465,24,22"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>弹出「选择自定义UI」，点「灵田面板」卡片左下角的第一个图标，就选它了。</span></li></ol></figure>
+<figure class="shot" style="--w:430px"><div class="frame"><img src="img/t_ui.png" alt="" loading="lazy" width="430" height="380"><div class="mk at-b" data-b="24,140,400,24"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>文本区里长出了一行「【插入UI】灵田面板」。</span></li></ol></figure>
+<div class="warnbox">这一行别偷懒自己手打。手打的「【插入UI】灵田面板」长得一模一样，转换的时候却会报「引用的自定义UI不存在」，老老实实用上面的面板选。</div>
+<figure class="shot"><div class="frame"><img src="img/t_ok2.png" alt="" loading="lazy" width="748" height="184"><div class="mk at-b" data-b="24,77,700,54"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>再点一次橙色箭头做格式转换，这回是 4 段 23 行，一条警告都没有了。点 <span class="btn">知道了</span>，再点右上角的 <span class="btn">保存</span>。</span></li></ol></figure>
+</div></div></section>
+<section id="ui-s7" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>7</em>预览：晾一会儿，再点收菜</h2><p class="goal"><span>做完这步</span>面板上的数字会变，晾久了也只给二十斤，回家能走到章节结尾。</p>
+<p class="desc-p">点右上角的 <span class="btn">预览</span>，选「预览本章」，变量数值那一页点「确认」。点两下对话，走到「田头木牌」，面板就蹦出来了。预览里书的属性栏会压住面板的上沿，点右上角的小箭头把它收起来就清爽了。</p>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_panel.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="170,224,168,110"><b>1</b></div><div class="mk at-br" data-b="46,385,134,48"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>两个数字是变量的值：刚开张，都是 0 斤。</span></li><li><i>2</i><span>先别点。去回两条消息，晾它一两分钟，再点「收菜」。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_got.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="20,523,343,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>跳到了「下田收菜」：离开了 108 秒，长出 10 斤。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_back.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="170,224,168,110"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>剧情走回「田头木牌」，面板又蹦出来，上面的数字已经换成新的：存粮 10 斤，上回收成 10 斤。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_cap.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="20,523,343,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>第二次故意晾了快五分钟：289 秒，按理该给 28 斤，封顶拦住了，只给 20 斤。</span></li></ol></figure></div>
+<div class="pair"><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_full.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="170,224,168,110"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>面板上存粮变成 30 斤，上回收成 20 斤。</span></li></ol></figure><figure class="shot" style="--w:356px"><div class="frame"><img src="img/q_home.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-tr" data-b="20,523,343,115"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点「回家」，跳到「扛米回家」，扛着 30 斤灵米下山。</span></li></ol></figure></div>
+<div class="note good">数字跟着变，晾久了封顶，回家能走人。三样都对上，面板版的挂机收菜就做成了。</div>
+</div></div></section><section id="ui-video" data-ver="ui"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：自定义UI版从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一套操作，从传好素材做到预览。配音是机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/挂机收菜_自定义UI版.mp4"></video></div></div></div></section>
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>读者把 APP 关了，菜还长吗？</summary><div class="ans">长。菜其实没有在「长」，编辑器只是记了一个时间。读者回来点收菜的那一下，才拿现在的时间去减，关机一晚上、三天没上线，都照样算得出来。</div></details><details><summary>下一章还能接着收吗？</summary><div class="ans">能。变量是整本书通用的，「上次收菜时间」记下以后，哪一章都认。在别的章节里再放一个「收菜」段落，六行计算照抄过去就行。记得别在新章节开头又「按一次沙漏」，那样会把攒着的时间清掉。</div></details><details><summary>想按小时算，或者一次长好几斤？</summary><div class="ans">改第二行那个除数。除以 10 是十秒一斤，除以 60 是一分钟一斤，除以 3600 是一小时一斤。想一小时长 5 斤，就在取整以后再加一行计算，让本次收成乘 5。</div></details><details><summary>刚收完又点了一次，显示「长出 0 斤」，有点尴尬？</summary><div class="ans">在「收菜」里，取整那一行后面加一条条件跳转：本次收成 ≤ 0 的时候，跳去另一个段落，写一句「苗才刚冒头，过会儿再来吧」，然后跳回田埂。注意这个段落里不要重新记时间，不然读者手欠多点几下，这一茬就永远长不出来了。</div></details><details><summary>封顶的数想跟着剧情变，比如仓库升级以后能囤五十斤？</summary><div class="ans">把「最小值」的第二个参数从固定值 20 换成一个变量，比如「仓库容量」。开局给它 20，剧情里升级仓库的时候用一行计算改成 50。</div></details><details><summary>读者改手机时间能作弊吗？</summary><div class="ans">取的是服务器的时间，不看读者手机上几点。把手机调到明年也多收不了一斤。</div></details><details><summary>选项版和自定义UI版，选哪个？</summary><div class="ans">想快点做出来、手头没有界面图，用选项版。想让读者一眼看到存粮、点起来像在玩小游戏，用自定义UI版。两版用的变量和算法一模一样，以后想换，只用动读者回来的那一个段落。</div></details><details><summary>「当前时间戳」和下面的「当前时」「当前星期几」有什么区别？</summary><div class="ans">时间戳是一个一直往上涨的秒数，适合算「过了多久」。「当前时」「当前星期几」是钟表和日历上的数，适合判断「现在是不是周末」「是不是半夜」。挂机收菜要的是前一种。</div></details></div></div></div></section>
+</main>
+<footer>看完了？新建一章空白章节，种一块一分钟长一斤、最多囤十斤的田试试。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+(function(){var ks=["opt","ui"];function set(k){if(ks.indexOf(k)<0)k=ks[0];document.querySelectorAll('[data-ver]').forEach(function(e){e.style.display=e.getAttribute('data-ver')===k?'':'none'});document.querySelectorAll('[data-setver]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-setver')===k)});var nav=document.querySelector('.topnav[data-ver="'+k+'"]');document.querySelectorAll('.topnav').forEach(function(n){n.id=n===nav?'topnav':''});if(history.replaceState)history.replaceState(null,'','#'+k);dispatchEvent(new Event('scroll'))}document.querySelectorAll('[data-setver]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-setver'))})});var h=(location.hash||'').slice(1).split('-')[0];set(h)})();
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // 顶部导航放不下时：两头出箭头，点一次挪一项
+  var bar = document.querySelector('.topbar'), wrap = bar && bar.querySelector('.wrap');
+  if (wrap && wrap.querySelector('.topnav')) {
+    var mk = function (c, t, lab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'navarr ' + c; b.textContent = t; b.setAttribute('aria-label', lab); return b; };
+    var bl = mk('l', '‹', '往前翻'), br = mk('r', '›', '往后翻');
+    wrap.insertBefore(bl, wrap.querySelector('.topnav')); wrap.appendChild(br);
+    var cur = function () { var ns = wrap.querySelectorAll('.topnav'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; };
+    var ends = function () { var n = cur(); if (!n) return; bl.disabled = n.scrollLeft <= 1; br.disabled = n.scrollLeft >= n.scrollWidth - n.clientWidth - 1; };
+    var fit = function () { var n = cur(); if (!n) return; bar.classList.remove('ovf'); var o = n.scrollWidth > n.clientWidth + 1; bar.classList.toggle('ovf', o); ends(); };
+    var step = function (d) {
+      var n = cur(); if (!n) return; var r = n.getBoundingClientRect(), as = [].slice.call(n.querySelectorAll('a')), i, a;
+      if (d > 0) { for (i = 0; i < as.length; i++) { a = as[i].getBoundingClientRect(); if (a.right > r.right + 1) { n.scrollBy({ left: a.right - r.right, behavior: 'smooth' }); break; } } }
+      else { for (i = as.length - 1; i >= 0; i--) { a = as[i].getBoundingClientRect(); if (a.left < r.left - 1) { n.scrollBy({ left: a.left - r.left, behavior: 'smooth' }); break; } } }
+    };
+    bl.addEventListener('click', function () { step(-1); }); br.addEventListener('click', function () { step(1); });
+    [].forEach.call(wrap.querySelectorAll('.topnav'), function (n) { n.addEventListener('scroll', ends, { passive: true }); });
+    // 当前所在的那一步自动露出来
+    var lastOn = null;
+    addEventListener('scroll', function () {
+      var n = cur(); if (!n) return; var a = n.querySelector('a.on'); if (!a || a === lastOn) { if (!a) lastOn = null; return; } lastOn = a;
+      var r = n.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.right > r.right) n.scrollLeft += b.right - r.right; else if (b.left < r.left) n.scrollLeft -= r.left - b.left;
+    }, { passive: true });
+    addEventListener('resize', fit); addEventListener('load', fit);
+    [].forEach.call(document.querySelectorAll('[data-setver]'), function (b) { b.addEventListener('click', function () { setTimeout(fit, 0); }); });
+    fit();
+  }
+})();
+
+</script>
+</body>
+</html>
