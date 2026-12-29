@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成就列表：做成一件事，属性栏里亮一条 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav{min-width:0}
+.navarr{display:none; flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:16px; line-height:1; font-weight:700; cursor:pointer; place-items:center; padding:0; font-family:inherit}
+.navarr:hover{background:var(--accent)}
+.navarr[disabled]{background:#f1f2f6; color:#b9bdcc; cursor:default}
+.topbar.ovf .navarr{display:grid}
+.topbar.ovf .navarr.l{margin-left:auto; margin-right:-8px}
+.topbar.ovf .navarr.r{margin-left:-8px}
+.topbar.ovf .topnav{margin-left:0}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 成就列表</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>建分类</a><a href="#s2"><span>2</span>三个成就</a><a href="#s3"><span>3</span>计数器</a><a href="#s4"><span>4</span>摸鱼监听</a><a href="#s5"><span>5</span>加班监听</a><a href="#s6"><span>6</span>属性栏</a><a href="#s7"><span>7</span>背景图</a><a href="#s8"><span>8</span>初来乍到</a><a href="#s9"><span>9</span>三个选项</a><a href="#s10"><span>10</span>计数段落</a><a href="#s11"><span>11</span>转换保存</a><a href="#s12"><span>12</span>预览</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>成就列表：做成一件事，属性栏里亮一条<em>（以打工人成就为例）</em></h1>
+<p class="sub">本篇介绍如何在属性栏里做一张成就列表。读者点一下顶部的属性栏，展开一张小表「我的成就」：没做到的是「未达成」，做到了就变「已达成」。做法：每条成就建一个文字变量，初始值「未达成」；达成条件有两种给法，剧情里直接【计算】改，或者挂在计数变量上加一条【变量监听】自动改；最后在目标属性的「属性下拉展示模块」里加几行，属性栏里就有了。示例是项北的打工日常：刚报到亮「初来乍到」，摸鱼三次亮「摸鱼大师」，加班两次亮「卷王之王」。</p><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<ol class="route" style="--n:7"><li><a href="#s1"><em>1</em><b>建分类</b><small>二级种类「成就」</small></a></li><li><a href="#s2"><em>2</em><b>三个成就</b><small>批量建文字变量</small></a></li><li><a href="#s3"><em>3</em><b>计数器</b><small>摸鱼次数、加班次数</small></a></li><li><a href="#s4"><em>4</em><b>摸鱼监听</b><small>摸鱼≥3 亮一条</small></a></li><li><a href="#s5"><em>5</em><b>加班监听</b><small>加班≥2 亮一条</small></a></li><li><a href="#s6"><em>6</em><b>属性栏</b><small>目标属性加四行</small></a></li><li><a href="#s7"><em>7</em><b>背景图</b><small>办公室白天</small></a></li><li><a href="#s8"><em>8</em><b>初来乍到</b><small>报到段直接点亮</small></a></li><li><a href="#s9"><em>9</em><b>三个选项</b><small>工位段选去处</small></a></li><li><a href="#s10"><em>10</em><b>计数段落</b><small>摸鱼、加班、下班</small></a></li><li><a href="#s11"><em>11</em><b>转换保存</b><small>5 段 25 行</small></a></li><li><a href="#s12"><em>12</em><b>预览</b><small>属性栏里看点亮</small></a></li></ol>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>一、新建二级种类「成就」</h2><p class="goal"><span>做完这步</span>变量管理的「APP显示」目录里，「基础信息」下面多了一个二级种类「成就」。</p>
+<p class="desc-p">先看要做什么：读者玩着玩着点一下顶部的属性栏，里面展开一张表「我的成就」：初来乍到、摸鱼大师、卷王之王。没做到的是「未达成」，做到了就变「已达成」。本篇以打工人的三条成就为例：刚报到就亮的「初来乍到」、摸鱼三次亮的「摸鱼大师」、加班两次亮的「卷王之王」。</p>
+<p class="desc-p">做法：每条成就建一个<span class="btn">文字变量</span>，初始值填「未达成」，达成时把它改成「已达成」。改值有两种方式，本篇都会用到：初来乍到在剧情里直接用【计算】改；摸鱼大师、卷王之王挂在计数变量上，数到了由【变量监听】自动改。最后在目标属性的「属性下拉展示模块」里加几行，读者点开属性栏就能看到。</p>
+<p class="desc-p">先给成就安个家。在章节编辑页顶部点击【<span class="btn">数值</span>】，再点击【<span class="btn">变量</span>】，打开变量管理。</p>
+<figure class="shot"><div class="frame"><img src="img/v_menu.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="160,180,64,26"><b>1</b></div><div class="mk at-r" data-b="160,264,86,24"><b>2</b></div><div class="mk at-r" data-b="214,296,120,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点击【<span class="btn">APP显示</span>】页签，只有这个页签下的变量才会出现在 APP 的属性里。</span></li><li><i>2</i><span>在左侧目录里右键点击「基础信息」。</span></li><li><i>3</i><span>在菜单里点击【<span class="btn">创建二级变量种类</span>】。</span></li></ol></figure>
+<p class="desc-p">弹出「新建二级变量种类」窗口，名称填「成就」，点击确定。左侧「基础信息」下面就会出现一个「成就」分类。</p>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>二、批量创建三个文字变量</h2><p class="goal"><span>做完这步</span>「成就」分类里有三个文字变量：成就初来乍到、成就摸鱼大师、成就卷王之王，初始值都是「未达成」。</p>
+<p class="desc-p">在左侧选中刚建好的「成就」，点击右上角的【<span class="btn">批量创建变量</span>】。弹窗标题是「批量创建变量【成就】」，说明这几行会建在成就分类下面。按下面的格式输入三行：</p>
+<div class="cmdbox"><div class="cmd">成就初来乍到 文字 未达成 3 初来乍到
+成就摸鱼大师 文字 未达成 3 摸鱼大师
+成就卷王之王 文字 未达成 3 卷王之王</div></div>
+<figure class="shot"><div class="frame"><img src="img/v_batch.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-t" data-b="282,62,176,24"><b>1</b></div><div class="mk at-r" data-b="286,190,280,70"><b>2</b></div><div class="mk at-t" data-b="1056,697,120,40"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>弹窗标题带分类名「成就」，变量会建在这个分类下。</span></li><li><i>2</i><span>三行依次填写：变量名、类型、初始值、变化提示类型、变量显示名。</span></li><li><i>3</i><span>填好后点击【<span class="btn">确认</span>】。</span></li></ol></figure>
+<p class="desc-p">每行五个字段，用空格隔开：变量名、类型、初始值、变化提示类型、变量显示名。变量名前面都加「成就」，是为了和其他变量区分开、不重名；变量显示名是属性栏里给读者看的文字，短一点更好，这里直接写「初来乍到」「摸鱼大师」「卷王之王」。</p>
+<div class="note">注意：第 4 个字段 3 是变化提示类型，1 为不提示，3 为显示「变量显示名:变量值」。实测这几条文字变量在预览中变化时没有弹出提示，按格式填写即可。</div>
+<figure class="shot"><div class="frame"><img src="img/v_list.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-r" data-b="164,384,76,24"><b>1</b></div><div class="mk at-l" data-b="372,282,940,130"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>在左侧点击「成就(3)」，分类下有 3 个变量。</span></li><li><i>2</i><span>三个变量都在：类型为文字，初始值都是「未达成」。</span></li></ol></figure>
+<p class="desc-p">核对一遍：三个变量都在「成就」分类下，显示名对得上。核对好后关闭变量管理。</p>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>三、新建两个计数器：摸鱼次数、加班次数</h2><p class="goal"><span>做完这步</span>「APP不显示」的无分类里多了两个数值变量：摸鱼次数、加班次数，初始值都是 0。</p>
+<p class="desc-p">成就需要有人来数「摸了几次鱼、加了几次班」，这两个数值变量就是计数器。计数器不给读者看，所以不放进「成就」分类。</p>
+<p class="desc-p">回到变量管理，切换到【<span class="btn">APP不显示</span>】页签，选中左侧的「无分类」，点击右上角的【<span class="btn">批量创建变量</span>】，输入两行：</p>
+<div class="cmdbox"><div class="cmd">摸鱼次数 数值 0
+加班次数 数值 0</div></div>
+<p class="desc-p">点击确认。变量弹窗最下面有一行小字：只有变量种类带「APP显示」标签的变量，才会出现在 APP 属性页里。所以放在这里，读者在属性栏里看不到它们。</p>
+<figure class="shot"><div class="frame"><img src="img/v_cnt.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-b" data-b="226,181,74,24"><b>1</b></div><div class="mk at-b" data-b="1078,180,214,28"><b>2</b></div><div class="mk at-r" data-b="1128,283,22,22"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>切换到【<span class="btn">APP不显示</span>】页签。</span></li><li><i>2</i><span>在搜索框输入「摸鱼次数」，只剩这一条。</span></li><li><i>3</i><span>下一步点击这一行的铅笔，为它添加监听。</span></li></ol></figure>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>四、添加监听：摸鱼次数到 3，摸鱼大师自动达成</h2><p class="goal"><span>做完这步</span>摸鱼次数 ≥ 3 时，成就摸鱼大师 自动变成「已达成」。</p>
+<p class="desc-p">变量监听的作用：这个变量的值一发生变化，编辑器就自动检查设定的条件，满足条件就执行事件，不需要在剧情里每个地方都写判断。</p>
+<p class="desc-p">点击「摸鱼次数」这一行的铅笔，打开变量窗口，滚动到最下方的「变量监听」，红字说明了它的规则：变量发生数值变化且满足条件时依次执行。点击【<span class="btn">+ 添加监听</span>】。</p>
+<figure class="shot"><div class="frame"><img src="img/l_form.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-r" data-b="424,648,114,26"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点击【<span class="btn">+ 添加监听</span>】，打开监听设置。</span></li></ol></figure>
+<p class="desc-p">在监听设置里，条件 1 的变量选择「摸鱼次数」，后面的「数值」是它自带的类型；比较符号选择 ≥；右侧选择「固定值」，填 3。「一次性」不勾选：值到 3 以后再摸鱼变成 4、5，条件仍然满足，会把「已达成」再写一遍，结果一样，不影响。</p>
+<p class="desc-p">下面的「事件 1」事件类型默认是「变量计算」。点击「数值操作」下面的【<span class="btn">+ 添加</span>】，打开「变量计算」：左侧选择「成就摸鱼大师」，中间选择「固定值」，右侧填「已达成」，点击确认。</p>
+<figure class="shot"><div class="frame"><img src="img/l_set.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-r" data-b="376,226,622,28"><b>1</b></div><div class="mk at-r" data-b="376,336,330,24"><b>2</b></div><div class="mk at-l" data-b="380,368,658,200"><b>3</b></div><div class="mk at-t" data-b="957,650,126,36"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>条件：摸鱼次数 ≥ 固定值 3。</span></li><li><i>2</i><span>「一次性」不勾选。</span></li><li><i>3</i><span>事件 1：变量计算，把 成就摸鱼大师 设为「已达成」。</span></li><li><i>4</i><span>填好后点击【<span class="btn">确认</span>】。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/l_calc.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="391,270,172,27"><b>1</b></div><div class="mk at-b" data-b="597,270,122,27"><b>2</b></div><div class="mk at-b" data-b="723,270,242,27"><b>3</b></div><div class="mk at-t" data-b="957,571,126,38"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>要修改的变量：成就摸鱼大师。</span></li><li><i>2</i><span>类型选择「固定值」。</span></li><li><i>3</i><span>右侧的值输入「已达成」三个字。</span></li><li><i>4</i><span>点击【<span class="btn">确认</span>】，回到监听设置。</span></li></ol></figure>
+<p class="desc-p">点击监听设置的确认，再点击变量窗口右下角的确认。此时会弹出「是否确认保存修改?」，再点击一次确认，这条监听才真正保存。</p>
+<div class="note">注意：「固定值」是写死的文字「已达成」；「变量」是取另一个变量的值来比较或赋值。这里写入的是文字，所以选择固定值。</div>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>五、添加监听：加班次数到 2，卷王之王自动达成</h2><p class="goal"><span>做完这步</span>加班次数 ≥ 2 时，成就卷王之王 自动变成「已达成」。</p>
+<p class="desc-p">摸鱼这条学会以后，加班这条的操作完全相同。在变量列表里点击「加班次数」的铅笔，点击【+ 添加监听】，条件选择 加班次数 ≥ 固定值 2，一次性不勾选，事件 1 变量计算：成就卷王之王 = 固定值 已达成。</p>
+<figure class="shot"><div class="frame"><img src="img/l_calc2.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-t" data-b="384,263,172,28"><b>1</b></div><div class="mk at-b" data-b="588,263,124,28"><b>2</b></div><div class="mk at-b" data-b="715,263,252,28"><b>3</b></div><div class="mk at-t" data-b="953,565,122,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>变量选择「成就卷王之王」。</span></li><li><i>2</i><span>类型选择「固定值」。</span></li><li><i>3</i><span>右侧的值输入「已达成」三个字。</span></li><li><i>4</i><span>点击【<span class="btn">确认</span>】，回到监听设置。</span></li></ol></figure>
+<p class="desc-p">点击监听设置的确认、变量窗口的确认，在「是否确认保存修改?」中再确认一次。两条监听都保存好后，关闭变量管理。</p>
+</div></div></section>
+<section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>六、目标属性：在「属性下拉展示模块」里添加四行</h2><p class="goal"><span>做完这步</span>目标属性管理的「属性下拉展示模块」左列多了四行：我的成就、初来乍到、摸鱼大师、卷王之王。</p>
+<p class="desc-p">变量建好后，还需要告诉属性栏「这几行要显示」。点击顶部工具栏的【<span class="btn">目标属性</span>】，打开「目标属性管理」，向下滚动到「属性下拉展示模块」。左侧这一列就是读者点开属性栏后看到的内容，右侧一列暂时不管。</p>
+<p class="desc-p">点击【+ 新增显示行】添加一行，一共添加四行，逐行填写：</p>
+<ul class="dots"><li>第一行：显示文案填「我的成就」，显示变量留空。不选变量时，它会显示成一行橙色标题。</li><li>第二行：显示文案填「初来乍到」，显示变量选「成就初来乍到」。</li><li>第三行：显示文案填「摸鱼大师」，显示变量选「成就摸鱼大师」。</li><li>第四行：显示文案填「卷王之王」，显示变量选「成就卷王之王」。</li></ul>
+<p class="desc-p">「显示变量」一栏点开是下拉框，可以搜索名字，输入「成就」，三个成就变量都会出现。</p>
+<figure class="shot"><div class="frame"><img src="img/g_rows.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-r" data-b="166,404,140,34"><b>1</b></div><div class="mk at-r" data-b="88,463,626,168"><b>2</b></div><div class="mk at-t" data-b="88,657,626,44"><b>3</b></div><div class="mk at-t" data-b="1240,727,62,33"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>第一行「我的成就」：显示文案填文字，显示变量留空，当标题用。</span></li><li><i>2</i><span>下面三行：显示文案写短的，显示变量各选上对应的成就变量。</span></li><li><i>3</i><span>继续添加就点击【+ 新增显示行】。</span></li><li><i>4</i><span>都填好后点击【<span class="btn">保存</span>】。</span></li></ol></figure>
+<div class="note">注意：左列最多 14 行。以后想做更多成就，接着往下加即可。</div>
+<div class="warnbox">填完一定要点击【保存】，弹窗关掉才算存上。</div>
+</div></div></section>
+<section id="s7"><div class="wrap"><div class="panel"><h2><em>7</em>七、配置背景图：办公室白天37426</h2><p class="goal"><span>做完这步</span>第一段「报到」下面多了一行【背景图】，配上了「办公室白天37426」。</p>
+<p class="desc-p">接下来写剧情。在「报到」下面、第一句旁白上面回车，输入「【」，在菜单里点击「背景图」，打开「添加背景图」。点击「选择素材」，在个人素材里选择「办公室白天37426」，点击「使用」；回到弹窗，预览里有图了、素材 ID 也有了，再点击一次「使用」。</p>
+<figure class="shot"><div class="frame"><img src="img/t_bg.png" alt="" loading="lazy" width="1454" height="807"><div class="mk at-b" data-b="957,197,74,24"><b>1</b></div><div class="mk at-t" data-b="1032,621,118,40"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>图还没选，点击「选择素材」。</span></li><li><i>2</i><span>选好图回到这里，再点击「使用」。</span></li></ol></figure>
+<p class="desc-p">配好以后，格式化区域里这一行变成「个人 办公室白天37426.webp」，预览里办公室也出来了。</p>
+</div></div></section>
+<section id="s8"><div class="wrap"><div class="panel"><h2><em>8</em>八、报到段：一行【计算】点亮初来乍到</h2><p class="goal"><span>做完这步</span>「报到」段里有：一行【计算】把 成就初来乍到 设成 已达成，一句项北的对白，一行【跳转】工位。</p>
+<p class="desc-p">第一条成就最简单：读者一进这一章就亮。在「你推开三界集团的大门，前台小姐姐递来一张工牌。」下面回车，输入「【」，点击「计算」，打开「变量计算」。左侧选择「成就初来乍到」，中间选择「固定值」，右侧填「已达成」，点击确认。</p>
+<figure class="shot"><div class="frame"><img src="img/t_calc.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="391,270,172,27"><b>1</b></div><div class="mk at-b" data-b="597,270,122,27"><b>2</b></div><div class="mk at-b" data-b="723,270,242,27"><b>3</b></div><div class="mk at-t" data-b="957,571,126,38"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>要修改的变量：成就初来乍到。</span></li><li><i>2</i><span>中间的类型选择「固定值」。</span></li><li><i>3</i><span>右侧的值输入「已达成」三个字。</span></li><li><i>4</i><span>点击【<span class="btn">确认</span>】，变量计算就设好了。</span></li></ol></figure>
+<p class="desc-p">下一行写一句项北的对白：项北：新来的？工位在那边，自己找活干。再下一行回车输入「【」，点击「跳转」，打开「跳转设置」。此时还没有「工位」这一段，点击「新建段落」，输入段落名「工位」，确认。</p>
+<p class="desc-p">正文里就多出一个段落头【段落】工位，读者读完报到的对白，自动跳转过去。</p>
+<div class="cmdbox"><div class="cmd">【首个段落】报到
+【背景图】办公室白天37426.webp
+你推开三界集团的大门，前台小姐姐递来一张工牌。
+【计算】{成就初来乍到}="已达成"
+项北：新来的？工位在那边，自己找活干。
+【跳转】工位</div></div>
+</div></div></section>
+<section id="s9"><div class="wrap"><div class="panel"><h2><em>9</em>九、工位段：插入选项面板，设置三条路</h2><p class="goal"><span>做完这步</span>「工位」段的选项：摸会儿鱼 → 摸鱼，加会儿班 → 加班，下班 → 下班。</p>
+<p class="desc-p">工位是读者每次回来都要选择一次的地方。把光标放到「工位」段里，输入「【」，点击「选项」，打开「选项设置」。选项类型默认是「文本选项」。选项 1 的内容填「摸会儿鱼」，「选项跳转至」点开，选择「新建段落」，输入「摸鱼」，确认。</p>
+<p class="desc-p">选项 2 的内容填「加会儿班」，跳转至 新建段落「加班」。再点击【+ 添加空白选项】添加第三个，内容填「下班」，跳转至 新建段落「下班」。</p>
+<figure class="shot"><div class="frame"><img src="img/t_opt.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="460,251,378,47"><b>1</b></div><div class="mk at-b" data-b="526,358,200,34"><b>2</b></div><div class="mk at-t" data-b="352,656,148,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>选项 1 内容填「摸会儿鱼」。</span></li><li><i>2</i><span>跳转至选「段落」，新建一个叫「摸鱼」的段落。</span></li><li><i>3</i><span>添加下一个选项点击「添加空白选项」。</span></li></ol></figure>
+<p class="desc-p">点击确认。三个选项就出现在正文里了，每个【选项】下面跟着一行【跳转】。选项面板由编辑器自动绘制，不需要自己做 UI。</p>
+<div class="cmdbox"><div class="cmd">【段落】工位
+你坐在工位上，今天干点啥？
+【选项】摸会儿鱼
+    【跳转】摸鱼
+【选项】加会儿班
+    【跳转】加班
+【选项】下班
+    【跳转】下班</div></div>
+</div></div></section>
+<section id="s10"><div class="wrap"><div class="panel"><h2><em>10</em>十、摸鱼、加班、下班：填上内容，计数加一</h2><p class="goal"><span>做完这步</span>摸鱼段和加班段各有一行【计算】加 1，再跳回工位；下班段到章节末尾。</p>
+<p class="desc-p">新建的三个段落还是空的，逐个填写。摸鱼段：</p>
+<div class="cmdbox"><div class="cmd">【段落】摸鱼
+你打开小说网站，偷偷看了一章。
+【计算】{摸鱼次数}={摸鱼次数}+1
+【跳转】工位</div></div>
+<p class="desc-p">加班段：</p>
+<div class="cmdbox"><div class="cmd">【段落】加班
+你把周报又润色了一遍，标点都对齐了。
+【计算】{加班次数}={加班次数}+1
+【跳转】工位</div></div>
+<p class="desc-p">下班段：</p>
+<div class="cmdbox"><div class="cmd">【段落】下班
+你关了电脑，打卡走人。明天还来。
+【章节末尾】</div></div>
+<p class="desc-p">【计算】行的写法不变：输入「【」点击「计算」，左侧选择变量。选中数值变量后，右侧自动是「变量 + 固定值 0」，把 0 改成 1 就是加一，点击确认。【跳转】行点击「跳转」，跳转至里已经有「工位」这一段了，选中它。下班段最后插入一行【章节末尾】，读者点了下班，这一章就结束。</p>
+<figure class="shot"><div class="frame"><img src="img/t_cnt.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-l" data-b="316,384,250,20"><b>1</b></div><div class="mk at-l" data-b="316,546,250,20"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>摸鱼段：摸鱼次数加 1，再跳回工位。</span></li><li><i>2</i><span>加班段：加班次数加 1，也跳回工位。</span></li></ol></figure>
+</div></div></section>
+<section id="s11"><div class="wrap"><div class="panel"><h2><em>11</em>十一、格式转换并保存</h2><p class="goal"><span>做完这步</span>转换完成：成功转换 5 段 25 行，0 校验警告，已保存。</p>
+<p class="desc-p">五段都写好后，点击自由文本区右下角的橙色圆箭头，做格式转换。</p>
+<figure class="shot"><div class="frame"><img src="img/t_text.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="388,338,120,26"><b>1</b></div><div class="mk at-r" data-b="388,393,704,52"><b>2</b></div><div class="mk at-t" data-b="1030,458,54,24"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>弹出「转换完成」。</span></li><li><i>2</i><span>成功转换 5 段 25 行，格式转换成功，已保存。</span></li><li><i>3</i><span>看一眼行数对不对，然后点击【<span class="btn">知道了</span>】。</span></li></ol></figure>
+<p class="desc-p">格式化区域顶部也是 5 段 25 行、0 校验警告。点击右上角保存。</p>
+</div></div></section>
+<section id="s12"><div class="wrap"><div class="panel"><h2><em>12</em>十二、预览：点开属性栏，看三条成就依次亮起</h2><p class="goal"><span>做完这步</span>开头 初来乍到 已达成，另两条未达成；摸鱼三次亮摸鱼大师，加班两次亮卷王之王，最后三条全亮。</p>
+<p class="desc-p">点击右上角的【<span class="btn">预览</span>】，选择「预览本章」。会先出现「所需变量数值填写」页面，点击左下角的「恢复初始值」，再点击「确认」。这一步不要省：上一次预览留下的数值会带过来，不清一下，可能一进去成就已经亮了。</p>
+<figure class="shot"><div class="frame"><img src="img/p_home.png" alt="" loading="lazy" width="372" height="800"><div class="mk at-r" data-b="52,504,284,36"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>点击「预览本章」。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/p_fill.png" alt="" loading="lazy" width="372" height="800"><div class="mk at-t" data-b="28,734,172,38"><b>1</b></div><div class="mk at-r" data-b="88,390,218,34"><b>2</b></div><div class="mk at-t" data-b="208,734,148,38"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点击「恢复初始值」，把变量都清回初始值。</span></li><li><i>2</i><span>提示「变量数值已全部恢复初始值」。</span></li><li><i>3</i><span>再点击【<span class="btn">确认</span>】进入预览。</span></li></ol></figure>
+<p class="desc-p">进去以后点击一下顶部的属性栏，展开下拉：魅力、法力是原本就有的；下面「我的成就」是橙底标题，跟着三行：初来乍到 已达成（开头那行【计算】给的），摸鱼大师 未达成，卷王之王 未达成。</p>
+<figure class="shot"><div class="frame"><img src="img/p_1.png" alt="" loading="lazy" width="372" height="800"><div class="mk at-r" data-b="10,84,354,60"><b>1</b></div><div class="mk at-r" data-b="30,192,164,122"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点击顶部属性栏，展开下拉。</span></li><li><i>2</i><span>我的成就：初来乍到已经亮了，另外两条还没达成。</span></li></ol></figure>
+<p class="desc-p">再点击一下属性栏收起。一路点过去，到工位选择「摸会儿鱼」，摸一次回来一次，摸满三次。再点开属性栏：摸鱼大师 已达成。</p>
+<figure class="shot"><div class="frame"><img src="img/p_2.png" alt="" loading="lazy" width="372" height="800"><div class="mk at-r" data-b="30,192,164,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>摸了三次鱼，摸鱼大师变成已达成，卷王之王还是未达成。</span></li></ol></figure>
+<p class="desc-p">收起属性栏，选择「加会儿班」两次。再点开属性栏：三条全部是 已达成。</p>
+<figure class="shot"><div class="frame"><img src="img/p_3.png" alt="" loading="lazy" width="372" height="800"><div class="mk at-r" data-b="30,192,164,122"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>加完两次班，卷王之王也亮了，三条全部达成。</span></li></ol></figure>
+<div class="note">注意：文字变量变化时，预览中没有弹出提示。成就是否点亮，点开属性栏查看最准确。</div>
+<div class="note good">一个文字变量管一条成就：【计算】或监听负责把它改成「已达成」，目标属性里的「属性下拉展示模块」负责把它摆进属性栏。读者每点开一次属性栏，都能看到自己亮了几条。</div>
+</div></div></section>
+
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>为什么属性栏里看不到「摸鱼次数」「加班次数」？</summary><div class="ans">它们建在「APP不显示」页签下面。只有带「APP显示」标签的分类里的变量，才会出现在 APP 属性页里。计数器不给读者看，放「APP不显示」正好。</div></details><details><summary>为什么每条成就只用一个文字变量？</summary><div class="ans">文字变量能存任意文字，初始值写「未达成」，达成时改成「已达成」，一条变量就够表达亮没亮。属性栏里显示的就是它的值。</div></details><details><summary>监听里的「一次性」要不要勾？</summary><div class="ans">这里没有勾选。值到 3 以后再摸鱼变成 4、5，条件仍然满足，会把「已达成」再写一遍，结果一样。勾上就是只触发一次，也可以。</div></details><details><summary>成就变了怎么没有弹提示？</summary><div class="ans">实测文字变量在预览里变化时没有弹出提示。不要依赖提示，点开属性栏查看最准确。</div></details><details><summary>「我的成就」那一行为什么不选变量也能显示？</summary><div class="ans">显示变量留空，它就是一行橙色底的标题，用来给下面几行分组。</div></details><details><summary>想加更多成就怎么办？</summary><div class="ans">照第 2 步再建一个文字变量，初始值「未达成」；在目标属性里点击「+ 新增显示行」加一行，选上这个变量。左列最多 14 行。</div></details><details><summary>预览一进去成就就已经亮了？</summary><div class="ans">上次预览留下的变量值带过来了。点预览后先在变量页点击「恢复初始值」，再点确认。</div></details><details><summary>目标属性里加了行，属性栏里怎么没有？</summary><div class="ans">回去看一眼「保存」点了没有，显示变量选的是不是「成就」分类下的那个变量。</div></details></div></div></div></section>
+</main>
+<footer>成就列表的用法就到这里~快去给你的作品也加一张成就表吧！</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // 顶部导航放不下时：两头出箭头，点一次挪一项
+  var bar = document.querySelector('.topbar'), wrap = bar && bar.querySelector('.wrap');
+  if (wrap && wrap.querySelector('.topnav')) {
+    var mk = function (c, t, lab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'navarr ' + c; b.textContent = t; b.setAttribute('aria-label', lab); return b; };
+    var bl = mk('l', '‹', '往前翻'), br = mk('r', '›', '往后翻');
+    wrap.insertBefore(bl, wrap.querySelector('.topnav')); wrap.appendChild(br);
+    var cur = function () { var ns = wrap.querySelectorAll('.topnav'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; };
+    var ends = function () { var n = cur(); if (!n) return; bl.disabled = n.scrollLeft <= 1; br.disabled = n.scrollLeft >= n.scrollWidth - n.clientWidth - 1; };
+    var fit = function () { var n = cur(); if (!n) return; bar.classList.remove('ovf'); var o = n.scrollWidth > n.clientWidth + 1; bar.classList.toggle('ovf', o); ends(); };
+    var step = function (d) {
+      var n = cur(); if (!n) return; var r = n.getBoundingClientRect(), as = [].slice.call(n.querySelectorAll('a')), i, a;
+      if (d > 0) { for (i = 0; i < as.length; i++) { a = as[i].getBoundingClientRect(); if (a.right > r.right + 1) { n.scrollBy({ left: a.right - r.right, behavior: 'smooth' }); break; } } }
+      else { for (i = as.length - 1; i >= 0; i--) { a = as[i].getBoundingClientRect(); if (a.left < r.left - 1) { n.scrollBy({ left: a.left - r.left, behavior: 'smooth' }); break; } } }
+    };
+    bl.addEventListener('click', function () { step(-1); }); br.addEventListener('click', function () { step(1); });
+    [].forEach.call(wrap.querySelectorAll('.topnav'), function (n) { n.addEventListener('scroll', ends, { passive: true }); });
+    // 当前所在的那一步自动露出来
+    var lastOn = null;
+    addEventListener('scroll', function () {
+      var n = cur(); if (!n) return; var a = n.querySelector('a.on'); if (!a || a === lastOn) { if (!a) lastOn = null; return; } lastOn = a;
+      var r = n.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.right > r.right) n.scrollLeft += b.right - r.right; else if (b.left < r.left) n.scrollLeft -= r.left - b.left;
+    }, { passive: true });
+    addEventListener('resize', fit); addEventListener('load', fit);
+    [].forEach.call(document.querySelectorAll('[data-setver]'), function (b) { b.addEventListener('click', function () { setTimeout(fit, 0); }); });
+    fit();
+  }
+})();
+
+</script>
+</body>
+</html>
