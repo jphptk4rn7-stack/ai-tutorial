@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主界面大厅：图片＋事件跳转，点哪儿去哪儿 · 编辑器教程</title>
+<style>
+
+:root{
+  --bg:#f6f7fb; --fg:#21263b; --card:#fff;
+  --primary:#6467f2; --accent:#ededfd; --accent-fg:#292ba3;
+  --muted:#f3f3f7; --muted-fg:#6e7387; --border:#e2e3e9; --text2:#4a5068;
+  --red:#ef4343; --warning:#ed6e0c; --success:#31a545;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sh-card:0 1px 2px rgba(33,38,59,.04);
+  --sh-hover:0 6px 20px rgba(33,38,59,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"PingFang SC","Microsoft Yahei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{display:block; max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#abaeba80;border-radius:3px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+@media(max-width:640px){ .wrap{padding:0 14px} }
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:56px; z-index:60;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.topbar .wrap{display:flex; align-items:center; gap:16px; height:100%}
+.brand{display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-style:normal;font-size:13px}
+.brand small{color:var(--muted-fg);font-weight:400;font-size:13.5px}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav{min-width:0}
+.navarr{display:none; flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:16px; line-height:1; font-weight:700; cursor:pointer; place-items:center; padding:0; font-family:inherit}
+.navarr:hover{background:var(--accent)}
+.navarr[disabled]{background:#f1f2f6; color:#b9bdcc; cursor:default}
+.topbar.ovf .navarr{display:grid}
+.topbar.ovf .navarr.l{margin-left:auto; margin-right:-8px}
+.topbar.ovf .navarr.r{margin-left:-8px}
+.topbar.ovf .topnav{margin-left:0}
+.topnav a{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; white-space:nowrap;
+  color:#5a6178; text-decoration:none; font-size:13.5px; font-weight:500; transition:all .2s var(--ease);
+}
+.topnav a span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg);font-size:11px;font-weight:700}
+.topnav a:hover{background:var(--muted); color:var(--fg)}
+.topnav a.on{background:var(--accent); color:var(--accent-fg); font-weight:600}
+.topnav a.on span{background:var(--primary); color:#fff}
+@media(max-width:1100px){ .brand small{display:none} .topnav a{padding:6px 7px} }
+@media(max-width:820px){ .topnav a span{display:none} .topnav a{font-size:13px} }
+.prog{position:fixed; top:56px; left:0; right:0; height:2px; z-index:61}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8ff6,#b06bf0)}
+
+main{padding-top:56px}
+section[id]{scroll-margin-top:68px}
+section{padding:28px 0}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 20px; position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -10% auto -10%; height:520px; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(100,103,242,.13),transparent 70%)}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-block; padding:4px 12px; border-radius:20px; background:var(--accent); color:var(--accent-fg); font-size:12.5px; font-weight:600}
+.hero h1{font-size:42px; line-height:1.2; margin:16px 0 12px; letter-spacing:-1px; font-weight:750}
+.hero h1 span{background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p.sub{font-size:17px; color:#4d5470; max-width:760px; margin:0 0 28px}
+@media(max-width:640px){ .hero h1{font-size:30px} .hero p.sub{font-size:15.5px} }
+
+/* 六步路线 */
+.route{display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.route a{
+  display:block; height:100%; padding:14px 14px 12px; border-radius:12px; text-decoration:none; color:inherit;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card); position:relative;
+  transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);
+}
+.route a:hover{box-shadow:var(--sh-hover); transform:translateY(-2px); border-color:#d0d2f6}
+.route em{font-style:normal; width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.route b{display:block; font-size:15px; font-weight:650; margin-bottom:2px}
+.route small{display:block; font-size:13px; color:var(--muted-fg); line-height:1.55}
+.hero-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:20px; font-size:14.5px; color:var(--text2)}
+.hero-foot a.go{
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; text-decoration:none;
+  background:var(--primary); color:#fff; font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(100,103,242,.3);
+}
+.hero-foot b{color:var(--accent-fg)}
+
+/* ---------- 章节面板 ---------- */
+.panel{
+  background:#fff; border:1px solid var(--border); border-radius:20px; padding:36px 44px 40px;
+  box-shadow:0 1px 2px rgba(33,38,59,.04),0 12px 32px -18px rgba(33,38,59,.12);
+}
+@media(max-width:640px){ .panel{padding:24px 18px 28px; border-radius:16px} }
+h2{font-size:27px; line-height:1.35; margin:0 0 10px; font-weight:750; letter-spacing:-.4px; display:flex; align-items:center; gap:12px}
+h2 em{font-style:normal; width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b8ff6,#6467f2);color:#fff;font-size:18px;font-weight:750;box-shadow:0 4px 12px rgba(100,103,242,.3)}
+.goal{display:flex; gap:10px; align-items:baseline; margin:0 0 26px; font-size:15.5px; color:var(--text2)}
+.goal span{flex:0 0 auto; font-size:12.5px; font-weight:650; color:var(--success); background:#eaf6ec; padding:1px 9px; border-radius:6px}
+.goal b{color:var(--fg); font-weight:600}
+h3{
+  font-size:18px; margin:40px 0 14px; font-weight:700; display:flex; align-items:center; gap:10px;
+}
+h3::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--primary)}
+h3:first-of-type{margin-top:0}
+.desc-p{margin:-4px 0 18px; font-size:15px; color:var(--text2); max-width:860px}
+.desc-p b{color:var(--fg); font-weight:600}
+.btn{display:inline-block; padding:0 7px; margin:0 1px; border-radius:6px; font-size:.92em; font-weight:600; line-height:1.65;
+  background:var(--accent); color:var(--accent-fg); border:1px solid #dcdcfb; white-space:nowrap}
+
+/* ---------- 截图 + 图例 ---------- */
+figure.shot{margin:0; min-width:0}
+.frame{
+  position:relative; border-radius:10px; overflow:hidden; background:#fff; width:fit-content; max-width:100%;
+  border:1px solid var(--border); box-shadow:var(--sh-card); cursor:zoom-in;
+}
+.frame img{width:auto; max-width:100%; height:auto}
+.frame::after{content:"点击放大"; position:absolute; right:8px; bottom:8px; z-index:6; font-size:11.5px; padding:2px 8px;
+  border-radius:6px; color:#fff; background:rgba(33,38,59,.6); opacity:0; transition:opacity .2s; pointer-events:none}
+.frame:hover::after{opacity:1}
+/* 限宽：style="--w:600px" */
+figure.shot[style*="--w"] .frame{max-width:min(100%,var(--w))}
+/* 盖住截图里的系统水印 */
+.wm{position:absolute; z-index:3; pointer-events:none}
+
+/* 红框 */
+.mk{position:absolute; z-index:4; border:2px solid var(--red); border-radius:7px; cursor:pointer;
+  transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.mk b{position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center;
+  box-shadow:0 2px 5px rgba(239,67,67,.4)}
+.mk.on{background:rgba(255,213,79,.28); box-shadow:0 0 0 4px rgba(239,67,67,.22)}
+
+/* 图例：编号和红框同色同号，一行一条 */
+.legend{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
+.legend li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; align-items:baseline;
+  padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:15px; line-height:1.65; color:#363c55;
+  transition:background .2s var(--ease); cursor:default;
+}
+.legend li>i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(3px)}
+.legend li b{color:var(--fg); font-weight:650}
+.legend li.hl{background:#fff4cc}
+.legend li small{display:block; color:var(--muted-fg); font-size:13.5px}
+
+/* 图在左、图例在右 */
+.side{display:grid; grid-template-columns:minmax(0,var(--w,560px)) minmax(260px,1fr); gap:32px; align-items:start}
+.side .frame{width:100%; max-width:100%}
+.side .frame img{width:100%}
+.side .legend{margin-top:0}
+.side .aside{min-width:0}
+@media(max-width:860px){ .side{grid-template-columns:minmax(0,1fr); gap:6px} .side .legend{margin-top:14px} }
+
+/* 两图并排 */
+.pair{display:grid; grid-template-columns:var(--cols,1fr 1fr); gap:28px; align-items:start}
+.pair .frame{width:100%} .pair .frame img{width:100%}
+@media(max-width:860px){ .pair{grid-template-columns:minmax(0,1fr); gap:28px} }
+.gap{height:34px}
+
+/* ---------- 文字块 ---------- */
+.note,.warnbox{border-radius:0 10px 10px 0; padding:12px 18px; font-size:15px; line-height:1.75; margin:18px 0 0}
+.note{background:var(--accent); border-left:3px solid var(--primary); color:var(--accent-fg)}
+.warnbox{background:#fef3ea; border-left:3px solid var(--warning); color:#8a4405}
+.note b,.warnbox b{font-weight:700}
+.dots{list-style:none; margin:16px 0 0; padding:0}
+.dots li{position:relative; padding:7px 0 7px 18px; font-size:15px; color:#363c55; border-bottom:1px dashed var(--border)}
+.dots li:last-child{border-bottom:0}
+.dots li::before{content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-radius:50%; background:var(--primary)}
+.dots li b{color:var(--fg); font-weight:650}
+.subcard{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-top:18px}
+.subcard h4{margin:0 0 4px; font-size:14.5px}
+.subcard .dots{margin:0}
+.subcard .dots li{font-size:14.5px; padding:5px 0 5px 18px}
+.subcard .dots li::before{top:14px}
+
+/* 流程条 */
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0}
+.flow div{flex:1 1 180px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:14.5px; color:#363c55; position:relative}
+.flow div small{display:block; font-size:12px; font-weight:700; color:var(--primary); letter-spacing:.5px}
+
+/* ---------- FAQ ---------- */
+.faq{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.faq details{border-bottom:1px solid var(--border)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer; padding:15px 20px; font-size:15px; font-weight:600; list-style:none; display:flex; align-items:center; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:#fbfbfe}
+.faq summary::before{content:"?"; flex:0 0 20px; height:20px; border-radius:6px; background:var(--accent); color:var(--accent-fg); font-size:12px; font-weight:700; display:grid; place-items:center}
+.faq summary::after{content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted-fg); border-bottom:2px solid var(--muted-fg); transform:rotate(45deg); transition:transform .25s; flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq .ans{padding:0 20px 16px 52px; font-size:14.5px; color:var(--text2); line-height:1.8}
+.faq .ans b{color:var(--accent-fg)}
+
+/* 放大 */
+.lb{position:fixed; inset:0; z-index:200; background:rgba(15,18,32,.82); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:100%; border-radius:10px}
+footer{padding:30px 0 46px; text-align:center; color:var(--muted-fg); font-size:13.5px}
+
+/* ===== 工具包补充（紫色） ===== */
+/* 版本切换（编辑器 1.0 / 2.0） */
+.verswitch{display:inline-flex; gap:4px; padding:4px; margin:4px 0 18px; border-radius:14px; background:#fff; border:1px solid var(--border); box-shadow:var(--sh-card)}
+.verswitch button{appearance:none; border:0; cursor:pointer; padding:9px 22px; border-radius:10px; background:#fff; color:var(--text2); font:600 15px/1.3 inherit; font-family:inherit; text-align:left; transition:background .2s var(--ease),color .2s var(--ease)}
+.verswitch button small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:2px}
+.verswitch button:hover{background:var(--muted)}
+.verswitch button.on{background:var(--primary); color:#fff}
+.verswitch button.on small{color:#e3e4fd}
+.verintro{margin:-6px 0 16px; font-size:15px; color:var(--text2)}
+.hero h1 em{font-style:normal; background:linear-gradient(120deg,#6467f2,#8b8ff6 55%,#b06bf0); -webkit-background-clip:text; background-clip:text; color:transparent}
+.eyebrow + .eyebrow{margin-left:6px}
+.eyebrow.v2{background:#efeaff; color:#5b3fd6}
+/* 红框编号圆点可能伸出图外，框不裁 */
+.frame{overflow:visible}
+.frame img{border-radius:10px}
+/* 编号圆点挪到框外的左上角，不盖住框里的字 */
+.mk b{top:-19px; left:-19px}
+.mk.at-tr b{left:auto; right:-19px}
+.mk.at-bl b{top:auto; bottom:-19px}
+.mk.at-br b{top:auto; bottom:-19px; left:auto; right:-19px}
+.mk.at-l b{top:50%; left:-27px; transform:translateY(-50%)}
+.mk.at-r b{top:50%; left:auto; right:-27px; transform:translateY(-50%)}
+.lb .frame{cursor:zoom-out; box-shadow:none; border:0; background:none}
+.lb .frame img{max-height:calc(100vh - 60px); max-width:calc(100vw - 60px); width:auto}
+.lb .frame::after{display:none}
+.cmdbox{margin:16px 0 0}
+.cmdbox small{display:block;font-size:12.5px;color:var(--muted-fg);margin-bottom:6px}
+.cmd{white-space:pre-wrap;background:#1f2335;color:#e6e8f5;border-radius:10px;padding:13px 18px;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;word-break:break-all;user-select:all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:#fff;font:600 12.5px Consolas,monospace;color:#4a5068}
+code.c{background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;font:600 .92em Consolas,"Microsoft Yahei",monospace;color:var(--accent-fg)}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef0f4;color:#6b7280;font-size:12px;line-height:20px;margin:0 2px;vertical-align:1px}
+.new{display:inline-block;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:18px;margin:0 3px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--bg)}
+.two b{font-size:15px}
+.two p{margin:4px 0 0;font-size:14.5px;color:var(--text2)}
+.note.good{background:#eaf6ec;border-left-color:var(--success);color:#1d6b2c}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text2);line-height:1.65}
+.cards b{display:block;font-size:15px;color:var(--fg);margin-bottom:2px}
+.vbox{border-radius:14px;overflow:hidden;background:#1e2030;box-shadow:0 10px 30px rgba(40,40,90,.18)}
+.vbox video{display:block;width:100%;height:auto;max-height:86vh;background:#1e2030}
+
+/* 成品效果（页面最前面） */
+.fxshow{margin:8px 0 26px; padding:18px 20px 20px; background:#f6f5ff; border:1px solid #e3e1fb; border-radius:16px; max-width:860px}
+.fxshow .fxt{font-size:15px; font-weight:700; color:#4b4fd6; margin-bottom:14px}
+.fxshow .fxrow{display:flex; gap:16px; align-items:flex-start}
+.fxshow figure{margin:0; flex:1; min-width:0; cursor:zoom-in}
+.fxshow img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid #dcdaf5; background:#fff}
+.fxshow figcaption{margin-top:9px; font-size:13.5px; line-height:1.55; color:#4d5470}
+@media(max-width:640px){ .fxshow{padding:14px} .fxshow .fxrow{gap:8px} .fxshow figcaption{font-size:12px} }
+
+.fxshow .fxv{cursor:default; text-align:center}
+.fxshow .fxv video{display:block; width:100%; max-width:270px; margin:0 auto; border-radius:14px; border:1px solid #dcdaf5; background:#111}
+.fxshow .fxv figcaption{text-align:left; max-width:270px; margin-left:auto; margin-right:auto}
+.pvrow{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:28px;align-items:start;margin-top:6px}
+.pvrow .frame{width:100%}.pvrow .frame img{width:100%}
+@media(max-width:900px){.pvrow{grid-template-columns:minmax(0,1fr)}}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+.ptab th,.ptab td{border:1px solid #e4e1f6;padding:7px 10px;text-align:left;vertical-align:top}
+.ptab th{background:#f3f2ff;color:#4b4ec8;font-weight:600;white-space:nowrap}
+.ptab td.nw{white-space:nowrap}
+.tabwrap{overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px}
+.flow span{padding:6px 12px;border-radius:10px;background:#f3f2ff;border:1px solid #e1defa;color:#3a3a55}
+.flow b{color:#8b8ff6;font-weight:600}
+.copybox{margin:10px 0;padding:12px 16px;border-radius:10px;background:#f7f6ff;border:1px solid #e1defa;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;color:#33335a;max-height:420px;overflow:auto}
+.copybox::-webkit-scrollbar{width:8px}.copybox::-webkit-scrollbar-thumb{background:#c9c6f2;border-radius:4px}.copybox::-webkit-scrollbar-track{background:#efeefc}
+/* 署名水印：屏幕右下角固定小牌（12-23 用户选的 D 方案） */
+.sigmark{position:fixed;right:16px;bottom:16px;z-index:60;max-width:calc(100vw - 32px);box-sizing:border-box;background:#fff;color:#55577a;border:1px solid #d8d9ea;border-radius:18px;padding:8px 14px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;box-shadow:0 2px 8px #dcdde9;pointer-events:none}
+@media(max-width:600px){.sigmark{right:8px;bottom:8px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 16px);border-radius:14px}}
+@media print{.sigmark{position:static;margin:12px auto;display:table}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><div class="brand"><i>编</i>编辑器教程 <small>/ 主界面大厅</small></div><nav class="topnav" id="topnav"><a href="#s1"><span>1</span>写剧情</a><a href="#s2"><span>2</span>新建页面</a><a href="#s3"><span>3</span>摆家具</a><a href="#s4"><span>4</span>状态条</a><a href="#s5"><span>5</span>体力数字</a><a href="#s6"><span>6</span>金币数字</a><a href="#s7"><span>7</span>睡一觉</a><a href="#s8"><span>8</span>另外四个</a><a href="#s9"><span>9</span>插进正文</a><a href="#s10"><span>10</span>配背景图</a><a href="#s11"><span>11</span>预览</a><a href="#video"><span>▶</span>视频</a><a href="#faq"><span>?</span>常见问题</a></nav></div><div class="prog"><i id="prog"></i></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow ">编辑器 2.0 · 机制玩法</span>
+<h1>主界面大厅：图片＋事件跳转，点哪儿去哪儿<em>（以宿舍大厅为例）</em></h1>
+<p class="sub">本篇介绍如何做一间能来回走动的宿舍大厅。下班回到宿舍，头顶一条状态条写着体力和金币，墙上挂着灯串和相框，地上摆着沙发、茶几、帐篷，五个气泡浮在屋子各处：睡一觉、浇浇花、写周报、去灶台、出门上班。点哪个气泡，剧情就跳到哪一段；那段读完，转一圈又回到大厅接着选。做法是一个自定义页面：房间当底图，十七件家具铺满屋子，气泡就是图片，每张图片配一个「剧情跳转」的点击事件；正文里每段的结尾插一行【插入UI】宿舍大厅，读完自己回来。示例是项北的宿舍：睡一觉回体力、写周报加金币、去灶台加体力、浇浇花纯情怀，最后出门上班去下一章。图文看完，下面还有一段完整操作的视频。</p><div class="fxshow"><div class="fxt">做出来是这样</div><div class="fxrow"><figure class="fxv"><video src="video/fx_主界面大厅.mp4" poster="video/fx_主界面大厅.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>点睡一觉、写周报、去灶台、浇浇花、出门上班：体力 80 → 100 → 110，金币 350 → 400，数字跟着变，最后一路点出章节。</figcaption></figure></div></div><p class="verintro">这一篇用编辑器 2.0 演示。不知道是哪个版本：在作品详情看「内容表现模式」后面，有橙色「2.0」标签的是 2.0，没有的是 1.0。</p>
+<ol class="route" style="--n:7"><li><a href="#s1"><em>1</em><b>写剧情</b><small>六个去处各一段</small></a></li><li><a href="#s2"><em>2</em><b>新建页面</b><small>宿舍大厅＋背景</small></a></li><li><a href="#s3"><em>3</em><b>摆家具</b><small>十七件铺满屋子</small></a></li><li><a href="#s4"><em>4</em><b>状态条</b><small>一整张底图</small></a></li><li><a href="#s5"><em>5</em><b>体力数字</b><small>文本框插变量</small></a></li><li><a href="#s6"><em>6</em><b>金币数字</b><small>第二个文本框</small></a></li><li><a href="#s7"><em>7</em><b>睡一觉</b><small>图片＋跳转事件</small></a></li><li><a href="#s8"><em>8</em><b>另外四个</b><small>照方抓药</small></a></li><li><a href="#s9"><em>9</em><b>插进正文</b><small>每段结尾插入UI</small></a></li><li><a href="#s10"><em>10</em><b>配背景图</b><small>0 校验警告</small></a></li><li><a href="#s11"><em>11</em><b>预览</b><small>五个气泡点一遍</small></a></li></ol>
+<div class="hero-foot"><span>第一次做，建议<b>新建一章空白章节</b>照着走一遍，做通了再搬到正式章节。</span></div>
+</div></section>
+
+<section id="s1"><div class="wrap"><div class="panel"><h2><em>1</em>一、写剧情：六个去处各是一段</h2><p class="goal"><span>做完这步</span>章节里有 31 行剧情，分六段：回宿舍、睡一觉、浇浇花、写周报、去灶台、出门上班。</p>
+<p class="desc-p">先看这个玩法怎么转起来：下班回到宿舍，眼前是一间手绘的小屋，头顶一条状态条写着体力和金币，墙上挂着灯串和相框，地上摆着沙发、茶几、帐篷，五个气泡浮在屋子各处：睡一觉、浇浇花、写周报、去灶台、出门上班。点哪个气泡，剧情就跳到哪一段；那段读完，转一圈又回到大厅接着选。</p>
+<div class="flow"><span>进大厅：体力 80，金币 350</span><b>→</b><span>点「睡一觉」：体力回满 100</span><b>→</b><span>点「写周报」：金币 +50</span><b>→</b><span>点「去灶台」：体力 +10</span><b>→</b><span>点「浇浇花」：数字不变</span><b>→</b><span>点「出门上班」：去下一段，不再回大厅</span></div>
+<p class="desc-p">做法一句话：把大厅做成一个<span class="btn">自定义页面</span>，家具和气泡都是图片，五个气泡各配一个「剧情跳转」的点击事件；正文里每段的结尾插一行【插入UI】宿舍大厅，读完自动回大厅。体力和金币这两个变量书里本来就有，不用新建。</p>
+<p class="desc-p">剧情先照平常那样写。开头两行【计算】把体力、金币归位，不然上一回剩下的数会跟着带进来。把下面这段整段复制到自由文本区：</p>
+<div class="copybox">【首个段落】回宿舍
+【背景图】小家_房间.webp
+【计算】{体力}=80
+【计算】{金币}=350
+下班回到宿舍，你把工牌往沙发上一扔，只想瘫着。
+项北：屋里什么都有，就是得自己动手。想睡、想写周报、想开火，随你。
+项北：收拾好了再出门上班，别迟到。
+【插入UI】宿舍大厅
+【段落】睡一觉
+你把闹钟一扔，倒头就睡，一觉睡到自然醒。
+【计算】{体力}=100
+项北：睡得挺香啊？精神头回来了吧。
+【插入UI】宿舍大厅
+【段落】浇浇花
+你拎着小水壶，给墙边的盆栽浇了点水。
+项北：就你伺候得最勤快。
+【插入UI】宿舍大厅
+【段落】写周报
+你翻开电脑，把这周搬的砖一条条敲进周报里。
+项北：写得不错，五十金币是加班费。
+【计算】{金币}={金币}+50
+【插入UI】宿舍大厅
+【段落】去灶台
+你揭锅热了碗剩饭，呼噜呼噜扒完。
+【计算】{体力}={体力}+10
+项北：吃饱就好。明天还得上班呢。
+【插入UI】宿舍大厅
+【段落】出门上班
+你抓起工牌往外冲。
+项北：走，再晚就赶不上早高峰了。
+【章节末尾】</div>
+<div class="tabwrap"><table class="ptab"><tr><th>这一行</th><th>做什么</th></tr><tr><td>【计算】{体力}=80、【计算】{金币}=350</td><td>给主角八十体力、三百五十金币，大厅头顶状态条上显示的就是这两个数。</td></tr><tr><td>【插入UI】宿舍大厅</td><td>把「宿舍大厅」页面挂到屏幕上，读者得在页面上点气泡才往下走。这五行等第九步页面做好再回来补。</td></tr><tr><td>【段落】睡一觉 …… 【段落】出门上班</td><td>五个气泡各自跳过来的那一段。</td></tr></table></div>
+<div class="note">背景图、计算行、插入UI 都是另起一行打「【」，在列表里点出来的，不用手敲格式。第一段的段落名是编辑器自动起的，不用改。写完先点一下自由文本区右下角的橙色圆箭头转换一次，段落名转换出来了，「跳转至」里才搜得到（第七步）。这时候背景图还没配，跳出来的校验警告先不管。</div>
+</div></div></section>
+<section id="s2"><div class="wrap"><div class="panel"><h2><em>2</em>二、新建页面「宿舍大厅」，铺上房间背景</h2><p class="goal"><span>做完这步</span>自定义页面「宿舍大厅」的背景是小家_房间.webp。</p>
+<p class="desc-p">在工具栏点【<span class="btn">自定义UI</span>】，打开「自定义页面管理」，点【<span class="btn">新增自定义页面</span>】，多出一张空白卡片。点卡片下面的铅笔进去编辑，再点名称后面的小铅笔，把名字改成「宿舍大厅」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_new.png" alt="" loading="lazy" width="1030" height="816"><div class="mk at-r" data-b="10,86,140,34"><b>1</b></div><div class="mk at-r" data-b="14,148,152,372"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点【<span class="btn">新增自定义页面</span>】，多出一张空卡片。</span></li><li><i>2</i><span>点卡片下面的铅笔进去编辑，顺手把名字改成「宿舍大厅」。</span></li></ol></figure>
+<p class="desc-p">页面得先有底图。点左上角「自定义页面背景」下面的小方块，弹出「添加背景图」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_bg.png" alt="" loading="lazy" width="940" height="560"><div class="mk at-b" data-b="752,65,72,26"><b>1</b></div><div class="mk at-t" data-b="752,490,126,44"><b>2</b></div><div class="mk at-r" data-b="745,100,195,26"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>点弹窗右上角的【选择素材】。</span></li><li><i>2</i><span>选好图回到这个弹窗，点【使用】，背景就铺上了。</span></li><li><i>3</i><span>素材 ID 这一行不用管。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/u_pick.png" alt="" loading="lazy" width="1402" height="744"><div class="mk at-b" data-b="182,24,100,26"><b>1</b></div><div class="mk at-b" data-b="132,114,45,30"><b>2</b></div><div class="mk at-t" data-b="1135,116,240,30"><b>3</b></div><div class="mk at-t" data-b="20,209,1380,400"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>在「素材管理」里点【<span class="btn">个人素材</span>】。</span></li><li><i>2</i><span>点「<span class="btn">物品</span>」这一类。</span></li><li><i>3</i><span>搜索框里输入「小家_」，按回车。</span></li><li><i>4</i><span>小家_ 开头的图都在这里，点「小家_房间」这张，房间就铺满整个屏幕了。</span></li></ol></figure>
+<div class="note">这套「小家_」开头的图和《布置摆件》《设施升级》是同一套，传过一次的素材库里已经有。</div>
+</div></div></section>
+<section id="s3"><div class="wrap"><div class="panel"><h2><em>3</em>三、摆家具：十七件全摆上，位置照表填</h2><p class="goal"><span>做完这步</span>十七件家具各占一个图层，大小、位置照表填，都不用开显示条件。</p>
+<p class="desc-p">房间不能空着。小屋的家具一共十七件：星星灯串、云朵挂钟、爱心相框、墙上搁板、大盆栽、学习书桌、小书柜、落地灯、懒人豆袋、薄荷沙发、云朵地毯、圆茶几、小帐篷、玩具箱、小板凳、星星小树、小皮球。它们不用买、不用条件，一直都在。</p>
+<p class="desc-p">点上面的【<span class="btn">图片</span>】，画布上多出一个空图层。点「添加素材」，选「小家_星星灯串」。选完图，大小自动就是图片本身的尺寸（184×38），不用改。在「位置」里填 X 88、Y 4，灯串就挂在屋子最上方了。图层改名叫「星星灯串」。</p>
+<figure class="shot"><div class="frame"><img src="img/u_img.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,705,215,55"><b>1</b></div><div class="mk at-b" data-b="508,353,265,34"><b>2</b></div><div class="mk at-b" data-b="508,388,265,34"><b>3</b></div><div class="mk at-l" data-b="1150,40,300,54"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「星星灯串」。</span></li><li><i>2</i><span>大小 184×38 是图片自带的，不用动。</span></li><li><i>3</i><span>位置填 X 88、Y 4。</span></li><li><i>4</i><span>预览里灯串已经挂好了。</span></li></ol></figure>
+<p class="desc-p">再摆一件大的：点【<span class="btn">图片</span>】，添加素材选「小家_薄荷沙发」，大小 124×67，位置 X 150、Y 498，图层改名叫「沙发」。沙发一落地，屋子中间就有了着落。</p>
+<figure class="shot"><div class="frame"><img src="img/b_sofa.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,195,215,55"><b>1</b></div><div class="mk at-b" data-b="508,353,265,34"><b>2</b></div><div class="mk at-b" data-b="508,388,265,34"><b>3</b></div><div class="mk at-l" data-b="1180,492,160,82"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「沙发」。</span></li><li><i>2</i><span>大小 124×67，不用动。</span></li><li><i>3</i><span>位置 X 150、Y 498。</span></li><li><i>4</i><span>预览里沙发落在屋子中间，旁边留好了茶几和地毯的位置。</span></li></ol></figure>
+<p class="desc-p">剩下十五件照同样的做法，大小和位置按下表填。图层名就用表里第一列，后面做气泡时好找：</p>
+<div class="tabwrap"><table class="ptab"><tr><th>图层名</th><th>素材</th><th>大小（宽×高）</th><th>位置（X，Y）</th></tr><tr><td class="nw">星星灯串</td><td>小家_星星灯串</td><td class="nw">184×38</td><td class="nw">88，4</td></tr><tr><td class="nw">挂钟</td><td>小家_云朵挂钟</td><td class="nw">51×43</td><td class="nw">250，50</td></tr><tr><td class="nw">相框</td><td>小家_爱心相框</td><td class="nw">43×40</td><td class="nw">62，62</td></tr><tr><td class="nw">搁板</td><td>小家_墙上搁板</td><td class="nw">80×44</td><td class="nw">20，140</td></tr><tr><td class="nw">盆栽</td><td>小家_大盆栽</td><td class="nw">46×73</td><td class="nw">146，352</td></tr><tr><td class="nw">书桌</td><td>小家_学习书桌</td><td class="nw">92×73</td><td class="nw">196，344</td></tr><tr><td class="nw">书柜</td><td>小家_小书柜</td><td class="nw">68×100</td><td class="nw">290，322</td></tr><tr><td class="nw">落地灯</td><td>小家_落地灯</td><td class="nw">36×102</td><td class="nw">312，452</td></tr><tr><td class="nw">豆袋</td><td>小家_懒人豆袋</td><td class="nw">76×51</td><td class="nw">62，520</td></tr><tr><td class="nw">沙发</td><td>小家_薄荷沙发</td><td class="nw">124×67</td><td class="nw">150，498</td></tr><tr><td class="nw">地毯</td><td>小家_云朵地毯</td><td class="nw">152×35</td><td class="nw">118，588</td></tr><tr><td class="nw">茶几</td><td>小家_圆茶几</td><td class="nw">68×49</td><td class="nw">190，566</td></tr><tr><td class="nw">帐篷</td><td>小家_小帐篷</td><td class="nw">108×89</td><td class="nw">6，600</td></tr><tr><td class="nw">玩具箱</td><td>小家_玩具箱</td><td class="nw">60×52</td><td class="nw">130，660</td></tr><tr><td class="nw">板凳</td><td>小家_小板凳</td><td class="nw">35×28</td><td class="nw">232，650</td></tr><tr><td class="nw">小树</td><td>小家_星星小树</td><td class="nw">59×99</td><td class="nw">286，590</td></tr><tr><td class="nw">皮球</td><td>小家_小皮球</td><td class="nw">25×25</td><td class="nw">96，716</td></tr></table></div>
+<div class="note">左边图层列表里越靠上的越在前面，后加的盖在先加的上面。家具先摆、气泡后做，气泡才会盖在家具上面，读者也才点得到。</div>
+</div></div></section>
+<section id="s4"><div class="wrap"><div class="panel"><h2><em>4</em>四、头顶那条状态条：一整张图片</h2><p class="goal"><span>做完这步</span>图层「状态条」位置 12、70，大小 336×36。</p>
+<p class="desc-p">画面上方那条深色的「体力 ＿＿ 金币 ＿＿」不是画出来的，就是一整张图。点【<span class="btn">图片</span>】，添加素材，选「小家_状态条」，大小确认是 336×36，不对就手填。位置填 X 12、Y 70，图层改名叫「状态条」。</p>
+<figure class="shot"><div class="frame"><img src="img/bar.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,268,215,55"><b>1</b></div><div class="mk at-b" data-b="508,353,265,34"><b>2</b></div><div class="mk at-b" data-b="508,388,265,34"><b>3</b></div><div class="mk at-l" data-b="1140,100,320,40"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「状态条」。</span></li><li><i>2</i><span>大小 336×36。</span></li><li><i>3</i><span>位置填 X 12、Y 70。</span></li><li><i>4</i><span>预览里状态条已经横在头顶了，中间留了两个空位，等会儿往上写数字。</span></li></ol></figure>
+</div></div></section>
+<section id="s5"><div class="wrap"><div class="panel"><h2><em>5</em>五、文本框里插变量：把体力写进状态条</h2><p class="goal"><span>做完这步</span>图层「{体力}」：宽 60、高 22，位置 70、77，右对齐，字号 15，加粗，白色。</p>
+<p class="desc-p">状态条上得有个数。点上面的【<span class="btn">文本框</span>】，画布上多出一小块字。在右边的「内容」里点【<span class="btn">插入变量/条件显示内容</span>】，弹出「可变内容设置」：选「插入变量」，变量下拉里搜「体力」，点中它，点【插入到内容】，上面的内容框里就变成 {体力}，点【确认】。</p>
+<figure class="shot"><div class="frame"><img src="img/s_var.png" alt="" loading="lazy" width="800" height="560"><div class="mk at-b" data-b="55,170,120,26"><b>1</b></div><div class="mk at-t" data-b="60,276,180,32"><b>2</b></div><div class="mk at-r" data-b="60,418,180,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>选「插入变量」。</span></li><li><i>2</i><span>「变量」下拉里搜「体力」。</span></li><li><i>3</i><span>下拉里点「体力」。</span></li></ol></figure>
+<p class="desc-p">回到属性面板填样式：大小 宽 60、高 22；位置 X 70、Y 77，正好落在状态条左边那个空位上；对齐选右对齐，数字位数变了也不会把版面顶歪；字号 15。数字是白色的，点字号旁边的色块换颜色。</p>
+<figure class="shot"><div class="frame"><img src="img/t_color.png" alt="" loading="lazy" width="700" height="465"><div class="mk at-b" data-b="35,355,635,38"><b>1</b></div><div class="mk at-r" data-b="455,223,115,48"><b>2</b></div><div class="mk at-t" data-b="632,429,48,24"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>颜色值框里填 0xffffffff，纯白。</span></li><li><i>2</i><span>RGB 三格都是 255，A 是 100%。</span></li><li><i>3</i><span>点【<span class="btn">确定</span>】，颜色才真正生效。</span></li></ol></figure>
+<p class="desc-p">回到面板再点一下「B」加粗。看一眼：内容 {体力}，宽 60、高 22，位置 70、77，右对齐，字号 15，B 亮成橙色，预览里数字变白了。图层改名叫「{体力}」。</p>
+<figure class="shot"><div class="frame"><img src="img/t_sta.png" alt="" loading="lazy" width="600" height="420"><div class="mk at-b" data-b="20,68,270,32"><b>1</b></div><div class="mk at-b" data-b="15,120,140,28"><b>2</b></div><div class="mk at-b" data-b="28,191,265,36"><b>3</b></div><div class="mk at-b" data-b="28,226,265,34"><b>4</b></div><div class="mk at-b" data-b="69,306,75,20"><b>5</b></div><div class="mk at-b" data-b="103,379,80,22"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>内容：{体力}。</span></li><li><i>2</i><span>点【插入变量/条件显示内容】可以随时回来改。</span></li><li><i>3</i><span>宽 60、高 22。</span></li><li><i>4</i><span>位置 X 70、Y 77。</span></li><li><i>5</i><span>对齐选「右对齐」。</span></li><li><i>6</i><span>字号填 15，数字大小正好。</span></li></ol></figure>
+<div class="warnbox">颜色选完一定要在弹窗右下角点「确定」。光在色板上点一下就走，回到面板色块还是黑的，这一步最容易漏。</div>
+<div class="warnbox">变量一定要用「插入变量/条件显示内容」插进去，内容框里显示成橙色才算绑上。直接手打 {体力} 不会跟着变量变。</div>
+</div></div></section>
+<section id="s6"><div class="wrap"><div class="panel"><h2><em>6</em>六、再挂一个文本框：金币照抄一遍</h2><p class="goal"><span>做完这步</span>图层「{金币}」：宽 60、高 22，位置 228、77，右对齐，字号 15，加粗，白色。</p>
+<p class="desc-p">右边那个空位也一样。再点【<span class="btn">文本框</span>】，「内容」里点【<span class="btn">插入变量/条件显示内容</span>】，这次选「插入变量」，下拉里搜「金币」点中，点【插入到内容】，确认。</p>
+<figure class="shot"><div class="frame"><img src="img/s_gold.png" alt="" loading="lazy" width="800" height="560"><div class="mk at-b" data-b="55,170,120,26"><b>1</b></div><div class="mk at-t" data-b="60,276,180,32"><b>2</b></div><div class="mk at-r" data-b="60,390,180,32"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>选「插入变量」。</span></li><li><i>2</i><span>「变量」下拉里搜「金币」。</span></li><li><i>3</i><span>下拉里点「金币」。</span></li></ol></figure>
+<p class="desc-p">样式照抄：宽 60、高 22；位置 X 228、Y 77；对齐选右对齐；字号 15，加粗，颜色同样挑白的，点确定。图层改名叫「{金币}」。</p>
+<figure class="shot"><div class="frame"><img src="img/t_gold.png" alt="" loading="lazy" width="600" height="420"><div class="mk at-b" data-b="20,68,270,32"><b>1</b></div><div class="mk at-b" data-b="15,120,140,28"><b>2</b></div><div class="mk at-b" data-b="28,191,265,36"><b>3</b></div><div class="mk at-b" data-b="28,226,265,34"><b>4</b></div><div class="mk at-b" data-b="69,306,75,20"><b>5</b></div><div class="mk at-b" data-b="103,379,80,22"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>内容：{金币}。</span></li><li><i>2</i><span>点【插入变量/条件显示内容】可以随时回来改。</span></li><li><i>3</i><span>宽 60、高 22。</span></li><li><i>4</i><span>位置 X 228、Y 77。</span></li><li><i>5</i><span>对齐选「右对齐」。</span></li><li><i>6</i><span>字号填 15，跟体力那个一样。</span></li></ol></figure>
+<p class="desc-p">两个数字都做好了，编辑器预览里显示的是示例数字。真到剧情里，开头那两行【计算】给的是 80 和 350。</p>
+</div></div></section>
+<section id="s7"><div class="wrap"><div class="panel"><h2><em>7</em>七、第一个气泡：图片＋点击事件「剧情跳转」</h2><p class="goal"><span>做完这步</span>图层「睡一觉」位置 6、432；事件1 剧情跳转至睡一觉。</p>
+<p class="desc-p">该做能点的了。点【<span class="btn">图片</span>】，画布上多出一个空图层。点「添加素材」，弹出「素材管理」。在搜索框里输入「小家_睡一觉」，按回车，点这张气泡图。</p>
+<figure class="shot"><div class="frame"><img src="img/d_pick.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="1170,155,250,30"><b>1</b></div><div class="mk at-b" data-b="205,250,118,155"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>搜索框里输入「小家_睡一觉」，按回车。</span></li><li><i>2</i><span>点「小家_睡一觉」这张气泡图。</span></li></ol></figure>
+<p class="desc-p">它是一张画好气泡的图，本身就是按钮的样子。大小 84×34 是图自带的，位置填 X 6、Y 432，落在床头上方。图层改名叫「睡一觉」。往下滚到「点击事件」，点【+添加事件】，事件类型默认就是「剧情跳转」；「跳转至」点开，下拉里是正文转换出来的段落名：回宿舍、睡一觉、浇浇花、写周报、去灶台、出门上班。</p>
+<figure class="shot"><div class="frame"><img src="img/d_pos.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,445,215,50"><b>1</b></div><div class="mk at-t" data-b="508,352,265,34"><b>2</b></div><div class="mk at-t" data-b="508,387,265,32"><b>3</b></div><div class="mk at-b" data-b="588,641,122,36"><b>4</b></div><div class="mk at-b" data-b="812,641,192,36"><b>5</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「睡一觉」。</span></li><li><i>2</i><span>大小 84×34，不用动。</span></li><li><i>3</i><span>位置 X 6、Y 432。</span></li><li><i>4</i><span>事件类型：剧情跳转。</span></li><li><i>5</i><span>「跳转至」里点一下，出来段落名。</span></li></ol></figure>
+<figure class="shot"><div class="frame"><img src="img/d_e4.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-t" data-b="588,641,122,36"><b>1</b></div><div class="mk at-t" data-b="812,641,192,36"><b>2</b></div><div class="mk at-r" data-b="815,682,190,136"><b>3</b></div><div class="mk at-l" data-b="815,745,190,26"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>事件类型：剧情跳转。</span></li><li><i>2</i><span>「跳转至」就是跳到哪一段。</span></li><li><i>3</i><span>下拉里全是正文里的段落名。</span></li><li><i>4</i><span>下拉里点「睡一觉」。</span></li></ol></figure>
+<p class="desc-p">列表往下滑还有写周报、去灶台、出门上班。也可以在框里直接打「睡一觉」，下拉会自动过滤得只剩它一个，点中它。</p>
+<figure class="shot"><div class="frame"><img src="img/d_e5.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="815,692,190,126"><b>1</b></div><div class="mk at-l" data-b="815,786,190,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>往下滑：写周报、去灶台、出门上班都在下面。</span></li><li><i>2</i><span>每个气泡跳到自己同名的那一段。</span></li></ol></figure>
+<div class="note">「跳转至」里搜不到段落名，多半是正文还没转换过。先保存退出，回正文点一下转换，再回来搜就有了。</div>
+</div></div></section>
+<section id="s8"><div class="wrap"><div class="panel"><h2><em>8</em>八、浇浇花、写周报、去灶台、出门上班：照方抓药</h2><p class="goal"><span>做完这步</span>四个图层各配一个剧情跳转事件，分别跳到同名段落。</p>
+<p class="desc-p">学会了第一个，剩下四个就是照方抓药。第二个：点【<span class="btn">图片</span>】，添加素材选「小家_浇浇花」，大小 84×34，位置填 X 8、Y 244；图层改名叫「浇浇花」；点【+添加事件】，「跳转至」里搜「浇浇花」点中。</p>
+<figure class="shot"><div class="frame"><img src="img/e_water.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,384,215,48"><b>1</b></div><div class="mk at-t" data-b="508,387,265,32"><b>2</b></div><div class="mk at-b" data-b="588,641,122,36"><b>3</b></div><div class="mk at-r" data-b="812,641,192,36"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「浇浇花」。</span></li><li><i>2</i><span>位置 X 8、Y 244。</span></li><li><i>3</i><span>事件类型：剧情跳转。</span></li><li><i>4</i><span>跳转至：浇浇花。</span></li></ol></figure>
+<p class="desc-p">第三个：选「小家_写周报」，位置 X 212、Y 244，事件跳转至「写周报」。</p>
+<figure class="shot"><div class="frame"><img src="img/e_write.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,326,215,48"><b>1</b></div><div class="mk at-t" data-b="508,387,265,32"><b>2</b></div><div class="mk at-b" data-b="588,641,122,36"><b>3</b></div><div class="mk at-r" data-b="812,641,192,36"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「写周报」。</span></li><li><i>2</i><span>位置 X 212、Y 244。</span></li><li><i>3</i><span>事件类型：剧情跳转。</span></li><li><i>4</i><span>跳转至：写周报。</span></li></ol></figure>
+<p class="desc-p">第四个：选「小家_去灶台」，位置 X 226、Y 430，事件跳转至「去灶台」。</p>
+<figure class="shot"><div class="frame"><img src="img/e_cook.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,269,215,48"><b>1</b></div><div class="mk at-t" data-b="508,387,265,32"><b>2</b></div><div class="mk at-b" data-b="588,641,122,36"><b>3</b></div><div class="mk at-r" data-b="812,641,192,36"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「去灶台」。</span></li><li><i>2</i><span>位置 X 226、Y 430。</span></li><li><i>3</i><span>事件类型：剧情跳转。</span></li><li><i>4</i><span>跳转至：去灶台。</span></li></ol></figure>
+<p class="desc-p">最后一个：选「小家_出门上班」，大小 120×40，位置 X 120、Y 150，事件跳转至「出门上班」。五个气泡齐了，点【<span class="btn">保存</span>】。</p>
+<figure class="shot"><div class="frame"><img src="img/e_all.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="245,204,215,48"><b>1</b></div><div class="mk at-t" data-b="508,352,265,34"><b>2</b></div><div class="mk at-t" data-b="508,387,265,32"><b>3</b></div><div class="mk at-b" data-b="588,641,122,36"><b>4</b></div><div class="mk at-b" data-b="812,641,192,36"><b>5</b></div><div class="mk at-l" data-b="1232,172,130,46"><b>6</b></div></div><ol class="legend"><li><i>1</i><span>图层改名叫「出门上班」。</span></li><li><i>2</i><span>大小 120×40。</span></li><li><i>3</i><span>位置 X 120、Y 150。</span></li><li><i>4</i><span>事件类型：剧情跳转。</span></li><li><i>5</i><span>跳转至：出门上班。</span></li><li><i>6</i><span>预览里五个气泡全在：出门上班、浇浇花、写周报、睡一觉、去灶台。</span></li></ol></figure>
+<div class="tabwrap"><table class="ptab"><tr><th>气泡</th><th>素材</th><th>大小（宽×高）</th><th>位置（X，Y）</th><th>跳转至</th></tr><tr><td class="nw">出门上班</td><td>小家_出门上班</td><td class="nw">120×40</td><td class="nw">120，150</td><td>出门上班</td></tr><tr><td class="nw">浇浇花</td><td>小家_浇浇花</td><td class="nw">84×34</td><td class="nw">8，244</td><td>浇浇花</td></tr><tr><td class="nw">写周报</td><td>小家_写周报</td><td class="nw">84×34</td><td class="nw">212，244</td><td>写周报</td></tr><tr><td class="nw">睡一觉</td><td>小家_睡一觉</td><td class="nw">84×34</td><td class="nw">6，432</td><td>睡一觉</td></tr><tr><td class="nw">去灶台</td><td>小家_去灶台</td><td class="nw">84×34</td><td class="nw">226，430</td><td>去灶台</td></tr></table></div>
+</div></div></section>
+<section id="s9"><div class="wrap"><div class="panel"><h2><em>9</em>九、回正文：每段结尾插一行【插入UI】宿舍大厅</h2><p class="goal"><span>做完这步</span>五段的结尾各插一行【插入UI】宿舍大厅，转换成功 6 段 31 行。</p>
+<p class="desc-p">页面做得再好，正文里不喊它，它是不会出来的。保存后退出页面设置，回到正文。把光标放到项北「收拾好了再出门上班，别迟到。」的下一行，按回车，打一个「【」。鼠标挪到【自定义UI】上，右边滑出小菜单，点【插入UI】。</p>
+<figure class="shot"><div class="frame"><img src="img/t_menu.png" alt="" loading="lazy" width="520" height="320"><div class="mk at-t" data-b="45,3,400,30"><b>1</b></div><div class="mk at-r" data-b="70,165,130,30"><b>2</b></div><div class="mk at-r" data-b="250,35,130,28"><b>3</b></div></div><ol class="legend"><li><i>1</i><span>在项北说完话的下一行回车，打一个「【」。</span></li><li><i>2</i><span>鼠标挪到【自定义UI】上。</span></li><li><i>3</i><span>小菜单里点【插入UI】。</span></li></ol></figure>
+<p class="desc-p">这一行会变成「【插入UI】」并弹出一个下拉，里面只有「宿舍大厅」这一页，点它。</p>
+<figure class="shot"><div class="frame"><img src="img/a375.png" alt="" loading="lazy" width="430" height="100"><div class="mk at-t" data-b="8,12,80,26"><b>1</b></div><div class="mk at-b" data-b="63,42,244,44"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>文本区多出一行「【插入UI】」。</span></li><li><i>2</i><span>下拉里点「宿舍大厅」。</span></li></ol></figure>
+<p class="desc-p">睡完觉、浇完花、写完周报、吃完灶台的饭，每段结尾都照这样插一处，一共五处。出门上班那一段不用插，到那儿就该去下一章了。然后点自由文本区右下角的橙色圆箭头做格式转换。</p>
+<figure class="shot"><div class="frame"><img src="img/a1000.png" alt="" loading="lazy" width="1480" height="820"><div class="mk at-r" data-b="285,165,440,622"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>每段的结尾都多了一行【插入UI】宿舍大厅。</span></li></ol></figure>
+<p class="desc-p">弹出「转换完成」：成功转换 6 段 31 行，底下没有警告。点【<span class="btn">知道了</span>】，再点右上角的【<span class="btn">保存</span>】。</p>
+<figure class="shot"><div class="frame"><img src="img/t_ok.png" alt="" loading="lazy" width="760" height="195"><div class="mk at-b" data-b="35,90,300,44"><b>1</b></div><div class="mk at-t" data-b="670,145,48,28"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>成功转换 6 段 31 行。</span></li><li><i>2</i><span>弹窗里点【<span class="btn">知道了</span>】。</span></li></ol></figure>
+</div></div></section>
+<section id="s10"><div class="wrap"><div class="panel"><h2><em>10</em>十、配背景图：把 小家_房间 选上，警告就没了</h2><p class="goal"><span>做完这步</span>背景图那一行是「个人 小家_房间.webp」，顶部 0 校验警告。</p>
+<p class="desc-p">正文第 2 行写的是【背景图】小家_房间.webp，那只是一句提示词。不配正式素材的话，转换时会跳校验警告，预览和上线都是黑的。在格式化区域找到「背景图」那一行，点右边的三个点，弹出小菜单，点【编辑】。</p>
+<figure class="shot"><div class="frame"><img src="img/w_menu.png" alt="" loading="lazy" width="500" height="124"><div class="mk at-l" data-b="8,4,402,42"><b>1</b></div><div class="mk at-b" data-b="390,24,100,72"><b>2</b></div><div class="mk at-r" data-b="402,34,68,20"><b>3</b></div><div class="mk at-r" data-b="402,72,76,22"><b>4</b></div></div><ol class="legend"><li><i>1</i><span>格式化区域里背景图这一行。</span></li><li><i>2</i><span>点三个点弹出小菜单。</span></li><li><i>3</i><span>小菜单里点【<span class="btn">编辑</span>】。</span></li><li><i>4</i><span>下面那个是删除此行，别点。</span></li></ol></figure>
+<p class="desc-p">弹出「添加背景图」，点【选择素材】。素材管理里切到【<span class="btn">个人素材</span>】，点「物品」，搜索框里输入「小家_房间」按回车，点这张图，回到弹窗点【使用】。</p>
+<p class="desc-p">回到格式化区域一看：背景图那一行变成「个人 小家_房间.webp」，上面的「0 校验警告」，预览里房间也出来了。点右上角【<span class="btn">保存</span>】。</p>
+<figure class="shot"><div class="frame"><img src="img/w_done.png" alt="" loading="lazy" width="430" height="200"><div class="mk at-b" data-b="65,8,68,26"><b>1</b></div><div class="mk at-b" data-b="18,134,402,42"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>顶部变成 0 校验警告。</span></li><li><i>2</i><span>背景图：个人 小家_房间.webp。</span></li></ol></figure>
+<div class="note">示例这一章里背景图已经配好了，照着做的时候选完图回到这里看一眼：那一行前面多了个「个人」，顶部变成 0 校验警告，就对了。</div>
+</div></div></section>
+<section id="s11"><div class="wrap"><div class="panel"><h2><em>11</em>十一、保存，预览：五个气泡挨个点一遍</h2><p class="goal"><span>做完这步</span>大厅出来体力 80 金币 350；睡一觉回 100、写周报金币 400、去灶台加 10、浇浇花不变、出门上班到下一段。</p>
+<p class="desc-p">点右上角的【<span class="btn">保存</span>】，再点【<span class="btn">预览</span>】，选「预览本章」。变量那一页先点一下【恢复初始值】，再点【确认】。</p>
+<p class="desc-p">预览窗口右上角的小箭头可以把游戏自带的属性条收起来。不收的话，那条灰色的属性条会盖住大厅头顶的状态条。</p>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_talk.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-b" data-b="23,502,100,24"><b>1</b></div><div class="mk at-l" data-b="28,532,320,96"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>项北开口：屋里什么都有，就是得自己动手。</span></li><li><i>2</i><span>两句话点过去，大厅就出来了。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_hall.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="28,86,120,32"><b>1</b></div><div class="mk at-t" data-b="173,86,90,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>体力 80，是开头【计算】{体力}=80 给的。</span></li><li><i>2</i><span>金币 350，也是开头给的。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_sleep.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="28,86,120,32"><b>1</b></div><div class="mk at-t" data-b="173,86,90,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「睡一觉」：一段读完自己回到大厅，体力变成 100。</span></li><li><i>2</i><span>金币没动，还是 350。</span></li></ol></figure></div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_work.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="28,86,120,32"><b>1</b></div><div class="mk at-t" data-b="173,86,90,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「写周报」：体力还是 100。</span></li><li><i>2</i><span>金币多了 50，变成 400。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_cook.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="28,86,120,32"><b>1</b></div><div class="mk at-t" data-b="173,86,90,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「去灶台」：吃饱回来，体力加 10，变 110。</span></li><li><i>2</i><span>金币还是 400。</span></li></ol></figure><figure class="shot"><div class="frame"><img src="img/p_water.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-t" data-b="28,86,120,32"><b>1</b></div><div class="mk at-t" data-b="173,86,90,32"><b>2</b></div></div><ol class="legend"><li><i>1</i><span>点「浇浇花」：体力 110，纹丝不动。</span></li><li><i>2</i><span>金币 400，也没动。浇花纯属情怀。</span></li></ol></figure></div>
+<div class="gap"></div>
+<div class="pvrow"><figure class="shot"><div class="frame"><img src="img/p_go.png" alt="" loading="lazy" width="380" height="808"><div class="mk at-b" data-b="23,532,320,90"><b>1</b></div></div><ol class="legend"><li><i>1</i><span>出门上班：你抓起工牌往外冲。</span></li></ol></figure></div>
+<p class="desc-p">最后点「出门上班」，这一段没有【插入UI】，不会再回大厅，一路点到下一段。</p>
+<div class="note good">一个页面，五个去处：气泡的点击事件「剧情跳转」把人送到段落，段落结尾的【插入UI】宿舍大厅再把人接回来。状态条上那两个数不是写死的，是变量：不管是【计算】还是别的页面改了它，大厅里的数都跟着变。</div>
+<div class="note">预览每次都是从「恢复初始值」时的数值开始：体力 80、金币 350。上一次预览点过的气泡不会带进来。</div>
+<div class="note">编辑页面时右边的预览区里，数字可能跟这里不一样，那是编辑器里变量现在的值。以「预览本章」里看到的为准。</div>
+</div></div></section>
+<section id="video"><div class="wrap"><div class="panel"><h2><em>▶</em>视频：从头到尾做一遍</h2><p class="goal"><span>视频</span>和上面的图文是同一遍操作，从写正文做到预览。配音是临时的机器声。</p><div class="vbox"><video controls preload="metadata" playsinline src="video/主界面大厅_完整操作.mp4"></video></div></div></div></section>
+
+<section id="faq"><div class="wrap"><div class="panel"><h2><em>?</em>常见问题</h2><div class="faq" style="margin-top:20px"><details><summary>预览里数字跟教程说的 80、350 不一样？</summary><div class="ans">那是编辑器的示例数字，或者上一次预览留下的变量值。真到剧情里，开头那两行【计算】给的是体力 80、金币 350。点预览前先在变量页点「恢复初始值」，再确认。</div></details><details><summary>预览时大厅头顶被一条灰色的属性条盖住了？</summary><div class="ans">那是作品自带的属性界面。点预览窗口右上角的小箭头把它收起来，状态条上的体力和金币就露出来了。</div></details><details><summary>为什么「跳转至」里搜不到「睡一觉」？</summary><div class="ans">正文里那一段还没转换出来。先回正文点一下转换，段落名出来了再回来搜就有了。</div></details><details><summary>为什么每段结尾都要插【插入UI】宿舍大厅？</summary><div class="ans">段落读完不会自己回大厅。每段结尾插一行，读完大厅又出来了，玩家接着选下一个去处。出门上班那段不插，到那儿就该去下一章了。</div></details><details><summary>文字颜色选了白的，回到面板色块还是黑的？</summary><div class="ans">在「文字颜色」弹窗里点完色板，要点右下角的【确定】才生效。光点色板就走，颜色不会变。</div></details><details><summary>为什么数字要加粗、要用白色？</summary><div class="ans">状态条是深色底，白字才看得清；数字加粗，缩到手机上不糊。</div></details><details><summary>五个气泡会不会互相挡住，或者挡住别的东西？</summary><div class="ans">不会。气泡的图本身就画在各自的位置上，位置照教程填好就互不重叠。哪个摆歪了，在左侧图层列表里点中它，改位置数字就行。</div></details><details><summary>浇浇花点完，数字怎么一点没变？</summary><div class="ans">浇花那一段没写【计算】行，变量当然不动。想让它加东西，在段落里补一行【计算】就行。</div></details><details><summary>一个大厅能不能被好几个地方共用？</summary><div class="ans">能。正文里每个段落结尾插的都是同一行【插入UI】宿舍大厅，所有分叉都回到同一个页面；想做两个不同的大厅，就建两个自定义页面，插不同的名字。</div></details><details><summary>十七件家具全都要一件一件摆吗？</summary><div class="ans">要。示例里每件家具是一个图片图层，大小和位置照表填，图层名改成家具名。摆好以后这间屋子就是后面所有页面的底子，气泡、状态条都叠在它上面。</div></details></div></div></div></section>
+</main>
+<footer>宿舍大厅的做法就到这里~把房间换成你的主界面：一张房间底图、几件家具、一条状态条、两个变量数字、几个点了就跳转的气泡，就是一个能来回走的大厅。想接着做同一套小家图的另外两个玩法，看《布置摆件》和《设施升级》。</footer>
+<div class="sigmark">本教程由张老三联名点点熊出品，有问题请通过编辑呼唤我们</div>
+<div class="lb" id="lb"></div>
+<script>
+
+// 教程页运行时（两套皮肤共用）：红框按原图像素定位、红框和图注联动高亮、点图放大、顶栏进度
+(function () {
+  function place(f) {
+    var img = f.querySelector('img'); if (!img) return;
+    var go = function () {
+      var W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+      f.querySelectorAll('[data-b]').forEach(function (m) {
+        var b = m.getAttribute('data-b').split(',').map(Number);
+        m.style.left = (b[0] / W * 100) + '%'; m.style.top = (b[1] / H * 100) + '%';
+        m.style.width = (b[2] / W * 100) + '%'; m.style.height = (b[3] / H * 100) + '%';
+      });
+    };
+    if (img.complete) go(); else img.addEventListener('load', go);
+  }
+  document.querySelectorAll('.frame').forEach(place);
+
+  document.querySelectorAll('figure.shot').forEach(function (fig) {
+    var mks = [].slice.call(fig.querySelectorAll('.mk')), lis = [].slice.call(fig.querySelectorAll('.legend li'));
+    var num = function (el) { return (el.querySelector('b,i') || {}).textContent; };
+    var set = function (n, on) {
+      mks.forEach(function (m) { m.classList.toggle('on', on && num(m) === n); });
+      lis.forEach(function (l) { l.classList.toggle('hl', on && num(l) === n); });
+    };
+    mks.forEach(function (m) {
+      m.addEventListener('mouseenter', function () { set(num(m), true); });
+      m.addEventListener('mouseleave', function () { set(num(m), false); });
+      m.addEventListener('click', function (e) { e.stopPropagation(); set(num(m), true); });
+    });
+    lis.forEach(function (l) {
+      l.addEventListener('mouseenter', function () { set(num(l), true); });
+      l.addEventListener('mouseleave', function () { set(num(l), false); });
+    });
+  });
+
+  var lb = document.getElementById('lb');
+  if (lb) {
+    var open = function (node) { lb.innerHTML = ''; lb.appendChild(node); lb.classList.add('on'); };
+    document.querySelectorAll('main .frame').forEach(function (f) {
+      f.addEventListener('click', function () { var c = f.cloneNode(true); c.querySelectorAll('.mk').forEach(function (m) { m.classList.remove('on'); }); open(c); place(c); });
+    });
+    document.querySelectorAll('[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { var i = document.createElement('img'); i.src = el.getAttribute('data-zoom'); open(i); });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('on'); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+  }
+
+  var prog = document.getElementById('prog');
+  if (prog || document.querySelector('.topnav')) {
+    var onScroll = function () {
+      var links = [].slice.call(document.querySelectorAll('#topnav a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%';
+      var on = null; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.3) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // 顶部导航放不下时：两头出箭头，点一次挪一项
+  var bar = document.querySelector('.topbar'), wrap = bar && bar.querySelector('.wrap');
+  if (wrap && wrap.querySelector('.topnav')) {
+    var mk = function (c, t, lab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'navarr ' + c; b.textContent = t; b.setAttribute('aria-label', lab); return b; };
+    var bl = mk('l', '‹', '往前翻'), br = mk('r', '›', '往后翻');
+    wrap.insertBefore(bl, wrap.querySelector('.topnav')); wrap.appendChild(br);
+    var cur = function () { var ns = wrap.querySelectorAll('.topnav'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; };
+    var ends = function () { var n = cur(); if (!n) return; bl.disabled = n.scrollLeft <= 1; br.disabled = n.scrollLeft >= n.scrollWidth - n.clientWidth - 1; };
+    var fit = function () { var n = cur(); if (!n) return; bar.classList.remove('ovf'); var o = n.scrollWidth > n.clientWidth + 1; bar.classList.toggle('ovf', o); ends(); };
+    var step = function (d) {
+      var n = cur(); if (!n) return; var r = n.getBoundingClientRect(), as = [].slice.call(n.querySelectorAll('a')), i, a;
+      if (d > 0) { for (i = 0; i < as.length; i++) { a = as[i].getBoundingClientRect(); if (a.right > r.right + 1) { n.scrollBy({ left: a.right - r.right, behavior: 'smooth' }); break; } } }
+      else { for (i = as.length - 1; i >= 0; i--) { a = as[i].getBoundingClientRect(); if (a.left < r.left - 1) { n.scrollBy({ left: a.left - r.left, behavior: 'smooth' }); break; } } }
+    };
+    bl.addEventListener('click', function () { step(-1); }); br.addEventListener('click', function () { step(1); });
+    [].forEach.call(wrap.querySelectorAll('.topnav'), function (n) { n.addEventListener('scroll', ends, { passive: true }); });
+    // 当前所在的那一步自动露出来
+    var lastOn = null;
+    addEventListener('scroll', function () {
+      var n = cur(); if (!n) return; var a = n.querySelector('a.on'); if (!a || a === lastOn) { if (!a) lastOn = null; return; } lastOn = a;
+      var r = n.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.right > r.right) n.scrollLeft += b.right - r.right; else if (b.left < r.left) n.scrollLeft -= r.left - b.left;
+    }, { passive: true });
+    addEventListener('resize', fit); addEventListener('load', fit);
+    [].forEach.call(document.querySelectorAll('[data-setver]'), function (b) { b.addEventListener('click', function () { setTimeout(fit, 0); }); });
+    fit();
+  }
+})();
+
+</script>
+</body>
+</html>
